@@ -37,7 +37,7 @@ from .. import _paths  # noqa: F401
 from ..db import REASON_CODES, connect, connect_readonly, ensure_schema
 from ..wiring import ONLINE_BOUTIQUE_SERVICES
 from . import readers
-from .decisions_store import insert_decision
+from .decisions_store import insert_decision, migrate_decision_checks
 from .exceptions import DEFAULT_MAX_TTL, ExceptionValidationError, render_policies, validate_declaration
 from .exceptions_store import insert_exception
 from .gatekeeper import Gatekeeper, GatekeeperRejection, PRSource, SlidingWindowRateLimiter
@@ -112,6 +112,7 @@ class DecisionIn(BaseModel):
 def create_app(settings: ApiSettings) -> FastAPI:
     boot = connect(settings.db_path)
     ensure_schema(boot)  # chỉ DDL — xem db.py
+    migrate_decision_checks(boot)  # DB cũ: cập nhật CHECK reason_code/action, giữ nguyên dữ liệu
     boot.close()
 
     gatekeeper = Gatekeeper(settings.pr_source, settings.allowed_services,

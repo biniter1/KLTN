@@ -42,7 +42,7 @@ from . import _paths  # noqa: F401
 PIPELINE_STEPS = ("trial", "scenario_check", "traffic_collector", "config_collector", "tier1", "tier2")
 RUN_STATUSES = ("RUNNING", "SUCCESS", "FAILED")
 
-# DASHBOARD_DESIGN.md mục 2 — 11 reason_code + AGENT_REJECTED (05/11).
+# DASHBOARD_DESIGN.md mục 2 — 11 reason_code + AGENT_REJECTED (05/11) + 2 mã port (cổng port ở cửa ra, 22/10/2026).
 REASON_CODES = (
     "CLEAN_CONFIG_MATCH",
     "NEEDS_MANUAL_SELECTOR",
@@ -59,6 +59,8 @@ REASON_CODES = (
     # 19/11 (báo cáo mục 3.10.4): kết nối bị chặn sau khi áp dụng -> người quản trị quyết:
     # hợp lệ (APPROVE + exception_id đã mở) hay sự cố bảo mật (REJECT + incident_note).
     "BLOCKED_CONNECTION",
+    "NEEDS_MANUAL_PORT",
+    "PORT_CONFLICT",
 )
 
 ACTIONS = (
@@ -70,6 +72,7 @@ ACTIONS = (
     "ATTRIBUTE",
     "REVOKE",
     "OVERRIDE_WITH_JUSTIFICATION",
+    "SUBMIT_PORT",
 )
 
 
