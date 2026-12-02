@@ -149,7 +149,10 @@ RQ3 hysteresis · VictoriaLogs · Audit Log/Continuity Monitor trên cụm · đ
 | `08_export_trial_data.py --synth-manifest` (chia theo nguồn, GT 3 nhãn) | Xong + test |
 | `traffic_collector.py` byte TCP (`tcp_long_lived`) | Xong + test |
 | Script ARM: `01` (arm64, ghim Istio 1.27.1), `02` (thư mục Prometheus), `03b_prometheus_persist.sh`, `05_deploy_synth.sh` (OB ghim v0.10.2), `07b_verify_day0.sh` | Xong, kiểm cú pháp; **chưa chạy trên VM** |
-| Đánh giá 3 nhãn / McNemar / Wilson; Tầng 2 phương án A | Chưa — làm trong tuần thu dữ liệu |
+| `tier1/eval_synth.py` — RQ1: kết cục từng cạnh theo loại, McNemar exact theo cạnh, Wilson, liệt kê cặp chưa nhãn | Xong + test |
+| `tier2_agent/fixed_pipeline.py` + `llm/labeling.py` — Tầng 2 phương án A (từ khóa tất định, đoạn ±5 dòng, 1 lần gọi LLM gán nhãn, kiểm trích dẫn nguyên văn, luật kết luận) | Xong + test (chạy trên code service cấy thật) |
+| `infra/scripts/13_tier2_rq2.py` — RQ2 offline: đưa thẳng A3–A7 vào Tầng 2, chấm theo loại, đo dao động | Xong + test đường ống (labeler giả "oracle", KHÔNG phải số liệu) |
+| Nối phương án A vào Batch Orchestrator (đường end-to-end) | Chưa — sau khi có dữ liệu thật |
 
 ## 10. Lịch
 
