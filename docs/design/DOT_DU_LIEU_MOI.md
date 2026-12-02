@@ -28,7 +28,8 @@
 - Source sinh theo template vào `synthetic/src/<trial>/<service>/`; cùng thư mục là nơi Tầng 2 đọc. **3 template khác kiểu viết** (hàm thẳng · lớp client · nạp config từ biến), tên biến env bốc ngẫu nhiên, tên service trung tính (vd `otter-api`, `lynx-worker`) để không đoán được đích qua tên.
 - **Lịch chạy** (`ACTIVE_DATES` theo UTC, `RPM`) nằm trong file `schedule.json` khóa theo mã lời gọi mờ (`c1`, `c2`), không chứa tên đích → collector có đọc cũng không lộ nhãn.
 - Mỗi service cấy: ServiceAccount riêng, nhãn `app`, nhãn `test-harness=true` (đồng hồ deploy của orchestrator đọc nhãn này). HTTP gọi không dùng session (mỗi lần 1 kết nối). Redis/Postgres mở kết nối mới mỗi lần gọi.
-- Gọi giữa service cấy bằng HTTP; gọi OB bằng gRPC method nghiệp vụ; TCP tới Redis/Postgres ở namespace `datastores`.
+- Gọi giữa service cấy bằng HTTP; gọi OB bằng gRPC method nghiệp vụ; TCP tới Redis/Postgres (`redis-store`, `postgres-store`).
+- **(Chốt khi code 02/12) Mọi thứ trong 1 namespace `shared-eval`** (OB + 90 service cấy + kho dữ liệu) thay vì namespace/trial: 1 waypoint thay cho 17, không phải sửa bộ lọc namespace của collector. Trial phân biệt bằng **service nguồn** (tên riêng mỗi trial); export dùng `--synth-manifest` để chia theo nguồn, cặp lạ từ nguồn của trial vẫn được giữ để gán nhãn tay.
 
 ## 3. Ground truth và thành phần mỗi trial
 
@@ -133,20 +134,31 @@ RQ3 hysteresis · VictoriaLogs · Audit Log/Continuity Monitor trên cụm · đ
 | `infra/scripts/12_tier2_code_benchmark.py` | Đưa thẳng tập cố định vào Tầng 2 (RQ2) |
 | Test tương ứng | Cho mọi file trên |
 
-## 9. Cần Bin quyết
+## 9. Quyết định (Bin chốt 02/12)
 
-1. GT 3 nhãn (DEP / ALLOW_NONDEP / NONE), nhiễu đánh giá riêng — đồng ý?
-2. Cắt RQ3 hysteresis — đồng ý?
-3. Tầng 2 giai đoạn 2: **A (quy trình cố định, 1 lần gọi LLM)** hay giữ agent nhiều bước? A đơn giản, ổn định, rẻ; đổi lại Chương 3 phần Tầng 2 phải viết lại thành "LLM đọc bằng chứng do code thu, code kết luận".
-4. Nâng Oracle lên Pay-As-You-Go (vẫn miễn phí trong hạn mức, cần thẻ) để tránh bị thu hồi?
+1. GT 3 nhãn DEP / ALLOW_NONDEP / NONE, nhiễu đánh giá riêng — **đồng ý**.
+2. Cắt RQ3 hysteresis — **đồng ý**.
+3. Tầng 2 giai đoạn 2 — **phương án A** (quy trình cố định, 1 lần gọi LLM, code kết luận). Chương 3 phần Tầng 2 sẽ viết lại.
+4. Oracle — **giữ gói Free** (không PAYG). Rủi ro thu hồi/out of capacity chấp nhận; giảm bằng cron backup Prometheus + kế hoạch B.
+
+## 9b. Trạng thái code (02/12)
+
+| Phần | Trạng thái |
+|---|---|
+| `infra/synthetic/` (synth_pool, codegen, runtime, render_synth, Dockerfile, build.sh) | Xong + test (`infra/tests/test_synth.py`); 120 file code sinh ra đã chạy thử với stub gRPC thật của OB (chỉ lỗi mạng, không sai field) |
+| `08_export_trial_data.py --synth-manifest` (chia theo nguồn, GT 3 nhãn) | Xong + test |
+| `traffic_collector.py` byte TCP (`tcp_long_lived`) | Xong + test |
+| Script ARM: `01` (arm64, ghim Istio 1.27.1), `02` (thư mục Prometheus), `03b_prometheus_persist.sh`, `05_deploy_synth.sh` (OB ghim v0.10.2), `07b_verify_day0.sh` | Xong, kiểm cú pháp; **chưa chạy trên VM** |
+| Đánh giá 3 nhãn / McNemar / Wilson; Tầng 2 phương án A | Chưa — làm trong tuần thu dữ liệu |
 
 ## 10. Lịch
 
 | Ngày | Việc |
 |---|---|
-| 28/11 | Tạo VM, kiểm image OB arm64 |
-| 28/11–02/12 | Code sinh kịch bản + template + image + render; sửa collector |
-| 01/12 | Chốt kế hoạch B nếu ARM không ổn |
-| 03/12–04/12 | Deploy, kiểm ngày 0 |
-| 05/12–11/12 | Thu 7 ngày; song song code Tầng 2 phương án A, đánh giá |
-| 12/12–18/12 | Chạy Tầng 1 + Tầng 2, phân tích, Chương 4 |
+| 02–05/12 | Bin tạo VM + kiểm image OB arm64; code sinh kịch bản, template, image, render, sửa collector |
+| 05/12 | Chốt kế hoạch B nếu ARM không ổn |
+| 06–07/12 | Deploy, kiểm ngày 0 |
+| 08–14/12 | Thu 7 ngày; song song code Tầng 2 phương án A, đánh giá |
+| 15–19/12 | Chạy Tầng 1 + Tầng 2, phân tích, Chương 4 |
+
+(Lịch cũ 28/11 trễ 4 ngày vì chờ chốt.)

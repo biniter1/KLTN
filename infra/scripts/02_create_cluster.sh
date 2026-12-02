@@ -10,6 +10,9 @@ if kind get clusters 2>/dev/null | grep -qx "$CLUSTER_NAME"; then
     echo "Cluster '$CLUSTER_NAME' đã tồn tại — bỏ qua tạo mới."
     echo "(Muốn tạo lại từ đầu: 'kind delete cluster --name $CLUSTER_NAME' rồi chạy lại script này.)"
 else
+    # 02/12: thư mục dữ liệu Prometheus bền, mount vào worker đầu (xem kind-cluster-config.yaml)
+    sudo mkdir -p /var/lib/kltn/prometheus /var/lib/kltn/backup
+    sudo chown 65534:65534 /var/lib/kltn/prometheus   # Prometheus chạy với uid nobody
     kind create cluster --name "$CLUSTER_NAME" --config "$SCRIPT_DIR/../manifests/kind-cluster-config.yaml"
 fi
 

@@ -246,7 +246,9 @@ def test_imperative_change_without_exception_is_unattributed_until_decided(clien
     decide(client, "UNATTRIBUTED_CONFIG_CHANGE", items[0]["target_ref"], "REVOKE", {})
     assert queue(client, "UNATTRIBUTED_CONFIG_CHANGE") == []
     # sửa lại lần nữa SAU quyết định -> nổi lên lại
-    ingest_audit(db_path, audit_event(audit_id="a2", verb="patch", name="allow-all", at=T0 + timedelta(days=2)))
+    # decided_at là giờ THẬT -> thay đổi mới phải sau giờ thật (test cũ dùng T0+2d, hỏng khi lịch trôi qua 21/11)
+    ingest_audit(db_path, audit_event(audit_id="a2", verb="patch", name="allow-all",
+                                      at=datetime.now(timezone.utc) + timedelta(days=1)))
     assert len(queue(client, "UNATTRIBUTED_CONFIG_CHANGE")) == 1
 
 

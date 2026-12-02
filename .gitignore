@@ -26,3 +26,6 @@ kubeconfig*
 *.sqlite3-shm
 *.rej
 *.orig
+
+# đợt dữ liệu mới: sản phẩm build sinh lại được
+infra/synthetic/build/

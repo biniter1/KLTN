@@ -49,6 +49,11 @@ nodes:
             max-pods: "250"
   - role: worker
     image: kindest/node:v1.32.11
+    # 02/12: thư mục dữ liệu Prometheus BỀN (không mất khi pod bị tạo lại) -> 03b_prometheus_persist.sh
+    # ghim Prometheus vào node này và mount /data/prometheus. Thư mục trên VM phải tồn tại trước.
+    extraMounts:
+      - hostPath: /var/lib/kltn/prometheus
+        containerPath: /data/prometheus
     kubeadmConfigPatches:
       - |
         kind: JoinConfiguration
