@@ -25,6 +25,16 @@ variable "ssh_source_cidr" {
   default     = "0.0.0.0/0"
 }
 
+variable "shape" {
+  description = <<-EOT
+    VM.Standard.A1.Flex = ARM, miễn phí (Always Free) nhưng hay hết capacity.
+    VM.Standard.E5.Flex / E4.Flex = AMD x86, TÍNH PHÍ (trừ vào credit dùng thử nếu còn) — kế hoạch B;
+    không phải lo image arm64.
+  EOT
+  type        = string
+  default     = "VM.Standard.A1.Flex"
+}
+
 variable "ocpus" {
   type    = number
   default = 4

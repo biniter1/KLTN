@@ -24,12 +24,12 @@ data "oci_identity_availability_domains" "ads" {
   compartment_id = var.tenancy_ocid
 }
 
-# Ubuntu 22.04 mới nhất TƯƠNG THÍCH shape A1 (tức bản aarch64)
+# Ubuntu 22.04 mới nhất TƯƠNG THÍCH shape đã chọn (A1 -> aarch64, E5/E4 -> x86_64)
 data "oci_core_images" "ubuntu" {
   compartment_id           = var.tenancy_ocid
   operating_system         = "Canonical Ubuntu"
   operating_system_version = "22.04"
-  shape                    = "VM.Standard.A1.Flex"
+  shape                    = var.shape
   sort_by                  = "TIMECREATED"
   sort_order               = "DESC"
 }
@@ -96,8 +96,8 @@ resource "oci_core_subnet" "public" {
 resource "oci_core_instance" "kltn" {
   compartment_id      = var.tenancy_ocid
   availability_domain = local.ad_name
-  display_name        = "kltn-arm"
-  shape               = "VM.Standard.A1.Flex"
+  display_name        = "kltn-eval"
+  shape               = var.shape
 
   shape_config {
     ocpus         = var.ocpus
