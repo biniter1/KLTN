@@ -1,0 +1,19 @@
+#cloud-config
+# Chuẩn bị sẵn cho infra/README.md (đợt dữ liệu mới): docker, python3-yaml, git,
+# giới hạn inotify cho kind nhiều node. Log: /var/log/cloud-init-output.log
+package_update: true
+packages:
+  - docker.io
+  - python3-yaml
+  - python3-pip
+  - git
+  - jq
+write_files:
+  - path: /etc/sysctl.d/90-kind.conf
+    content: |
+      fs.inotify.max_user_watches = 524288
+      fs.inotify.max_user_instances = 512
+runcmd:
+  - sysctl --system
+  - usermod -aG docker ubuntu
+  - systemctl enable --now docker
