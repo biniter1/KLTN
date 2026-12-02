@@ -67,6 +67,8 @@ class LoadedTrial:
     trial: TrialInput
     daily_counts: list[dict[str, float]] = field(default_factory=list)  # cùng thứ tự traffic_series
     export_format: int = 1
+    # Đợt dữ liệu mới (02/12): "ns|src|ns|dst" -> {"label": DEP|ALLOW_NONDEP|NONE, "archetype": ...}
+    labels: dict[str, dict] = field(default_factory=dict)
 
 
 def load_trial(path: str | Path) -> LoadedTrial:
@@ -79,7 +81,8 @@ def load_trial(path: str | Path) -> LoadedTrial:
         ground_truth={tuple(k.split("|")): bool(v) for k, v in raw["ground_truth"].items()},
     )
     daily = raw.get("series_daily_counts") or [{} for _ in series]
-    return LoadedTrial(trial=trial, daily_counts=daily, export_format=int(raw.get("export_format", 1)))
+    return LoadedTrial(trial=trial, daily_counts=daily, export_format=int(raw.get("export_format", 1)),
+                       labels=raw.get("ground_truth_labels") or {})
 
 
 def load_trial_input(path: str | Path) -> TrialInput:

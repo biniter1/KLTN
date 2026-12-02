@@ -65,7 +65,7 @@ else
     echo "  Không thấy $ADDON_DIR (có thể istioctl được cài cách khác) — tải trực tiếp từ GitHub."
     echo "  Nếu máy không ra được Internet ngoài lúc này, tự tải file 'samples/addons/prometheus.yaml'"
     echo "  từ release Istio bạn đang dùng (https://github.com/istio/istio/releases) rồi 'kubectl apply -f'."
-    kubectl apply -f "https://raw.githubusercontent.com/istio/istio/master/samples/addons/prometheus.yaml"
+    kubectl apply -f "https://raw.githubusercontent.com/istio/istio/${ISTIO_VERSION:-1.27.1}/samples/addons/prometheus.yaml"
 fi
 
 echo ""

@@ -7,12 +7,22 @@ set -euo pipefail
 mkdir -p "$HOME/bin"
 export PATH="$HOME/bin:$PATH"
 
+# 02/12: chạy được cả máy ARM (Oracle Ampere A1) lẫn x86 — tự nhận kiến trúc.
+case "$(uname -m)" in
+    x86_64|amd64) ARCH=amd64 ;;
+    aarch64|arm64) ARCH=arm64 ;;
+    *) echo "LỖI: kiến trúc $(uname -m) chưa hỗ trợ" >&2; exit 1 ;;
+esac
+# Ghim phiên bản Istio (trước đây lấy bản mới nhất -> mỗi lần dựng lại có thể ra bản khác).
+ISTIO_VERSION="${ISTIO_VERSION:-1.27.1}"
+echo "Kiến trúc: $ARCH · Istio ghim: $ISTIO_VERSION"
+
 echo "=== kubectl ==="
 if command -v kubectl >/dev/null 2>&1; then
     echo "  đã có: $(kubectl version --client --short 2>/dev/null || true)"
 else
     KUBECTL_VERSION=$(curl -sL https://dl.k8s.io/release/stable.txt)
-    curl -sLo "$HOME/bin/kubectl" "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+    curl -sLo "$HOME/bin/kubectl" "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl"
     chmod +x "$HOME/bin/kubectl"
     echo "  cài xong: ${KUBECTL_VERSION}"
 fi
@@ -38,17 +48,17 @@ else
         echo "      dùng 'which kind' để kiểm tra) thì lệnh 'kind' sau này vẫn chạy bản cũ đó -- cần tự"
         echo "      ghi đè/gỡ bản cũ đó (vd: sudo cp \"\$HOME/bin/kind\" /usr/local/bin/kind) hoặc sửa PATH."
     fi
-    curl -sLo "$HOME/bin/kind" "https://github.com/kubernetes-sigs/kind/releases/download/${MIN_KIND_VERSION}/kind-linux-amd64"
+    curl -sLo "$HOME/bin/kind" "https://github.com/kubernetes-sigs/kind/releases/download/${MIN_KIND_VERSION}/kind-linux-${ARCH}"
     chmod +x "$HOME/bin/kind"
     echo "  cài xong: kind ${MIN_KIND_VERSION} vào \$HOME/bin/kind"
 fi
 
-echo "=== istioctl (dùng script cài chính thức — tự chọn bản mới nhất, tránh hardcode version cũ) ==="
+echo "=== istioctl ${ISTIO_VERSION} (script cài chính thức, GHIM phiên bản) ==="
 if command -v istioctl >/dev/null 2>&1; then
     echo "  đã có: $(istioctl version --remote=false 2>/dev/null || true)"
 else
     TMP_DIR=$(mktemp -d)
-    (cd "$TMP_DIR" && curl -sL https://istio.io/downloadIstio | sh -)
+    (cd "$TMP_DIR" && curl -sL https://istio.io/downloadIstio | ISTIO_VERSION="$ISTIO_VERSION" TARGET_ARCH="$(uname -m)" sh -)
     ISTIO_DIR=$(find "$TMP_DIR" -maxdepth 1 -type d -name 'istio-*' | head -1)
     cp "$ISTIO_DIR/bin/istioctl" "$HOME/bin/istioctl"
     chmod +x "$HOME/bin/istioctl"

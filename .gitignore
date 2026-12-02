@@ -26,3 +26,12 @@ kubeconfig*
 *.sqlite3-shm
 *.rej
 *.orig
+
+# đợt dữ liệu mới: sản phẩm build sinh lại được
+infra/synthetic/build/
+
+# terraform
+infra/oracle/.terraform/
+infra/oracle/*.tfstate*
+infra/oracle/terraform.tfvars
+infra/oracle/.terraform.lock.hcl

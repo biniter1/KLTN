@@ -37,6 +37,10 @@ class ToolResult:
     raw_output: str
     stale: bool = False
     pr_number: Optional[str] = None
+    # 05/11: tool tìm kiếm KHÔNG ra kết quả nào (grep không khớp, không có README/PR).
+    # "Không tìm thấy" là trung tính, không phải bằng chứng phản bác (open-world):
+    # benchmark v3 04/11 — 10/10 phiên dương CONFLICTING do model chấm kết quả này là contradict.
+    no_match: bool = False
 
 
 _DEFINITIONS: Dict[str, ToolDefinition] = {
@@ -85,7 +89,8 @@ _DEFINITIONS: Dict[str, ToolDefinition] = {
         input_schema={
             "type": "object",
             "properties": {
-                "edge": {"type": "string"},
+                "edge": {"type": "string",
+                         "description": "Chép NGUYÊN VĂN goal.identity_key của cạnh đang xác minh"},
                 "window": {"type": "integer", "minimum": 1},
             },
             "required": ["edge", "window"],
@@ -176,9 +181,11 @@ class ToolRegistry:
                     "edge không khớp identity_key của cạnh đang xác minh trong phiên này"
                 )
             window = tool_input.get("window")
-            if not isinstance(window, int) or isinstance(window, bool) or not (1 <= window <= _MAX_WINDOW_DAYS):
+            min_window = self._config.tier1_window_days + 1
+            if not isinstance(window, int) or isinstance(window, bool) or not (min_window <= window <= _MAX_WINDOW_DAYS):
                 raise ToolInputRejected(
-                    f"window phải là số nguyên trong khoảng [1, {_MAX_WINDOW_DAYS}]"
+                    f"window phải là số nguyên trong khoảng [{min_window}, {_MAX_WINDOW_DAYS}] "
+                    f"(lớn hơn cửa sổ {self._config.tier1_window_days} ngày Tầng 1 đã dùng)"
                 )
         else:  # pragma: no cover - defensive, _DEFINITIONS đã cover hết ToolName
             raise UnknownToolError(tool_name)

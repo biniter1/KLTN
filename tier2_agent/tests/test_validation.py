@@ -89,17 +89,29 @@ def test_final_status_all_insufficient():
     )
 
 
-def test_final_status_confident_requires_structured_evidence():
-    views = [
-        _view(
-            "H1",
-            HypothesisStatus.SUPPORTED,
-            [_ev(tool_name="read_extended_traffic_window", stance="support")],
-        )
-    ]
-    final, original = derive_final_statuses(views)
-    assert final == FinalStatus.CONFIDENT.value
-    assert original == FinalStatus.CONFIDENT.value
+def test_final_status_confident_requires_runtime_and_static_sources():
+    """F2 (05/11): traffic một mình (không có code/docs/PR) -> NEEDS_MONITORING; đủ hai -> CONFIDENT."""
+    traffic_only = [_view("H1", HypothesisStatus.SUPPORTED,
+                          [_ev(tool_name="read_extended_traffic_window", stance="support")])]
+    assert derive_final_statuses(traffic_only) == (FinalStatus.NEEDS_MONITORING.value, FinalStatus.CONFIDENT.value)
+    both = [_view("H1", HypothesisStatus.SUPPORTED,
+                  [_ev(tool_name="read_extended_traffic_window", stance="support"),
+                   _ev(evidence_id="E2", tool_name="read_source_code", stance="support")])]
+    assert derive_final_statuses(both) == (FinalStatus.CONFIDENT.value, FinalStatus.CONFIDENT.value)
+    code_only = [_view("H1", HypothesisStatus.SUPPORTED, [_ev(tool_name="read_source_code", stance="support")])]
+    assert derive_final_statuses(code_only, tier1_observed=True)[0] == FinalStatus.CONFIDENT.value
+    assert derive_final_statuses(code_only, tier1_observed=False)[0] == FinalStatus.NEEDS_MONITORING.value
+
+
+def test_final_status_polarity():
+    """F1 (05/11): con được ủng hộ không xác nhận cạnh; pro + con cùng được ủng hộ -> CONFLICTING."""
+    con = _view("H2", HypothesisStatus.SUPPORTED, [_ev(evidence_id="E9", tool_name="read_extended_traffic_window",
+                                                       stance="support")])
+    con.polarity = "con"
+    assert derive_final_statuses([con], tier1_observed=True) == (FinalStatus.REJECTED_WITH_EVIDENCE.value,
+                                                                 FinalStatus.REJECTED_WITH_EVIDENCE.value)
+    pro = _view("H1", HypothesisStatus.SUPPORTED, [_ev(tool_name="read_source_code", stance="support")])
+    assert derive_final_statuses([pro, con], tier1_observed=True)[0] == FinalStatus.CONFLICTING_EVIDENCE.value
 
 
 def test_final_status_downgrades_to_needs_monitoring_without_structured_evidence():
@@ -145,3 +157,11 @@ def test_distinct_evidence_sources_ignores_error_rows():
         _ev(evidence_id="E2", status="ERROR"),
     ]
     assert distinct_evidence_sources(rows) == 1
+
+
+def test_no_match_stance_ignored_in_hypothesis_status():
+    """Lớp chặn thứ 2: kể cả khi stance đã nằm trong DB, kết quả không khớp không được tính."""
+    hit = _ev(evidence_id="E1", stance="support")
+    miss = _ev(evidence_id="E2", stance="contradict", no_match=True)
+    assert derive_hypothesis_status([hit, miss]) == HypothesisStatus.SUPPORTED
+    assert derive_hypothesis_status([miss]) == HypothesisStatus.INSUFFICIENT

@@ -81,6 +81,7 @@ class Brain:
             # ---------------- Giai đoạn A (mục 8.1) ----------------
             trace_rows = self._storage.get_trace_rows(run_id)
             known_evidence_ids = {r.evidence_id for r in trace_rows}
+            no_match_ids = {r.evidence_id for r in trace_rows if r.no_match}
 
             views1 = context_manager.build(trace_rows, hypotheses)
             views1 = context_manager.normalize(views1, self._config)
@@ -91,6 +92,7 @@ class Brain:
                 escalation_reason=escalation.escalation_reason,
                 hypothesis_cap_reached=len(hypotheses) >= self._config.max_open_hypotheses,
                 system_notices=pending_notices,
+                tier1_window_days=self._config.tier1_window_days,
             )
             pending_notices = []
 
@@ -110,6 +112,12 @@ class Brain:
                 if su.stance not in _VALID_STANCES:
                     pending_notices.append(
                         f"stance {su.stance!r} không hợp lệ cho evidence_id {su.evidence_id!r}"
+                    )
+                    continue
+                if su.evidence_id in no_match_ids:
+                    pending_notices.append(
+                        f"evidence_id {su.evidence_id!r} là kết quả KHÔNG TÌM THẤY — trung tính, "
+                        "không gán support/contradict (không thấy keyword ≠ không có dependency)"
                     )
                     continue
                 self._storage.update_stance(su.evidence_id, su.stance)
@@ -143,7 +151,7 @@ class Brain:
                         f"hypothesis {nh.id!r} bị từ chối — phải kèm tool_calls trong CÙNG vòng mở nó (mục 7.1)"
                     )
                     continue
-                hypotheses[nh.id] = Hypothesis(id=nh.id, statement=nh.statement)
+                hypotheses[nh.id] = Hypothesis(id=nh.id, statement=nh.statement, polarity=nh.polarity)
 
             dispatched_new_count = 0
             attempted_count = 0  # tool thật sự được GỌI vòng này (kể cả lỗi) — xem ghi chú Observer bên dưới
@@ -246,6 +254,7 @@ class Brain:
                         sanitized_flagged=sanitized_flag,
                         truncated=truncated,
                         pr_number=result.pr_number,
+                        no_match=result.no_match,
                     )
                 )
                 dispatched_new_count += 1
@@ -271,7 +280,8 @@ class Brain:
             )
             decision = observer_check(observer_inputs, self._config)
 
-            round_result = format_result(state, views2, iteration, decision, model_output)
+            round_result = format_result(state, views2, iteration, decision, model_output,
+                                         tier1_observed=escalation.tier1_observed)
 
             self._storage.append_agent_round(
                 run_id,

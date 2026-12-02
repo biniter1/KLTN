@@ -10,6 +10,20 @@ Cùng chuẩn chất lượng như gói Tier 1 đã giao trước: code trước
 (fixture/factory kiểu `conftest.py`), 172 unit test, ~97% coverage dòng lệnh
 (`pytest.ini` bật `--cov=tier2_agent --cov-report=term-missing`).
 
+## Phương án A — quy trình cố định (02/12/2026)
+
+Bin chốt dùng cho đợt dữ liệu mới (`docs/design/DOT_DU_LIEU_MOI.md` mục 6). Brain nhiều vòng
+bên dưới **giữ nguyên** (là kết quả của đợt 02/11), không bị xóa.
+
+| Bước | Code |
+|---|---|
+| Từ khóa tất định (tên đích + tên biến env trong config) | `fixed_pipeline.build_keywords` |
+| Thu bằng chứng: lưu lượng, đoạn mã ±5 dòng (bỏ file sinh từ .proto), dòng tài liệu/PR | `fixed_pipeline.collect_snippets` |
+| 1 lần gọi LLM gán nhãn CALL / CONFIG_READ / MENTION / UNRELATED + trích dẫn | `llm/labeling.py` (`OpenAILabeler`, `AnthropicLabeler`, temperature 0) |
+| Kiểm trích dẫn nguyên văn (sai -> UNRELATED) | `fixed_pipeline.apply_labels` |
+| Luật kết luận do code quyết | `fixed_pipeline.conclude` |
+| Chạy RQ2 offline | `infra/scripts/13_tier2_rq2.py` |
+
 ## Chạy thử
 
 ```bash

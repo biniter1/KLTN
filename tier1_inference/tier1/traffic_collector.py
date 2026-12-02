@@ -228,6 +228,20 @@ def _with(base: str, extra: str) -> str:
     return base[:-1] + "," + extra + "}"
 
 
+TCP_BYTES_METRIC = "istio_tcp_sent_bytes_total"
+
+
+def build_tcp_bytes_query(
+    window_days: int, namespaces: Optional[list[str]] = None, injected: Optional[bool] = None,
+    reporter: str = DEFAULT_TCP_REPORTER,
+) -> str:
+    """(02/12) Byte TCP đã gửi — tín hiệu HOẠT ĐỘNG cho kết nối sống lâu. Kết nối mở trước
+    cửa sổ (vd cartservice giữ 1 kết nối Redis từ lúc khởi động) không làm
+    `connections_opened` tăng -> count = 0 dù vẫn dùng hằng ngày (đợt 02/11: cartservice →
+    redis-cart = 0)."""
+    return f"increase({TCP_BYTES_METRIC}{_label_filter(namespaces, injected, reporter)}[{window_days}d])"
+
+
 def build_error_query(
     window_days: int, namespaces: Optional[list[str]] = None, injected: Optional[bool] = None
 ) -> str:
@@ -401,10 +415,11 @@ class ScrapeGapReport:
 
 
 def check_scrape_gaps(client: PrometheusClient, job: str = "kubernetes-pods",
-                      window_days: Optional[int] = None) -> ScrapeGapReport:
+                      window_days: Optional[int] = None, time: Optional[str] = None) -> ScrapeGapReport:
     """mục 2: target ztunnel/waypoint nào có gap scrape (trong cả cửa sổ nếu có
-    `window_days`) — không tự viết logic bù trừ reset, chỉ cảnh báo."""
-    raw = client.query(build_scrape_gap_query(job, window_days))
+    `window_days`) — không tự viết logic bù trừ reset, chỉ cảnh báo.
+    `time`: epoch giây (string) để đánh giá tại mốc quá khứ; None = giờ hiện tại."""
+    raw = client.query(build_scrape_gap_query(job, window_days), time)
     targets = sorted({item.get("metric", {}).get("instance", "unknown") for item in raw})
     return ScrapeGapReport(has_gap=len(targets) > 0, affected_targets=targets)
 
@@ -437,6 +452,7 @@ def collect_traffic(
     log_client=None,
     tcp_reporter: str = DEFAULT_TCP_REPORTER,
     scrape_job: str = "kubernetes-pods",
+    tcp_bytes: bool = True,
 ) -> CollectionResult:
     """Điều phối: scrape gap -> tổng cửa sổ (HTTP/gRPC + TCP) -> lỗi -> từng ngày (cả HTTP
     lẫn TCP) -> TrafficSeries -> [log ztunnel: port quan sát + cạnh TCP mới] ->
@@ -444,20 +460,33 @@ def collect_traffic(
 
     `context`: `cluster_context.ClusterContext` (None = không suy port, không gắn cờ).
     `log_client`: `log_collector.LogsClient` (None = chỉ dùng metrics).
-    `injected`: None = không lọc; True = chỉ traffic test; False = chỉ traffic thật."""
+    `injected`: None = không lọc; True = chỉ traffic test; False = chỉ traffic thật.
+    `tcp_bytes`: thêm series TCP cho kết nối sống lâu (có byte nhưng không mở kết nối mới
+    trong cửa sổ): count = số ngày có byte, cờ `tcp_long_lived`."""
     from .cluster_context import annotate_series
 
+    # `now` truyền vào = mốc CUỐI cửa sổ: các query tổng cửa sổ và scrape gap được đánh giá
+    # tại đúng mốc đó (tham số `time` của API), cùng mốc với các bucket theo ngày (`@`).
+    # Nhờ vậy chạy lại được trên cửa sổ quá khứ còn trong retention. None = giờ hiện tại.
+    eval_time = f"{now.timestamp():.0f}" if now is not None else None
     now = now or datetime.now(timezone.utc)
-    scrape_gap = (check_scrape_gaps(client, scrape_job, window_days) if check_gaps
+    scrape_gap = (check_scrape_gaps(client, scrape_job, window_days, eval_time) if check_gaps
                   else ScrapeGapReport(has_gap=False))
 
     accumulators: dict[tuple, _Accumulator] = {}
     tcp_accumulators: dict[tuple, _Accumulator] = {}
 
-    parse_window_result(client.query(build_http_grpc_query(window_days, namespaces, injected)), accumulators, "count")
-    parse_window_result(client.query(build_error_query(window_days, namespaces, injected)), accumulators, "error_count")
-    parse_window_result(client.query(build_grpc_error_query(window_days, namespaces, injected)), accumulators, "error_count")
-    parse_window_result(client.query(build_tcp_query(window_days, namespaces, injected, tcp_reporter)), tcp_accumulators, "count")
+    def window_query(promql: str) -> list[dict]:
+        return client.query(promql, eval_time)
+
+    parse_window_result(window_query(build_http_grpc_query(window_days, namespaces, injected)), accumulators, "count")
+    parse_window_result(window_query(build_error_query(window_days, namespaces, injected)), accumulators, "error_count")
+    parse_window_result(window_query(build_grpc_error_query(window_days, namespaces, injected)), accumulators, "error_count")
+    parse_window_result(window_query(build_tcp_query(window_days, namespaces, injected, tcp_reporter)), tcp_accumulators, "count")
+    bytes_accumulators: dict[tuple, _Accumulator] = {}
+    if tcp_bytes:
+        parse_window_result(window_query(build_tcp_bytes_query(window_days, namespaces, injected, tcp_reporter)),
+                            bytes_accumulators, "count")
 
     for day_offset in range(window_days):
         query, day = build_daily_bucket_query(day_offset, now, namespaces, injected)
@@ -465,6 +494,10 @@ def collect_traffic(
         tcp_query, _ = build_daily_bucket_query(day_offset, now, namespaces, injected,
                                                 metric="istio_tcp_connections_opened_total", reporter=tcp_reporter)
         parse_daily_result(client.query(tcp_query), tcp_accumulators, day, day_offset)
+        if bytes_accumulators:
+            bytes_query, _ = build_daily_bucket_query(day_offset, now, namespaces, injected,
+                                                      metric=TCP_BYTES_METRIC, reporter=tcp_reporter)
+            parse_daily_result(client.query(bytes_query), bytes_accumulators, day, day_offset)
 
     series: list[TrafficSeries] = []
     daily: list[dict[str, float]] = []
@@ -476,6 +509,17 @@ def collect_traffic(
         if acc.count > 0:
             series.append(_to_traffic_series(acc, protocol_override="TCP"))
             daily.append(dict(sorted(acc.daily.items())))
+    for key, acc in bytes_accumulators.items():
+        opened = tcp_accumulators.get(key)
+        if acc.count <= 0 or (opened is not None and opened.count > 0):
+            continue
+        # Không biết số lần gọi -> đếm 1 cho mỗi ngày có byte (ước lượng THẤP, có cờ riêng)
+        acc.daily = {day: 1.0 for day in acc.daily}
+        acc.count = float(len(acc.daily)) or 1.0
+        long_lived = _to_traffic_series(acc, protocol_override="TCP")
+        long_lived.add_flag("tcp_long_lived")
+        series.append(long_lived)
+        daily.append(dict(sorted(acc.daily.items())))
 
     log_rows = 0
     log_added = 0
@@ -492,6 +536,6 @@ def collect_traffic(
         daily.extend(kept_daily)
         log_added = len(kept)
 
-    annotate_series(series, context)
+    annotate_series(series, context, daily)
     return CollectionResult(series=series, scrape_gap=scrape_gap, daily_counts=daily,
                             log_rows_read=log_rows, log_series_added=log_added)
