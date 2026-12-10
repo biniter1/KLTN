@@ -114,5 +114,5 @@ def test_only_traffic_store_writes_traffic_series():
 
 def test_web_ui_has_no_direct_db_access():
     """Giao diện chỉ gọi API — không có file nào trong web/ nhắc tới SQL ghi."""
-    for path in (ORCH / "web").glob("*"):
+    for path in [p for ext in ("*.js", "*.html", "*.css") for p in (ORCH / "web").glob(ext)]:
         assert not _WRITE_RE.search(path.read_text(encoding="utf-8")), path.name

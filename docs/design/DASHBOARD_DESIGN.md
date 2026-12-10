@@ -18,10 +18,17 @@ Tài liệu này trả lời vấn đề thứ 2 cô Dung nêu (23/09/2026): xâ
 > **Cập nhật 10/12/2026 — đã hiện thực giai đoạn 1** (`orchestration/web/`, README orchestration mục "Dashboard"):
 > 10 màn hình đọc + ghi qua đúng 3 đường API (quyết định, ngoại lệ, dừng phiên Tầng 2). Bảng
 > `traffic_series` đã có (gộp `traffic_daily_counts` thành cột JSON `daily_counts` cho gọn). Thêm
-> `cli_replay` nạp kết quả thật từ file export khi không có cụm. **Chưa làm (giai đoạn 2):** Chạy /
-> Hàng đợi / Dừng job (`run_jobs`, `run_control`), Snapshot (`data_snapshots`), Cấu hình
-> (`orchestration_settings`, `config_rule_sets`). Test: `orchestration/tests/test_dashboard.py` (gồm
-> mở mọi màn hình bằng Chromium thật, lỗi JS là fail).
+> `cli_replay` nạp kết quả thật từ file export khi không có cụm. Test: `orchestration/tests/test_dashboard.py`
+> (gồm mở mọi màn hình bằng Chromium thật, lỗi JS là fail).
+>
+> **Cập nhật 10/12/2026 — giai đoạn 2 xong:** Chạy / Hàng đợi / Huỷ / Dừng / Dừng ngay (`run_jobs`, `run_control`,
+> job runner trong API Server, mỗi job 1 tiến trình), Snapshot (tải lên + chụp bằng job export, `data_snapshots`),
+> Cấu hình theo phiên bản (`orchestration_settings`). Khác thiết kế: (1) snapshot = file trial JSON đã export
+> (không phải bộ câu trả lời PromQL thô) — một định dạng duy nhất cho cả "chụp", "tải lên" và "chạy lại";
+> (2) Dừng (SIGTERM) ghi attempt FAILED kèm `detail.stopped` thay vì trạng thái CANCELLED riêng (giữ CHECK
+> 3 trạng thái của `pipeline_run_log`); (3) chưa có cấu hình nguồn candidate của Config Collector và
+> `config_rule_sets` vì `cli_batch` chưa nhận các tham số đó — không làm công tắc mà code bên dưới không dùng.
+> Giao diện làm lại: bản đồ phụ thuộc ở Tổng quan, trạng thái = kiểu nét. Test: `tests/test_operations.py`.
 
 **Không thuộc phạm vi tài liệu này**: vấn đề thứ 1 (baseline đánh giá Tier 1) là phương pháp đo **offline** (chạy trên R=15 trial để viết báo cáo khóa luận), không phải một phần của dashboard vận hành. Xem `TIER1_DESIGN.md` mục 13.
 

@@ -1,19 +1,19 @@
-// Bảng điều khiển — router theo hash, mỗi màn hình là 1 hàm async trả HTML.
-// Chỉ đọc qua API, chỉ ghi qua 3 đường API cho phép: POST /decisions, POST /exceptions,
-// POST /agent-sessions/{id}/abort.
+// Bảng điều khiển — router theo hash; mỗi màn hình là 1 hàm async trả HTML.
+// Ghi chỉ qua các đường API cho phép: quyết định, ngoại lệ, dừng phiên Tầng 2, job, snapshot, cấu hình.
 import { api, ApiError } from "./api.js";
 import { dailyBars, daysHistogram, logBars } from "./charts.js";
+import { dependencyMap, STROKE, strokeGlyph } from "./graph.js";
 
 // ---------------------------------------------------------------- tiện ích
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = (n) => (n === null || n === undefined || n === "" ? "–" : Number(n).toLocaleString("vi-VN"));
 const pct = (x) => (x === null || x === undefined ? "–" : `${(Number(x) * 100).toFixed(x > 0 && x < 0.01 ? 2 : 1)}%`);
+const bytes = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const parseTime = (s) => {
   if (!s) return null;
   if (typeof s === "number") return new Date(s * 1000);
-  const t = /\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(s) ? s.replace(" ", "T") + "Z" : s;
-  const d = new Date(t);
+  const d = new Date(/\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(s) ? s.replace(" ", "T") + "Z" : s);
   return isNaN(d) ? null : d;
 };
 const when = (s) => {
@@ -25,79 +25,81 @@ const when = (s) => {
 const ago = (s) => {
   const d = parseTime(s);
   if (!d) return "";
-  const sec = (Date.now() - d.getTime()) / 1000;
-  const fut = sec < 0, a = Math.abs(sec);
+  const sec = (Date.now() - d.getTime()) / 1000, a = Math.abs(sec);
   const v = a < 90 ? `${Math.round(a)} giây` : a < 5400 ? `${Math.round(a / 60)} phút` : a < 129600 ? `${Math.round(a / 3600)} giờ` : `${Math.round(a / 86400)} ngày`;
-  return fut ? `còn ${v}` : `${v} trước`;
+  return sec < 0 ? `còn ${v}` : `${v} trước`;
+};
+const span = (a, b) => {
+  const x = parseTime(a), y = parseTime(b) || new Date();
+  if (!x) return "–";
+  const s = Math.max(0, (y - x) / 1000);
+  return s < 90 ? `${Math.round(s)} giây` : s < 5400 ? `${Math.round(s / 60)} phút` : `${(s / 3600).toFixed(1)} giờ`;
 };
 const store = {
   get(k, d = "") { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* chế độ riêng tư */ } },
 };
-
 let toastTimer;
 function toast(msg, bad = false) {
   let el = $(".toast");
   if (!el) { el = document.createElement("div"); el.setAttribute("role", "status"); document.body.append(el); }
-  el.className = `toast${bad ? " bad" : ""}`;
+  el.className = `toast${bad ? " x" : ""}`;
   el.textContent = msg;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.remove(), bad ? 7000 : 3500);
 }
 
-// ---------------------------------------------------------------- từ vựng
-const STATUS = {
-  OBSERVED_STRONG: ["Quan sát mạnh", "ok"], OBSERVED_WEAK: ["Quan sát yếu", "warn"],
-  NOT_OBSERVED: ["Chưa quan sát", "bad"], UNKNOWN: ["Không rõ", ""], NEEDS_MANUAL_SELECTOR: ["Cần selector", "warn"],
-  CONFIDENT: ["Tầng 2: chắc chắn", "ok"], CONFLICTING_EVIDENCE: ["Tầng 2: mâu thuẫn", "bad"],
-  NEEDS_MONITORING: ["Tầng 2: cần theo dõi", "warn"], INSUFFICIENT_BASIS: ["Tầng 2: thiếu căn cứ", "warn"],
-  REJECTED_WITH_EVIDENCE: ["Tầng 2: đề xuất loại", "bad"],
-  SUCCESS: ["Thành công", "ok"], FAILED: ["Lỗi", "bad"], RUNNING: ["Đang chạy", "info"],
-  ACTIVE: ["Còn hạn", "ok"], EXPIRED: ["Quá hạn", "bad"], REVOKED: ["Đã thu hồi", ""], MADE_PERMANENT: ["Đã hợp thức", "info"],
-  OK: ["OK", "ok"], REJECTED: ["Bị từ chối", "bad"], RATE_LIMITED: ["Bị giới hạn", "warn"], ERROR: ["Lỗi", "bad"],
+// ---------------------------------------------------------------- từ vựng + ký hiệu trạng thái
+const TIER2 = {
+  CONFIDENT: ["Tầng 2 thấy lời gọi", "c-strong"], CONFLICTING_EVIDENCE: ["Tầng 2 thấy mâu thuẫn", "c-none"],
+  NEEDS_MONITORING: ["Tầng 2: cần theo dõi", "c-weak"], INSUFFICIENT_BASIS: ["Tầng 2 chưa đủ căn cứ", "c-weak"],
+  REJECTED_WITH_EVIDENCE: ["Tầng 2 đề xuất loại", "c-none"],
 };
-const STATUS_ORDER = ["OBSERVED_STRONG", "OBSERVED_WEAK", "NOT_OBSERVED", "NEEDS_MANUAL_SELECTOR", "UNKNOWN"];
-const STATUS_COLOR = { OBSERVED_STRONG: "var(--ok)", OBSERVED_WEAK: "var(--warn)", NOT_OBSERVED: "var(--bad)",
-  NEEDS_MANUAL_SELECTOR: "var(--info)", UNKNOWN: "var(--idle)" };
+const STATE = {
+  SUCCESS: ["Thành công", "c-strong"], FAILED: ["Lỗi", "c-none"], RUNNING: ["Đang chạy", "c-info"], STOPPED: ["Đã dừng", "c-weak"],
+  QUEUED: ["Đang chờ", "c-idle"], EXITED: ["Đã xong", "c-idle"], KILLED: ["Dừng ngay", "c-none"], LOST: ["Mất dấu", "c-none"],
+  CANCELLED_BEFORE_START: ["Đã huỷ", "c-idle"],
+  ACTIVE: ["Còn hạn", "c-strong"], EXPIRED: ["Quá hạn", "c-none"], REVOKED: ["Đã thu hồi", "c-idle"], MADE_PERMANENT: ["Đã hợp thức", "c-info"],
+  OK: ["Cho qua", "c-strong"], REJECTED: ["Bị từ chối", "c-none"], RATE_LIMITED: ["Bị giới hạn", "c-weak"], ERROR: ["Lỗi", "c-none"],
+  USER_UPLOADED: ["Tải lên", "c-info"], SYSTEM_CAPTURED: ["Hệ thống chụp", "c-strong"],
+};
+const st = (status) => {
+  const s = STROKE[status];
+  if (!s) return sq(status);
+  return `<span class="st ${s.cls}">${strokeGlyph(status)}<span>${esc(s.label[0].toUpperCase() + s.label.slice(1))}</span></span>`;
+};
+const sq = (code, text) => {
+  const [label, cls] = STATE[code] || TIER2[code] || [code ?? "–", "c-idle"];
+  return `<span class="sq ${cls}"><span>${esc(text || label)}</span></span>`;
+};
 const REASON = {
-  CLEAN_CONFIG_MATCH: "Config khai báo, chưa thấy lưu lượng",
-  NEEDS_MANUAL_SELECTOR: "Cần nhập selector",
-  HIGH_BLAST_RADIUS: "Đích nhạy cảm",
-  CONFLICTING_EVIDENCE: "Tầng 2 thấy bằng chứng mâu thuẫn",
-  AGENT_INSUFFICIENT_BASIS: "Tầng 2 chưa đủ căn cứ",
-  AGENT_REJECTED: "Tầng 2 đề xuất loại",
-  TOOL_ADMIN_ATTENTION: "Tool Tầng 2 lỗi liên tiếp",
-  POLICY_WOULD_BREAK: "Policy sẽ chặn kết nối đang dùng",
-  POLICY_UNSUPPORTED_BY_EVIDENCE: "Policy thiếu bằng chứng",
-  UNATTRIBUTED_CONFIG_CHANGE: "Thay đổi chính sách không rõ nguồn",
-  EMERGENCY_EXCEPTION_EXPIRED: "Ngoại lệ khẩn cấp quá hạn",
-  STALE_PERMISSION: "Quyền không còn lưu lượng",
+  CLEAN_CONFIG_MATCH: "Có trong config, chưa thấy lưu lượng", NEEDS_MANUAL_SELECTOR: "Cần nhập selector",
+  HIGH_BLAST_RADIUS: "Đích nhạy cảm", CONFLICTING_EVIDENCE: "Tầng 2 thấy bằng chứng mâu thuẫn",
+  AGENT_INSUFFICIENT_BASIS: "Tầng 2 chưa đủ căn cứ", AGENT_REJECTED: "Tầng 2 đề xuất loại",
+  TOOL_ADMIN_ATTENTION: "Tool Tầng 2 lỗi liên tiếp", POLICY_WOULD_BREAK: "Policy sẽ chặn kết nối đang dùng",
+  POLICY_UNSUPPORTED_BY_EVIDENCE: "Policy thiếu bằng chứng", UNATTRIBUTED_CONFIG_CHANGE: "Thay đổi chính sách không rõ nguồn",
+  EMERGENCY_EXCEPTION_EXPIRED: "Ngoại lệ khẩn cấp quá hạn", STALE_PERMISSION: "Quyền không còn lưu lượng",
   BLOCKED_CONNECTION: "Kết nối bị chặn",
 };
 const ACTION = {
   APPROVE: "Duyệt", REJECT: "Từ chối", SUBMIT_SELECTOR: "Nhập selector", EXTEND_EXCEPTION: "Gia hạn",
-  MAKE_PERMANENT: "Hợp thức qua GitOps", ATTRIBUTE: "Gán chủ sở hữu", REVOKE: "Thu hồi",
-  OVERRIDE_WITH_JUSTIFICATION: "Ghi đè có lý do",
+  MAKE_PERMANENT: "Hợp thức qua GitOps", ATTRIBUTE: "Gán chủ sở hữu", REVOKE: "Thu hồi", OVERRIDE_WITH_JUSTIFICATION: "Ghi đè có lý do",
 };
-// Nghĩa của nút theo ngữ cảnh — cùng 1 action nhưng câu chữ phải nói đúng việc sẽ xảy ra.
 const ACTION_IN = {
   BLOCKED_CONNECTION: { APPROVE: "Hợp lệ, đã mở ngoại lệ", REJECT: "Không hợp lệ, ghi sự cố" },
   TOOL_ADMIN_ATTENTION: { APPROVE: "Đánh dấu đã xử lý" },
   AGENT_REJECTED: { APPROVE: "Vẫn cho phép", REJECT: "Đồng ý loại" },
   UNATTRIBUTED_CONFIG_CHANGE: { APPROVE: "Chấp nhận thay đổi" },
+  CLEAN_CONFIG_MATCH: { APPROVE: "Cho phép", REJECT: "Không cho phép" },
 };
 const actionLabel = (reason, a) => ACTION_IN[reason]?.[a] || ACTION[a] || a;
-const URGENCY = { high: ["Khẩn", "bad"], medium: ["Vừa", "warn"], low: ["Thấp", ""] };
+const URGENCY = { high: ["Khẩn", "c-none"], medium: ["Vừa", "c-weak"], low: ["Thấp", "c-idle"] };
+const tags = (list) => (list || []).map((f) => `<span class="tag">${esc(f)}</span>`).join("");
 
-const pill = (code, text) => {
-  const [label, cls] = STATUS[code] || [code ?? "–", ""];
-  return `<span class="pill ${cls}">${esc(text || label)}</span>`;
-};
-const flags = (list) => (list || []).map((f) => `<span class="flag">${esc(f)}</span>`).join("");
 function edgeLabel(src, dst, { srcNs, dstNs, proto, port } = {}) {
-  const ns = (n) => (n && n !== "shared-eval" ? `<span class="faint">${esc(n)}/</span>` : "");
-  return `<span class="edge">${ns(srcNs)}<span class="id">${esc(src)}</span><span class="wire" aria-label="tới">⟶</span>${ns(dstNs)}<span class="id">${esc(dst || "?")}</span>${
-    proto ? `<span class="port">${esc(proto)}${port ? ":" + esc(port) : ""}</span>` : ""}</span>`;
+  const ns = (n) => (n && n !== "shared-eval" ? `<span class="ns id">${esc(n)}/</span>` : "");
+  return `<span class="edge">${ns(srcNs)}<span class="id">${esc(src)}</span><span class="to" aria-label="tới">→</span>${ns(dstNs)}<span class="id">${esc(dst || "?")}</span>${
+    proto ? `<span class="pt">${esc(proto)}${port ? ":" + esc(port) : ""}</span>` : ""}</span>`;
 }
 const depEdge = (d, withPort = true) => edgeLabel(d.source_canonical_service, d.destination_canonical_service,
   { srcNs: d.source_namespace, dstNs: d.destination_namespace, proto: withPort ? d.protocol : null, port: d.port });
@@ -105,8 +107,6 @@ const fromIdentity = (key) => {
   const [srcNs, src, , dstNs, dst, proto, port] = String(key).split("|");
   return edgeLabel(src, dst, { srcNs, dstNs, proto, port: port === "None" ? null : port });
 };
-
-// Dải 7 ngày: cùng 1 cửa sổ cho cả trang, để mắt so được các cạnh với nhau.
 function windowDays(rows) {
   let end = null;
   for (const r of rows) for (const d of r.traffic_days || []) if (!end || d > end) end = d;
@@ -118,38 +118,44 @@ function windowDays(rows) {
 function daysStrip(row, win) {
   const have = new Set(row.traffic_days || []);
   const n = row.distinct_days ?? have.size;
-  const weak = n <= 2;
   const cells = win && have.size
-    ? win.map((d) => `<i class="${have.has(d) ? "on" : ""}${weak ? " weak" : ""}" title="${d}${have.has(d) ? ": có lưu lượng" : ""}"></i>`)
-    : Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? "on" : ""}${weak ? " weak" : ""}"></i>`);
-  return `<span class="days" aria-label="${n}/7 ngày có lưu lượng">${cells.join("")}</span><span class="days-label">${n}/7</span>`;
+    ? win.map((d) => `<i class="${have.has(d) ? "on" : ""}" title="${d}"></i>`)
+    : Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`);
+  return `<span class="days${n <= 2 ? " thin" : ""}" role="img" aria-label="${n} trên 7 ngày có lưu lượng">${cells.join("")}</span><span class="days-n">${n}/7</span>`;
 }
-const stepOrder = ["scenario_check", "traffic_collector", "config_collector", "tier1", "tier2"];
-const stepName = { scenario_check: "kiểm tra", traffic_collector: "lưu lượng", config_collector: "config", tier1: "Tầng 1", tier2: "Tầng 2" };
+const STEP = { scenario_check: "kiểm tra", traffic_collector: "lưu lượng", config_collector: "config", tier1: "Tầng 1", tier2: "Tầng 2" };
 function stepsOf(a) {
-  return `<span class="steps">${stepOrder.map((s) => {
-    const st = a.steps?.[s];
-    if (!st) return `<span class="step">${stepName[s]}</span>`;
-    const skipped = st.detail?.skipped;
-    return `<span class="step ${skipped ? "SKIPPED" : st.status}" title="${esc(st.error_message || st.detail?.reason || st.status)}">${stepName[s]}${skipped ? " (bỏ qua)" : ""}</span>`;
-  }).join("")}</span>`;
+  return Object.entries(STEP).map(([k, name]) => {
+    const s = a.steps?.[k];
+    if (!s) return `<span class="dim">${name}</span>`;
+    if (s.detail?.skipped) return `<span class="dim" title="${esc(s.detail.reason || "")}">${name} (bỏ qua)</span>`;
+    const cls = { SUCCESS: "c-strong", FAILED: "c-none", RUNNING: "c-info" }[s.status] || "c-idle";
+    return `<span class="sq ${cls}" title="${esc(s.error_message || s.status)}"><span>${name}</span></span>`;
+  }).join(" ");
 }
+const STATUS_ORDER = ["OBSERVED_STRONG", "OBSERVED_WEAK", "NOT_OBSERVED", "NEEDS_MANUAL_SELECTOR", "UNKNOWN"];
+const STATUS_COLOR = { OBSERVED_STRONG: "var(--s-strong)", OBSERVED_WEAK: "var(--s-weak)", NOT_OBSERVED: "var(--s-none)", NEEDS_MANUAL_SELECTOR: "var(--s-info)", UNKNOWN: "var(--s-idle)" };
 function statusBar(counts) {
   const total = Object.values(counts || {}).reduce((a, b) => a + b, 0);
-  if (!total) return `<span class="faint">–</span>`;
-  const parts = STATUS_ORDER.filter((s) => counts[s]).map((s) =>
-    `<span style="width:${(100 * counts[s]) / total}%;background:${STATUS_COLOR[s]}" title="${STATUS[s][0]}: ${counts[s]}"></span>`);
-  return `<div class="bar" role="img" aria-label="${STATUS_ORDER.filter((s) => counts[s]).map((s) => `${STATUS[s][0]} ${counts[s]}`).join(", ")}">${parts.join("")}</div>`;
+  if (!total) return `<span class="bar"></span>`;
+  return `<span class="bar" role="img" aria-label="${STATUS_ORDER.filter((s) => counts[s]).map((s) => `${STROKE[s].label} ${counts[s]}`).join(", ")}">${
+    STATUS_ORDER.filter((s) => counts[s]).map((s) => `<span style="width:${(100 * counts[s]) / total}%;background:${STATUS_COLOR[s]}"></span>`).join("")}</span>`;
 }
 const empty = (title, body = "") => `<div class="empty"><b>${esc(title)}</b>${body}</div>`;
-const errorBox = (e) => `<div class="notice bad"><b>Không tải được dữ liệu.</b> ${esc(e.message || e)}</div>`;
-function head(title, sub = "", tools = "") {
-  return `<div class="page-head"><div><button type="button" class="menu-btn" data-act="menu" aria-label="Mở điều hướng">Menu</button>
-    <h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="toolbar">${tools}</div></div>`;
+const errorBox = (e) => `<div class="note x"><b>Không tải được dữ liệu.</b> ${esc(e.message || e)}</div>`;
+function head(title, lede = "", tools = "") {
+  return `<button type="button" class="menu-btn" data-act="menu">Menu</button><div class="head"><div><h1>${title}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}</div><div class="tools">${tools}</div></div>`;
 }
+const sect = (title, body, extra = "") => `<section class="sect"><header><h2>${title}</h2>${extra}</header>${body}</section>`;
 const refreshBtn = `<button type="button" data-act="refresh">Làm mới</button>`;
+const reviewerName = () => $("#reviewer").value.trim();
+function reviewer() {
+  const v = reviewerName();
+  if (!v) { $("#reviewer").focus(); throw new Error("Nhập tên của bạn ở ô \"Bạn là\" (cuối thanh bên) trước."); }
+  return v;
+}
 
-// ---------------------------------------------------------------- trạng thái chung
+// ---------------------------------------------------------------- dữ liệu dùng chung
 let overviewCache = null;
 async function getOverview(force = false) {
   if (!overviewCache || force) overviewCache = await api.overview();
@@ -157,47 +163,60 @@ async function getOverview(force = false) {
 }
 const trialIds = (ov) => ov.trials.map((t) => t.run_id);
 function trialSelect(ov, current, { all = true } = {}) {
-  const opts = trialIds(ov).map((id) => `<option value="${esc(id)}"${id === current ? " selected" : ""}>${esc(id)}</option>`);
-  return `<label class="field"><span>Trial</span><select data-param="run">${all ? `<option value="">Tất cả</option>` : ""}${opts.join("")}</select></label>`;
+  return `<label class="field"><span>Trial</span><select data-param="run">${all ? `<option value="">Tất cả</option>` : ""}${
+    trialIds(ov).map((id) => `<option value="${esc(id)}"${id === current ? " selected" : ""}>${esc(id)}</option>`).join("")}</select></label>`;
 }
-
-// ---------------------------------------------------------------- màn hình
 const views = {};
 
-views.overview = async () => {
+// ---------------------------------------------------------------- Tổng quan: bản đồ là trung tâm
+views.overview = async (p) => {
   const ov = await getOverview(true);
-  const t = ov.dependency_status_totals, total = Object.values(t).reduce((a, b) => a + b, 0);
-  const rv = ov.review, exc = ov.exceptions;
-  const running = ov.running.length
-    ? `<div class="notice"><b>Đang chạy:</b> ${ov.running.map((a) => `${esc(a.attempt_id)} ${stepsOf(a)}`).join(" ")}</div>` : "";
-  const rows = ov.trials.map((tr) => {
-    const a = tr.latest_attempt;
-    const src = a.steps?.traffic_collector?.detail?.data_source || (a.steps?.scenario_check?.detail?.data_source) || "live";
-    return `<tr class="clickable" data-href="#/tier1?run=${encodeURIComponent(tr.run_id)}">
-      <td><b>${esc(tr.run_id)}</b><div class="faint small">${esc(a.attempt_id)}, ${tr.attempts} lần chạy</div></td>
-      <td>${pill(a.status)}${a.error_message ? `<div class="small" style="color:var(--bad)">${esc(a.error_message)}</div>` : ""}</td>
-      <td>${stepsOf(a)}</td>
-      <td class="small">${src === "snapshot_file" ? "file export" : "Prometheus"}<div class="faint">${esc(when(a.started_at))}</div></td>
-      <td>${statusBar(tr.dependency_status_counts)}<div class="faint small">${Object.values(tr.dependency_status_counts).reduce((x, y) => x + y, 0)} cạnh</div></td>
-      <td class="num">${tr.pending_review ? `<a href="#/review?run=${encodeURIComponent(tr.run_id)}">${tr.pending_review}</a>` : `<span class="faint">0</span>`}</td></tr>`;
-  }).join("");
-  return head("Tổng quan", "Kết quả chính thức của mỗi trial là lần chạy thành công gần nhất. Trang tự làm mới mỗi 3 giây.", refreshBtn) + running + `
-    <div class="tally">
-      <a href="#/tier1"><strong>${num(total)}</strong><span>cạnh đang theo dõi</span></a>
-      <a href="#/tier1?status=OBSERVED_STRONG"><strong>${num(t.OBSERVED_STRONG || 0)}</strong><span>quan sát mạnh</span></a>
-      <a href="#/tier1?status=OBSERVED_WEAK" class="${t.OBSERVED_WEAK ? "is-warn" : ""}"><strong>${num(t.OBSERVED_WEAK || 0)}</strong><span>quan sát yếu</span></a>
-      <a href="#/review" class="${rv.total ? "is-warn" : ""}"><strong>${num(rv.total)}</strong><span>việc chờ duyệt${rv.by_urgency.high ? `, ${rv.by_urgency.high} khẩn` : ""}</span></a>
-      <a href="#/alerts" class="${ov.ops_alerts ? "is-bad" : ""}"><strong>${num(ov.ops_alerts)}</strong><span>cảnh báo vận hành</span></a>
-      <a href="#/exceptions" class="${exc.EXPIRED ? "is-bad" : ""}"><strong>${num(exc.ACTIVE || 0)}</strong><span>ngoại lệ còn hạn${exc.EXPIRED ? `, ${exc.EXPIRED} quá hạn` : ""}</span></a>
-      <a href="#/blocked" class="${ov.blocked_flows ? "is-bad" : ""}"><strong>${num(ov.blocked_flows)}</strong><span>kết nối bị chặn</span></a>
-    </div>
-    <div class="panel flush"><div class="table-wrap"><table>
-      <thead><tr><th>Trial</th><th>Lần chạy gần nhất</th><th>Các bước</th><th>Nguồn dữ liệu</th><th>Trạng thái các cạnh</th><th class="num">Chờ duyệt</th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="6">${empty("Chưa có lần chạy nào.", `<p>Chạy Batch Orchestrator, hoặc nạp file export bằng <code>python -m orchestration.cli_replay --db … trial-*.json</code>.</p>`)}</td></tr>`}</tbody>
-    </table></div></div>`;
+  if (!ov.trials.length) {
+    return head("Tổng quan") + `<div class="note"><b>Chưa có lần chạy nào.</b> Nạp file export ở <a href="#/snapshots">Snapshot</a> rồi chạy lại Tầng 1,
+      hoặc chạy với Prometheus ở <a href="#/run">Chạy</a>.</div>`;
+  }
+  const run = p.run && trialIds(ov).includes(p.run) ? p.run : (ov.trials.find((t) => t.pending_review) || ov.trials[0]).run_id;
+  const tr = ov.trials.find((t) => t.run_id === run);
+  const [deps, queue] = await Promise.all([api.dependencies({ run_id: run }), api.reviewQueue({ run_id: run })]);
+  const map = dependencyMap(deps);
+  const counts = tr.dependency_status_counts;
+  const legend = STATUS_ORDER.filter((s) => counts[s]).map((s) =>
+    `<a class="st ${STROKE[s].cls}" href="#/tier1?run=${encodeURIComponent(run)}&status=${s}">${strokeGlyph(s, 30)}<span><b>${counts[s]}</b> ${STROKE[s].label}</span></a>`).join("");
+  const chips = ov.trials.length > 1 ? `<div class="trials" style="margin-bottom:22px">${ov.trials.map((t) => `<a href="#/overview?run=${encodeURIComponent(t.run_id)}" class="${t.run_id === run ? "on" : ""}">
+      <span>${esc(t.run_id)}${t.latest_attempt.status === "FAILED" ? ` <span class="fail">lỗi</span>` : ""}${t.pending_review ? ` <span class="c-weak">${t.pending_review} chờ</span>` : ""}</span>${statusBar(t.dependency_status_counts)}</a>`).join("")}</div>` : "";
+  const a = tr.latest_attempt;
+  const src = a.steps?.scenario_check?.detail?.data_source === "snapshot_file" ? "file export" : "Prometheus";
+  const notes = [
+    ...ov.interrupted.map((x) => `<div class="note x"><b>${esc(x.attempt_id)} bị ngắt giữa chừng.</b> Tiến trình không còn chạy (dừng ngay hoặc mất điện). Lần chạy này không được tính.</div>`),
+    ...(ov.jobs.running || ov.jobs.queued ? [`<div class="note"><b>${ov.jobs.running} job đang chạy, ${ov.jobs.queued} job đang chờ.</b> <a href="#/jobs">Xem job</a></div>`] : []),
+  ].join("");
+  const todo = queue.slice(0, 7).map((i) => `<a href="#/review?run=${encodeURIComponent(run)}"><span>${i.identity_key ? fromIdentity(i.identity_key) : esc(i.queue_item_id)}</span>
+    <span class="why"><span class="urg ${URGENCY[i.urgency]?.[1] || ""}">${URGENCY[i.urgency]?.[0] || ""}</span> ${esc(REASON[i.reason_code] || i.reason_code)}</span></a>`).join("");
+  const mapW = Math.max(760, ($("#main")?.clientWidth || 1100) - 70);
+  return head("Tổng quan", "", refreshBtn) + notes + chips +
+    sect(`Bản đồ phụ thuộc của ${esc(run)}`, map.svg
+      ? `<div class="map">${dependencyMap(deps, { width: mapW }).svg}</div><div class="legend">${legend}</div>
+         <p class="small dim" style="margin-top:8px">Bấm một đường để xem bằng chứng. Độ dày theo số request; ✓ và ✕ là quyết định của người duyệt.${map.unresolved ? ` ${map.unresolved} cạnh config chưa phân giải được đích không có trên bản đồ.` : ""}</p>`
+      : empty("Trial này chưa có cạnh nào."), `<span class="small dim">${map.nodes || 0} service, ${map.links || 0} quan hệ</span>`) +
+    `<div class="strip3">
+      ${sect("Chờ bạn quyết", queue.length
+        ? `<div class="todo">${todo}</div>${queue.length > 7 ? `<p class="small" style="margin-top:8px"><a href="#/review?run=${encodeURIComponent(run)}">Xem cả ${queue.length} việc</a></p>` : ""}`
+        : `<p class="dim">Không còn việc nào cho trial này.</p>`, `<span class="small dim">${queue.length}</span>`)}
+      ${sect("Lần chạy chính thức", `<dl class="facts small">
+        <dt>Attempt</dt><dd class="id">${esc(tr.official_attempt_id || "chưa có")}</dd>
+        <dt>Gần nhất</dt><dd>${sq(a.status)} <span class="dim">${esc(when(a.started_at))}</span></dd>
+        <dt>Nguồn</dt><dd>${src}</dd><dt>Các bước</dt><dd><span class="steps">${stepsOf(a)}</span></dd>
+        ${a.error_message ? `<dt>Lỗi</dt><dd class="c-none">${esc(a.error_message)}</dd>` : ""}</dl>`)}
+      ${sect("Toàn hệ thống", `<dl class="facts small">
+        <dt>Cảnh báo vận hành</dt><dd><a href="#/alerts">${ov.ops_alerts}</a></dd>
+        <dt>Ngoại lệ còn hạn, quá hạn</dt><dd><a href="#/exceptions">${ov.exceptions.ACTIVE || 0}, ${ov.exceptions.EXPIRED || 0}</a></dd>
+        <dt>Thay đổi không rõ nguồn</dt><dd><a href="#/changes">${ov.unattributed_changes}</a></dd>
+        <dt>Kết nối bị chặn</dt><dd><a href="#/blocked">${ov.blocked_flows}</a></dd></dl>`)}
+    </div>`;
 };
-views.overview.poll = 3000;
+views.overview.poll = 4000;
 
+// ---------------------------------------------------------------- Cạnh
 views.tier1 = async (p) => {
   const ov = await getOverview();
   const deps = await api.dependencies({ run_id: p.run });
@@ -207,188 +226,155 @@ views.tier1 = async (p) => {
   const win = windowDays(deps);
   const counts = {};
   for (const d of deps) counts[d.dependency_status] = (counts[d.dependency_status] || 0) + 1;
-  const statusOpts = ["", ...STATUS_ORDER, "CONFIDENT", "CONFLICTING_EVIDENCE", "NEEDS_MONITORING", "INSUFFICIENT_BASIS", "REJECTED_WITH_EVIDENCE"]
-    .map((s) => `<option value="${s}"${s === (p.status || "") ? " selected" : ""}>${s ? STATUS[s][0] + (counts[s] ? ` (${counts[s]})` : "") : "Mọi trạng thái"}</option>`).join("");
-  const body = rows.map((d) => `<tr class="clickable" data-edge="${d.id}">
-    <td>${depEdge(d)}${p.run ? "" : `<div class="faint small">${esc(d.run_id)}</div>`}</td>
-    <td>${pill(d.dependency_status)}${d.tier2_status ? " " + pill(d.tier2_status) : ""}${d.decision_action ? `<div class="small muted">Người duyệt: ${esc(ACTION[d.decision_action] || d.decision_action)}</div>` : ""}</td>
+  const opts = ["", ...STATUS_ORDER, ...Object.keys(TIER2)].map((s) => `<option value="${s}"${s === (p.status || "") ? " selected" : ""}>${
+    s ? (STROKE[s] ? STROKE[s].label : TIER2[s][0]) + (counts[s] ? ` (${counts[s]})` : "") : "Mọi trạng thái"}</option>`).join("");
+  const body = rows.map((d) => `<tr class="go-row" data-edge="${d.id}">
+    <td>${depEdge(d)}${p.run ? "" : `<div class="small dim">${esc(d.run_id)}</div>`}</td>
+    <td>${st(d.dependency_status)}${d.tier2_status ? `<div class="small">${sq(d.tier2_status)}</div>` : ""}${d.decision_action ? `<div class="small">${sq(null, `Đã quyết: ${actionLabel(d.decision_reason_code, d.decision_action)}`)}</div>` : ""}</td>
     <td class="num">${d.score === null || d.score === undefined ? "–" : Number(d.score).toFixed(2)}</td>
-    <td class="num">${num(d.count)}</td>
-    <td>${daysStrip(d, win)}</td>
-    <td class="small">${esc(d.config_finding || "–")}</td>
-    <td>${flags(d.flags)}</td></tr>`).join("");
-  return head("Cạnh Tầng 1", "Mỗi dòng là 1 cạnh phụ thuộc Tầng 1 đã chấm. Bấm 1 cạnh để xem đặc trưng, bằng chứng config và lưu lượng.",
-    `${trialSelect(ov, p.run)}<label class="field"><span>Trạng thái</span><select data-param="status">${statusOpts}</select></label>
-     <label class="field"><span>Tìm service</span><input data-param="q" value="${esc(p.q || "")}" placeholder="vd. cartservice"></label>${refreshBtn}`) + `
-    <div class="panel flush"><div class="table-wrap"><table>
-      <thead><tr><th>Cạnh</th><th>Kết luận</th><th class="num">Điểm</th><th class="num">Request</th><th>7 ngày quan sát</th><th>Config</th><th>Cờ</th></tr></thead>
-      <tbody>${body || `<tr><td colspan="7">${empty("Không có cạnh nào khớp bộ lọc.")}</td></tr>`}</tbody></table></div></div>
-    <p class="small muted">${rows.length} / ${deps.length} cạnh. Ô xanh là ngày có lưu lượng; màu vàng khi cạnh chỉ xuất hiện ≤ 2 ngày.</p>`;
+    <td class="num">${num(d.count)}</td><td>${daysStrip(d, win)}</td>
+    <td class="small">${esc(d.config_finding || "–")}</td><td>${tags(d.flags)}</td></tr>`).join("");
+  return head("Cạnh", "", `${trialSelect(ov, p.run)}<label class="field"><span>Trạng thái</span><select data-param="status">${opts}</select></label>
+    <label class="field"><span>Tìm service (Enter)</span><input data-param="q" value="${esc(p.q || "")}" placeholder="cartservice"></label>${refreshBtn}`) +
+    `<div class="tbl"><table><thead><tr><th>Cạnh</th><th>Kết luận</th><th class="num">Điểm</th><th class="num">Request</th><th>7 ngày</th><th>Config</th><th>Cờ</th></tr></thead>
+    <tbody>${body || `<tr><td colspan="7">${empty("Không có cạnh nào khớp bộ lọc.")}</td></tr>`}</tbody></table></div>
+    <p class="small dim" style="margin-top:8px">${rows.length} trên ${deps.length} cạnh.</p>`;
 };
 
+// ---------------------------------------------------------------- Lưu lượng
 views.traffic = async (p) => {
   const ov = await getOverview();
   const run = p.run || trialIds(ov)[0];
   if (!run) return head("Lưu lượng") + empty("Chưa có trial nào.");
   const data = await api.trafficSeries({ run_id: run, include_dropped: p.dropped ? "true" : "" });
-  const series = data.series;
-  const edges = new Map();
+  const series = data.series, edges = new Map();
   for (const s of series) {
-    const e = edges.get(s.identity_key) || { key: s.identity_key, series: [], count: 0, errors: 0, days: new Set(), protocol: s.protocol, port: s.port, port_source: s.port_source };
+    const e = edges.get(s.identity_key) || { key: s.identity_key, series: [], count: 0, errors: 0, days: new Set(), port_source: s.port_source, distinct: 0 };
     e.series.push(s); e.count += s.count; e.errors += s.error_count;
     for (const d of Object.keys(s.daily_counts || {})) if (s.daily_counts[d] > 0) e.days.add(d);
-    e.distinct = Math.max(e.distinct || 0, s.distinct_days, e.days.size);
+    e.distinct = Math.max(e.distinct, s.distinct_days, e.days.size);
     edges.set(s.identity_key, e);
   }
   const list = [...edges.values()].sort((a, b) => b.count - a.count);
   const allDays = [...new Set(series.flatMap((s) => Object.keys(s.daily_counts || {})))].sort();
   const win = allDays.length ? windowDays([{ traffic_days: allDays }]) : null;
   const hist = {};
-  for (const e of list) hist[Math.min(7, e.distinct || 0)] = (hist[Math.min(7, e.distinct || 0)] || 0) + 1;
+  for (const e of list) { const k = Math.min(7, e.distinct || 0); hist[k] = (hist[k] || 0) + 1; }
   const proto = {};
   for (const s of series) proto[s.protocol] = (proto[s.protocol] || 0) + 1;
   const unknownPort = series.filter((s) => s.port === null || s.port_source === "unknown").length;
-  const withErr = series.filter((s) => s.error_count > 0).length;
   const sel = p.key ? edges.get(p.key) : null;
   let detail = "";
   if (sel) {
     const sum = {};
     for (const s of sel.series) for (const [d, v] of Object.entries(s.daily_counts || {})) sum[d] = (sum[d] || 0) + v;
-    detail = `<div class="panel"><div class="page-head" style="margin-bottom:8px"><div><h2>${fromIdentity(sel.key)}</h2>
-      <p class="muted small">${sel.series.length} series, nguồn port: ${esc(sel.port_source || "–")}</p></div>
-      <a href="#/traffic?run=${encodeURIComponent(run)}">Bỏ chọn</a></div>
-      ${dailyBars(win || Object.keys(sum).sort(), sum)}
-      <div class="table-wrap"><table><thead><tr><th>Path</th><th class="num">Request</th><th class="num">Lỗi</th><th>Loại</th><th>Nguồn</th><th>Cờ</th></tr></thead><tbody>
+    detail = sect(fromIdentity(sel.key), `${dailyBars(win || Object.keys(sum).sort(), sum)}
+      <div class="tbl"><table><thead><tr><th>Path</th><th class="num">Request</th><th class="num">Lỗi</th><th>Loại</th><th>Nguồn</th><th>Cờ</th></tr></thead><tbody>
       ${sel.series.map((s) => `<tr><td class="id">${esc(s.path || "(không có path)")}</td><td class="num">${num(s.count)}</td><td class="num">${num(s.error_count)}</td>
-        <td class="small">${esc(s.traffic_class || "–")}</td><td class="small">${esc(s.evidence_source || "")}${s.kept_for_trial ? "" : ` <span class="pill">bị loại khi tách trial</span>`}</td><td>${flags(s.flags)}</td></tr>`).join("")}
-      </tbody></table></div></div>`;
+        <td class="small">${esc(s.traffic_class || "–")}</td><td class="small">${esc(s.evidence_source || "")}${s.kept_for_trial ? "" : ` <span class="c-weak">bị loại khi tách trial</span>`}</td><td>${tags(s.flags)}</td></tr>`).join("")}
+      </tbody></table></div>`, `<a href="#/traffic?run=${encodeURIComponent(run)}">Bỏ chọn</a>`);
   }
-  const notices = [];
-  if (!series.length) notices.push(`<div class="notice warn"><b>Attempt này chưa có series nào được lưu.</b> Các lần chạy trước 10/12 chưa ghi bảng <code>traffic_series</code>; chạy lại trial hoặc nạp lại file export.</div>`);
-  if (series.length && !proto.TCP) notices.push(`<div class="notice warn"><b>Không có series TCP.</b> Kết nối TCP sống lâu chỉ thấy được qua metric byte; kiểm tra bước thu lưu lượng trước khi đọc kết quả Tầng 1.</div>`);
-  if (series.length && unknownPort === series.length) notices.push(`<div class="notice warn"><b>Mọi series đều chưa biết port.</b> Port được suy từ Service ở bước sau.</div>`);
-  return head("Lưu lượng", `Series Prometheus của attempt <code>${esc(data.attempt_id || "–")}</code>, gộp theo cạnh.`,
-    `${trialSelect(ov, run, { all: false })}<label class="field"><span>Hiển thị</span><select data-param="dropped"><option value="">Chỉ series của trial</option><option value="1"${p.dropped ? " selected" : ""}>Gồm series bị loại</option></select></label>${refreshBtn}`) +
-    notices.join("") + `
-    <div class="tally">
-      <div><strong>${num(series.length)}</strong><span>series</span></div>
-      <div><strong>${num(list.length)}</strong><span>cạnh</span></div>
-      <div><strong class="text">${Object.entries(proto).map(([k, v]) => `${v} ${esc(k)}`).join(", ") || "–"}</strong><span>series theo giao thức</span></div>
-      <div class="${unknownPort ? "is-warn" : ""}"><strong>${series.length ? Math.round((100 * unknownPort) / series.length) : 0}%</strong><span>series chưa biết port</span></div>
-      <div class="${withErr ? "is-warn" : ""}"><strong>${num(withErr)}</strong><span>series có lỗi</span></div>
+  const notes = [];
+  if (!series.length) notes.push(`<div class="note w"><b>Attempt này chưa lưu series nào.</b> Lần chạy trước 10/12 chưa ghi bảng <code>traffic_series</code>; chạy lại trial hoặc nạp lại snapshot.</div>`);
+  if (series.length && !proto.TCP) notes.push(`<div class="note w"><b>Không có series TCP.</b> Kết nối TCP sống lâu chỉ thấy được qua metric byte, nên cạnh tới Redis hay Postgres sẽ bị coi là chưa quan sát.</div>`);
+  return head("Lưu lượng", `Series của <span class="id">${esc(data.attempt_id || "–")}</span>: ${series.length} series, ${list.length} cạnh, ${
+    Object.entries(proto).map(([k, v]) => `${v} ${esc(k)}`).join(", ") || "không có"}; ${series.length ? Math.round((100 * unknownPort) / series.length) : 0}% chưa biết port.`,
+    `${trialSelect(ov, run, { all: false })}<label class="field"><span>Hiển thị</span><select data-param="dropped"><option value="">Series của trial</option><option value="1"${p.dropped ? " selected" : ""}>Gồm series bị loại</option></select></label>${refreshBtn}`) +
+    notes.join("") + detail + `<div class="cols-2">
+      ${sect("Số ngày có lưu lượng", daysHistogram(hist), `<span class="small dim">cạnh ≤ 2 ngày dễ bị bỏ sót</span>`)}
+      ${sect("15 cạnh nhiều request nhất", logBars(list.slice(0, 15).map((e) => { const [, s, , , d] = e.key.split("|"); return { label: `${s} → ${d}`, value: e.count, color: "var(--act)" }; })), `<span class="small dim">thang log</span>`)}
     </div>
-    ${detail}
-    <div class="grid-2">
-      <div class="panel"><h2>Số ngày có lưu lượng</h2><p class="small muted">Cạnh thưa (≤ 2 ngày) là nhóm dễ bị bỏ sót nhất.</p>${daysHistogram(hist)}</div>
-      <div class="panel"><h2>15 cạnh nhiều request nhất</h2><p class="small muted">Thang log, để cạnh vài request vẫn nhìn thấy cạnh cả triệu request.</p>
-        ${logBars(list.slice(0, 15).map((e) => { const [, s, , , d] = e.key.split("|"); return { label: `${s} → ${d}`, value: e.count }; }))}</div>
-    </div>
-    <div class="panel flush"><div class="table-wrap"><table>
-      <thead><tr><th>Cạnh</th><th class="num">Series</th><th class="num">Request</th><th class="num">Lỗi</th><th>7 ngày quan sát</th><th>Nguồn port</th></tr></thead>
-      <tbody>${list.map((e) => `<tr class="clickable${p.key === e.key ? " selected" : ""}" data-href="#/traffic?run=${encodeURIComponent(run)}&key=${encodeURIComponent(e.key)}">
+    <div class="tbl"><table><thead><tr><th>Cạnh</th><th class="num">Series</th><th class="num">Request</th><th class="num">Lỗi</th><th>7 ngày</th><th>Nguồn port</th></tr></thead>
+      <tbody>${list.map((e) => `<tr class="go-row${p.key === e.key ? " on" : ""}" data-href="#/traffic?run=${encodeURIComponent(run)}&key=${encodeURIComponent(e.key)}">
         <td>${fromIdentity(e.key)}</td><td class="num">${e.series.length}</td><td class="num">${num(e.count)}</td><td class="num">${num(e.errors)}</td>
         <td>${daysStrip({ traffic_days: [...e.days], distinct_days: e.distinct }, win)}</td><td class="small">${esc(e.port_source || "–")}</td></tr>`).join("")
-        || `<tr><td colspan="6">${empty("Không có series nào.")}</td></tr>`}</tbody></table></div></div>`;
+        || `<tr><td colspan="6">${empty("Không có series nào.")}</td></tr>`}</tbody></table></div>`;
 };
 
+// ---------------------------------------------------------------- Config Collector
 views.config = async (p) => {
   const ov = await getOverview();
   const run = p.run || trialIds(ov)[0];
-  if (!run) return head("Config Collector") + empty("Chưa có trial nào.");
+  if (!run) return head("Config") + empty("Chưa có trial nào.");
   const tr = ov.trials.find((t) => t.run_id === run);
   const attempt = tr?.official_attempt_id || tr?.latest_attempt.attempt_id;
   const [quality, items, extractions, deps] = await Promise.all([
     api.quality({ attempt_id: attempt }), api.configItems({ attempt_id: attempt, funnel_status: p.funnel }),
-    api.configExtractions({ attempt_id: attempt }), api.dependencies({ run_id: run }),
-  ]);
+    api.configExtractions({ attempt_id: attempt }), api.dependencies({ run_id: run })]);
   const q = quality.find((r) => r.module === "config_collector") || {};
-  const step = tr?.latest_attempt.steps?.config_collector;
-  const replayed = step?.detail?.replayed_from_file;
-  const funnel = [
-    ["Workload đã quét", q.workloads_scanned], ["Item config thu được", q.items_collected], ["Bị ghi đè khi gộp", q.items_overridden],
+  const replayed = tr?.latest_attempt.steps?.config_collector?.detail?.replayed_from_file;
+  const funnel = [["Workload đã quét", q.workloads_scanned], ["Item config thu được", q.items_collected], ["Bị ghi đè khi gộp", q.items_overridden],
     ["Bị phễu loại", q.items_dropped_by_funnel ? Object.entries(q.items_dropped_by_funnel).map(([k, v]) => `${v} ${k}`).join(", ") : null],
-    ["Đoạn gửi LLM", q.chunks_sent], ["Lời gọi LLM", q.llm_calls], ["Lấy lại từ cache", q.llm_cache_hits],
-    ["Tham chiếu trích ra", q.refs_extracted], ["Bị chặn vì không có trong nguồn", q.refs_rejected_ungrounded],
-    ["Bằng chứng giữ cho trial", q.evidence_kept_for_trial],
-  ];
+    ["Đoạn gửi LLM", q.chunks_sent], ["Lời gọi LLM", q.llm_calls], ["Lấy lại từ cache", q.llm_cache_hits], ["Tham chiếu trích ra", q.refs_extracted],
+    ["Bị chặn vì không có trong nguồn", q.refs_rejected_ungrounded], ["Bằng chứng giữ cho trial", q.evidence_kept_for_trial]];
   const withConfig = deps.filter((d) => d.config_finding);
   const funnelOpts = ["", ...new Set(items.map((i) => i.funnel_status))];
-  return head("Config Collector", `Collector đã thấy gì và giữ, loại gì trong attempt <code>${esc(attempt || "–")}</code>.`,
-    `${trialSelect(ov, run, { all: false })}${refreshBtn}`) +
-    (replayed ? `<div class="notice"><b>Attempt này nạp từ file export.</b> File chỉ chứa kết quả cuối của Collector, nên không có số liệu từng bước, item config và candidate. Bằng chứng nguyên văn của từng cạnh vẫn xem được ở bảng dưới.</div>` : "") + `
-    <div class="grid-2">
-      <div class="panel"><h2>Phễu xử lý</h2><p class="small muted">Theo đúng thứ tự các bước của Collector.</p>
-        <ol class="small" style="margin:0;padding-left:20px">${funnel.map(([k, v]) => `<li>${esc(k)}: <b>${v === null || v === undefined ? "–" : esc(typeof v === "number" ? num(v) : v)}</b></li>`).join("")}</ol></div>
-      <div class="panel"><h2>Cạnh có bằng chứng config</h2>
-        ${withConfig.length ? `<div class="table-wrap"><table><thead><tr><th>Cạnh</th><th>Kết quả</th><th>Kết luận Tầng 1</th></tr></thead><tbody>
-          ${withConfig.map((d) => `<tr class="clickable" data-edge="${d.id}"><td>${depEdge(d, false)}</td><td class="small">${esc(d.config_finding)}${d.config_match_level ? ` (${esc(d.config_match_level)})` : ""}</td><td>${pill(d.dependency_status)}</td></tr>`).join("")}
-          </tbody></table></div>` : empty("Không cạnh nào có bằng chứng config.")}</div>
+  return head("Config", `Collector đã thấy gì, giữ và loại gì trong <span class="id">${esc(attempt || "–")}</span>.`, `${trialSelect(ov, run, { all: false })}${refreshBtn}`) +
+    (replayed ? `<div class="note"><b>Attempt này nạp từ file export.</b> File chỉ có kết quả cuối của Collector nên không có số từng bước, item và candidate; bằng chứng nguyên văn từng cạnh vẫn có.</div>` : "") +
+    `<div class="cols-2">
+      ${sect("Phễu", `<dl class="facts">${funnel.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v === null || v === undefined ? `<span class="dim">–</span>` : esc(typeof v === "number" ? num(v) : v)}</dd>`).join("")}</dl>`)}
+      ${sect("Cạnh có bằng chứng config", withConfig.length ? `<div class="tbl"><table><tbody>${withConfig.map((d) => `<tr class="go-row" data-edge="${d.id}"><td>${depEdge(d, false)}</td>
+        <td class="small">${esc(d.config_finding)}${d.config_match_level ? ` <span class="dim">(${esc(d.config_match_level)})</span>` : ""}</td><td>${st(d.dependency_status)}</td></tr>`).join("")}</tbody></table></div>`
+        : empty("Không cạnh nào có bằng chứng config."), `<span class="small dim">${withConfig.length}</span>`)}
     </div>
-    <div class="panel flush"><h2>Candidate và kết quả kiểm tra</h2><div class="table-wrap"><table>
-      <thead><tr><th>Item</th><th>Trích dẫn</th><th>Host:port</th><th>Kết quả</th><th>Lý do</th><th>Cờ</th></tr></thead><tbody>
+    ${sect("Candidate và kết quả kiểm tra", `<div class="tbl"><table><thead><tr><th>Item</th><th>Trích dẫn</th><th>Host:port</th><th>Kết quả</th><th>Lý do</th><th>Cờ</th></tr></thead><tbody>
       ${extractions.map((x) => `<tr><td class="id">${esc(x.item_id)}</td><td><div class="quote">${esc(x.quote)}</div></td><td class="id">${esc(x.host || "–")}${x.port ? ":" + esc(x.port) : ""}</td>
-        <td>${pill(x.validation_status, x.validation_status)}</td><td class="small">${esc(x.unresolved_reason || x.external_kind || "")}</td><td>${flags(x.flags)}</td></tr>`).join("")
-        || `<tr><td colspan="6">${empty("Không có candidate nào được lưu cho attempt này.")}</td></tr>`}</tbody></table></div></div>
-    <div class="panel flush"><h2>Item config</h2>
-      <div class="toolbar" style="padding:0 16px 10px"><label class="field"><span>Trạng thái phễu</span><select data-param="funnel">${funnelOpts.map((f) => `<option value="${esc(f)}"${f === (p.funnel || "") ? " selected" : ""}>${f || "Tất cả"}</option>`).join("")}</select></label></div>
-      <div class="table-wrap"><table><thead><tr><th>Workload / container</th><th>Nguồn</th><th>Khoá</th><th>Giá trị (đã che)</th><th>Phễu</th></tr></thead><tbody>
-      ${items.map((i) => `<tr><td class="id">${esc(i.workload)}<div class="faint">${esc(i.container)} (${esc(i.container_type)})</div></td><td class="small">${esc(i.source_kind)}<div class="faint">${esc(i.source_ref || "")}</div></td>
+        <td class="small">${esc(x.validation_status)}</td><td class="small">${esc(x.unresolved_reason || x.external_kind || "")}</td><td>${tags(x.flags)}</td></tr>`).join("")
+        || `<tr><td colspan="6">${empty("Không có candidate nào được lưu cho attempt này.")}</td></tr>`}</tbody></table></div>`)}
+    ${sect("Item config", `<div class="tbl"><table><thead><tr><th>Workload, container</th><th>Nguồn</th><th>Khoá</th><th>Giá trị đã che</th><th>Phễu</th></tr></thead><tbody>
+      ${items.map((i) => `<tr><td class="id">${esc(i.workload)}<div class="dim">${esc(i.container)} (${esc(i.container_type)})</div></td><td class="small">${esc(i.source_kind)}<div class="dim">${esc(i.source_ref || "")}</div></td>
         <td class="id">${esc(i.item_key)}</td><td><div class="quote">${esc(i.value)}</div></td><td class="small">${esc(i.funnel_status)}</td></tr>`).join("")
-        || `<tr><td colspan="5">${empty("Không có item config nào được lưu cho attempt này.")}</td></tr>`}</tbody></table></div></div>`;
+        || `<tr><td colspan="5">${empty("Không có item config nào được lưu cho attempt này.")}</td></tr>`}</tbody></table></div>`,
+      `<label class="field"><span>Trạng thái phễu</span><select data-param="funnel">${funnelOpts.map((f) => `<option value="${esc(f)}"${f === (p.funnel || "") ? " selected" : ""}>${f || "Tất cả"}</option>`).join("")}</select></label>`)}`;
 };
 
+// ---------------------------------------------------------------- Tầng 2
 views.tier2 = async (p, arg) => {
   if (arg) return sessionView(arg);
   const sessions = await api.sessions({});
-  return head("Phiên Tầng 2", "Mỗi phiên xử lý 1 cạnh được Tầng 1 chuyển lên. Bấm 1 phiên để xem từng vòng suy luận và tool đã gọi.", refreshBtn) + `
-    <div class="panel flush"><div class="table-wrap"><table>
-      <thead><tr><th>Cạnh</th><th>Phiên</th><th>Kết quả</th><th class="num">Vòng</th><th class="num">Tool đã gọi</th><th>Dừng vì</th><th>Bắt đầu</th></tr></thead><tbody>
-      ${sessions.map((s) => `<tr class="clickable" data-href="#/tier2/${encodeURIComponent(s.run_id)}">
-        <td>${fromIdentity(s.edge_identity_key)}</td><td class="id small">${esc(s.run_id)}</td>
-        <td>${s.phase === "RUNNING" ? pill("RUNNING") : pill(s.tier2_status || s.phase, s.tier2_status ? null : s.phase)}${s.manual_abort_flag ? ` <span class="pill warn">đã bấm dừng</span>` : ""}</td>
-        <td class="num">${s.rounds}</td><td class="num">${s.tool_calls}${s.tool_errors ? ` <span class="pill bad">${s.tool_errors} lỗi</span>` : ""}${s.injection_flags ? ` <span class="pill bad">${s.injection_flags} cờ injection</span>` : ""}</td>
-        <td class="small">${esc(s.stop_reason || s.stopped_by || "–")}</td><td class="small">${esc(when(s.session_started_at))}</td></tr>`).join("")
-        || `<tr><td colspan="7">${empty("Chưa có phiên Tầng 2 nào.", "<p>Các lần chạy hiện có đều bỏ qua Tầng 2, hoặc không có cạnh nào được chuyển lên.</p>")}</td></tr>`}</tbody></table></div></div>`;
+  return head("Tầng 2", "", refreshBtn) + `<div class="tbl"><table>
+    <thead><tr><th>Cạnh</th><th>Phiên</th><th>Kết quả</th><th class="num">Vòng</th><th class="num">Tool</th><th>Dừng vì</th><th>Bắt đầu</th></tr></thead><tbody>
+    ${sessions.map((s) => `<tr class="go-row" data-href="#/tier2/${encodeURIComponent(s.run_id)}"><td>${fromIdentity(s.edge_identity_key)}</td><td class="id small">${esc(s.run_id)}</td>
+      <td>${s.phase === "RUNNING" ? sq("RUNNING") : sq(s.tier2_status || s.phase)}${s.manual_abort_flag ? `<div class="small c-weak">đã yêu cầu dừng</div>` : ""}</td>
+      <td class="num">${s.rounds}</td><td class="num">${s.tool_calls}${s.tool_errors ? ` <span class="c-none">(${s.tool_errors} lỗi)</span>` : ""}${s.injection_flags ? ` <span class="c-none">${s.injection_flags} cờ injection</span>` : ""}</td>
+      <td class="small">${esc(s.stop_reason || s.stopped_by || "–")}</td><td class="small">${esc(when(s.session_started_at))}</td></tr>`).join("")
+      || `<tr><td colspan="7">${empty("Chưa có phiên Tầng 2 nào.", "<p>Các lần chạy hiện có đều bỏ qua Tầng 2, hoặc không có cạnh nào được chuyển lên.</p>")}</td></tr>`}</tbody></table></div>`;
 };
-
 async function sessionView(id) {
   const s = await api.session(id);
   const byIter = {};
   for (const t of s.trace) (byIter[t.iteration] ||= []).push(t);
-  const rounds = s.rounds.map((r) => {
-    const calls = (byIter[r.iteration] || []).map((t) => `<div class="call">
-      <div><b class="id">${esc(t.tool_name)}</b> ${pill(t.status, t.status)} <span class="faint small">giả thuyết ${esc(t.hypothesis_id)}${t.stance ? `, ${esc(t.stance)}` : ""}</span>
-      ${t.injection_flagged ? `<span class="pill bad">cờ injection</span>` : ""}${t.sanitized_flagged ? `<span class="pill warn">đã làm sạch</span>` : ""}${t.truncated ? `<span class="pill">bị cắt</span>` : ""}</div>
-      ${t.error_message ? `<div class="small" style="color:var(--bad)">${esc(t.error_message)}</div>` : ""}
-      <details><summary class="small">Đầu vào và kết quả</summary><pre class="block">${esc(JSON.stringify(t.tool_input, null, 2))}</pre><pre class="block">${esc(t.tool_output || "")}</pre></details></div>`).join("");
-    return `<div class="round${r.reasoning_injection_flagged ? " flagged" : ""}">
-      <h3>Vòng ${r.iteration}${r.action ? `: <span class="id">${esc(typeof r.action === "string" ? r.action : JSON.stringify(r.action))}</span>` : ""}</h3>
-      ${r.reasoning ? `<p>${esc(r.reasoning)}</p>` : ""}
-      ${(r.system_notices || []).length ? `<div class="notice warn small">${r.system_notices.map(esc).join("<br>")}</div>` : ""}
-      ${r.new_hypotheses ? `<details><summary class="small">Giả thuyết mới</summary><pre class="block">${esc(JSON.stringify(r.new_hypotheses, null, 2))}</pre></details>` : ""}
-      ${r.stance_updates ? `<details><summary class="small">Cập nhật lập trường</summary><pre class="block">${esc(JSON.stringify(r.stance_updates, null, 2))}</pre></details>` : ""}
-      ${calls}${r.stopped_by ? `<p class="small"><b>Dừng:</b> ${esc(r.stopped_by)} ${esc(r.stop_reason || "")}</p>` : ""}</div>`;
-  }).join("");
+  const rounds = s.rounds.map((r) => `<div class="round${r.reasoning_injection_flagged ? " flag" : ""}">
+    <h3>Vòng ${r.iteration}${r.action ? `: <span class="id">${esc(typeof r.action === "string" ? r.action : JSON.stringify(r.action))}</span>` : ""}</h3>
+    ${r.reasoning ? `<p>${esc(r.reasoning)}</p>` : ""}
+    ${(r.system_notices || []).length ? `<div class="note w small">${r.system_notices.map(esc).join("<br>")}</div>` : ""}
+    ${r.new_hypotheses ? `<details><summary>Giả thuyết mới</summary><pre class="block">${esc(JSON.stringify(r.new_hypotheses, null, 2))}</pre></details>` : ""}
+    ${r.stance_updates ? `<details><summary>Cập nhật lập trường</summary><pre class="block">${esc(JSON.stringify(r.stance_updates, null, 2))}</pre></details>` : ""}
+    ${(byIter[r.iteration] || []).map((t) => `<div class="call"><span class="id">${esc(t.tool_name)}</span> ${sq(t.status)} <span class="small dim">giả thuyết ${esc(t.hypothesis_id)}${t.stance ? `, ${esc(t.stance)}` : ""}</span>
+      ${t.injection_flagged ? ` <span class="small c-none">cờ injection</span>` : ""}${t.sanitized_flagged ? ` <span class="small c-weak">đã làm sạch</span>` : ""}${t.truncated ? ` <span class="small dim">bị cắt</span>` : ""}
+      ${t.error_message ? `<div class="small c-none">${esc(t.error_message)}</div>` : ""}
+      <details><summary>Đầu vào và kết quả</summary><pre class="block">${esc(JSON.stringify(t.tool_input, null, 2))}</pre><pre class="block">${esc(t.tool_output || "")}</pre></details></div>`).join("")}
+    ${r.stopped_by ? `<p class="small"><b>Dừng:</b> ${esc(r.stopped_by)} ${esc(r.stop_reason || "")}</p>` : ""}</div>`).join("");
   const canAbort = s.phase === "RUNNING" && !s.manual_abort_flag;
-  return head("Phiên Tầng 2", `${fromIdentity(s.edge_identity_key)} <span class="id faint">${esc(s.run_id)}</span>`,
-    `<a class="btn" href="#/tier2">Danh sách phiên</a>${canAbort ? `<button type="button" class="danger" data-act="abort" data-id="${esc(s.run_id)}">Dừng phiên này</button>` : ""}${refreshBtn}`) +
-    (s.manual_abort_flag ? `<div class="notice warn"><b>Đã yêu cầu dừng.</b> Tầng 2 sẽ dừng ở cuối vòng đang chạy; các cạnh khác vẫn chạy tiếp.</div>` : "") +
-    `<div class="panel">${rounds || empty("Phiên chưa có vòng nào.")}</div>`;
+  return head("Phiên Tầng 2", `${fromIdentity(s.edge_identity_key)} <span class="id dim">${esc(s.run_id)}</span>`,
+    `<a class="btn" href="#/tier2">Danh sách phiên</a>${canAbort ? `<button type="button" class="warn-btn" data-act="abort" data-id="${esc(s.run_id)}">Dừng phiên này</button>` : ""}${refreshBtn}`) +
+    (s.manual_abort_flag ? `<div class="note w"><b>Đã yêu cầu dừng.</b> Tầng 2 dừng ở cuối vòng đang chạy; các cạnh khác vẫn chạy tiếp.</div>` : "") +
+    (rounds || empty("Phiên chưa có vòng nào."));
 }
 
-// ---------- quyết định
+// ---------------------------------------------------------------- quyết định
 function fieldsFor(reason, action) {
   const f = [];
   if (action === "SUBMIT_SELECTOR") {
-    f.push({ name: "pod_selector", label: "Nhãn pod đích (mỗi dòng key=value)", type: "textarea", placeholder: "app=cartservice" });
+    f.push({ name: "pod_selector", label: "Nhãn pod đích, mỗi dòng key=value", type: "textarea", placeholder: "app=cartservice" });
     f.push({ name: "ip_block", label: "Hoặc dải IP (CIDR)", placeholder: "10.0.0.0/24" });
   }
   if (action === "EXTEND_EXCEPTION") {
-    f.push({ name: "new_expires_at", label: "Hạn mới", type: "datetime-local", required: true, hint: "Tối đa 7 ngày tính từ bây giờ." });
+    f.push({ name: "new_expires_at", label: "Hạn mới", type: "datetime-local", required: true, hint: "Tối đa 7 ngày kể từ bây giờ." });
     f.push({ name: "reason", label: "Lý do gia hạn", required: true });
   }
   if (action === "MAKE_PERMANENT") f.push({ name: "gitops_ref", label: "PR hoặc commit hợp thức hoá", required: true, placeholder: "https://github.com/…/pull/42" });
-  if (action === "OVERRIDE_WITH_JUSTIFICATION") f.push({ name: "justification", label: "Lý do ghi đè (ít nhất 10 ký tự)", type: "textarea", required: true });
+  if (action === "OVERRIDE_WITH_JUSTIFICATION") f.push({ name: "justification", label: "Lý do ghi đè, ít nhất 10 ký tự", type: "textarea", required: true });
   if (action === "ATTRIBUTE") f.push({ name: "owner", label: "Người hoặc nhóm chịu trách nhiệm", required: true });
   if (reason === "TOOL_ADMIN_ATTENTION") f.push({ name: "note", label: "Đã xử lý gì", type: "textarea", required: true });
   if (reason === "BLOCKED_CONNECTION" && action === "APPROVE") f.push({ name: "exception_id", label: "Mã ngoại lệ đã mở", required: true, placeholder: "exc_…", hint: "Mở ngoại lệ ở trang Ngoại lệ khẩn cấp trước." });
@@ -402,15 +388,14 @@ function decisionForm(item, action) {
       : `<input name="${x.name}" type="${x.type || "text"}" ${x.required ? "required" : ""} placeholder="${esc(x.placeholder || "")}">`}
     ${x.hint ? `<span class="hint">${esc(x.hint)}</span>` : ""}</label>`).join("");
   const allTrials = item.target_ref?.run_id
-    ? `<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" name="__all_trials"> Áp dụng cho cạnh này ở mọi trial, không chỉ ${esc(item.target_ref.run_id)}</label>` : "";
+    ? `<label class="check" style="margin-top:10px"><input type="checkbox" name="__all_trials"> Áp dụng cho cạnh này ở mọi trial, không chỉ ${esc(item.target_ref.run_id)}</label>` : "";
   return `<form class="decision" data-item='${esc(JSON.stringify({ reason_code: item.reason_code, target_ref: item.target_ref }))}' data-action="${action}">
     <div class="form-grid">${fields}</div>${allTrials}
-    <div class="toolbar" style="margin-top:10px"><button class="primary" type="submit">${esc(actionLabel(item.reason_code, action))}</button><button type="button" data-act="cancel-form">Huỷ</button></div></form>`;
+    <div class="tools" style="margin-top:12px"><button class="go" type="submit">${esc(actionLabel(item.reason_code, action))}</button><button type="button" data-act="cancel-form">Huỷ</button></div></form>`;
 }
 function payloadFrom(form) {
-  const data = Object.fromEntries(new FormData(form).entries());
   const out = {};
-  for (const [k, v] of Object.entries(data)) {
+  for (const [k, v] of new FormData(form).entries()) {
     const s = String(v).trim();
     if (!s || k.startsWith("__")) continue;
     if (k === "pod_selector") {
@@ -422,14 +407,9 @@ function payloadFrom(form) {
   }
   return out;
 }
-function reviewer() {
-  const v = $("#reviewer").value.trim();
-  if (!v) { $("#reviewer").focus(); throw new Error("Nhập tên người duyệt ở góc dưới bên trái trước khi quyết định."); }
-  return v;
-}
 function itemTarget(i) {
-  if (i.identity_key) return `${fromIdentity(i.identity_key)}${i.run_id ? ` <span class="faint small">${esc(i.run_id)}</span>` : ""}`;
-  if (i.exception) return `${edgeLabel(i.exception.source_service, i.exception.destination_service, { srcNs: i.exception.source_namespace, dstNs: i.exception.destination_namespace, proto: i.exception.protocol, port: i.exception.port })} <span class="id faint">${esc(i.target_ref.exception_id)}</span>`;
+  if (i.identity_key) return `${fromIdentity(i.identity_key)}${i.run_id ? ` <span class="small dim">${esc(i.run_id)}</span>` : ""}`;
+  if (i.exception) { const e = i.exception; return `${edgeLabel(e.source_service, e.destination_service, { srcNs: e.source_namespace, dstNs: e.destination_namespace, proto: e.protocol, port: e.port })} <span class="id dim">${esc(i.target_ref.exception_id)}</span>`; }
   if (i.blocked) { const b = i.blocked; return edgeLabel(b.source_workload, b.destination_workload, { srcNs: b.source_namespace, dstNs: b.destination_namespace, proto: b.protocol, port: b.port }); }
   if (i.change) return `<span class="id">${esc(i.target_ref.resource_kind)}/${esc(i.target_ref.namespace)}/${esc(i.target_ref.name)}</span>`;
   if (i.tier2_session_id) return `<span class="id">${esc(i.tier2_session_id)}</span>`;
@@ -437,193 +417,270 @@ function itemTarget(i) {
 }
 function itemContext(i) {
   const bits = [];
-  if (i.dependency_status) bits.push(pill(i.dependency_status));
-  if (i.tier2_status) bits.push(pill(i.tier2_status));
-  if (i.manual_selector_reason) bits.push(`<span class="small muted">${esc(i.manual_selector_reason)}</span>`);
-  if (i.exception) bits.push(`<span class="small muted">Người mở: ${esc(i.exception.requested_by)}, phiếu ${esc(i.exception.ticket)}, hết hạn ${esc(when(i.exception.effective_expires_at))}. ${i.traffic_support ? "Vẫn còn lưu lượng thật." : "Không còn lưu lượng thật hỗ trợ."}</span>`);
-  if (i.change) bits.push(`<span class="small muted">${esc(i.change.change_type)} bởi <span class="id">${esc(i.change.actor)}</span> lúc ${esc(when(i.change.changed_at))} (${esc(i.change.source)})</span>`);
-  if (i.blocked) bits.push(`<span class="small muted">Bị chặn ${num(i.blocked.block_count)} lần, gần nhất ${esc(when(i.blocked.last_seen))}, báo bởi ${esc(i.blocked.reporters)}</span>`);
-  if (i.consecutive_errors) bits.push(`<span class="small muted">Tool <span class="id">${esc(i.tool_name)}</span> lỗi ${i.consecutive_errors} lần liên tiếp: ${esc(i.last_error || "")}</span>`);
-  let quotes = "";
-  if (i.config_evidence?.length) quotes = i.config_evidence.flatMap((c) => (c.evidence_refs || []).map((r) =>
-    `<div class="small muted">${esc(r.source_kind)} <span class="id">${esc(r.key)}</span> trong ${esc(r.container)}</div><div class="quote">${esc(r.quote)}</div>`)).join("");
-  return `<div class="toolbar">${bits.join(" ")}</div>${quotes}`;
+  if (i.dependency_status) bits.push(st(i.dependency_status));
+  if (i.tier2_status) bits.push(sq(i.tier2_status));
+  if (i.manual_selector_reason) bits.push(`<span class="small dim">${esc(i.manual_selector_reason)}</span>`);
+  if (i.exception) bits.push(`<span class="small dim">Người mở ${esc(i.exception.requested_by)}, phiếu ${esc(i.exception.ticket)}, hết hạn ${esc(when(i.exception.effective_expires_at))}. ${i.traffic_support ? "Vẫn còn lưu lượng thật." : "Không còn lưu lượng thật."}</span>`);
+  if (i.change) bits.push(`<span class="small dim">${esc(i.change.change_type)} bởi <span class="id">${esc(i.change.actor)}</span> lúc ${esc(when(i.change.changed_at))}, nguồn ${esc(i.change.source)}</span>`);
+  if (i.blocked) bits.push(`<span class="small dim">Bị chặn ${num(i.blocked.block_count)} lần, gần nhất ${esc(when(i.blocked.last_seen))}, báo bởi ${esc(i.blocked.reporters)}</span>`);
+  if (i.consecutive_errors) bits.push(`<span class="small dim">Tool <span class="id">${esc(i.tool_name)}</span> lỗi ${i.consecutive_errors} lần liên tiếp: ${esc(i.last_error || "")}</span>`);
+  const quotes = (i.config_evidence || []).flatMap((c) => (c.evidence_refs || []).map((r) =>
+    `<div class="small dim" style="margin-top:6px">${esc(r.source_kind)} <span class="id">${esc(r.key)}</span> trong ${esc(r.container)}</div><div class="quote">${esc(r.quote)}</div>`)).join("");
+  return `<div class="tools" style="margin-top:4px">${bits.join("")}</div>${quotes}`;
 }
 function queueRow(i) {
   const [ul, uc] = URGENCY[i.urgency] || [i.urgency, ""];
-  const resolved = i.resolved_by;
-  return `<div class="panel queue-item" data-qid="${esc(i.queue_item_id)}">
-    <div class="page-head" style="margin-bottom:6px;align-items:flex-start"><div>
-      <h3>${esc(REASON[i.reason_code] || i.reason_code)} <span class="pill ${uc}">${esc(ul)}</span></h3>
-      <div>${itemTarget(i)}</div></div>
-      <div class="toolbar">${resolved ? `<span class="pill ok">Đã quyết: ${esc(actionLabel(i.reason_code, resolved.action))} bởi ${esc(resolved.decided_by)}</span>`
+  const r = i.resolved_by;
+  return `<div class="item" data-qid="${esc(i.queue_item_id)}"><div class="item-top"><div>
+      <h3><span class="urg ${uc}">${esc(ul)}</span>${esc(REASON[i.reason_code] || i.reason_code)}</h3><div>${itemTarget(i)}</div></div>
+      <div class="tools">${r ? sq(null, `Đã quyết: ${actionLabel(i.reason_code, r.action)}, ${r.decided_by}`)
         : i.allowed_actions.map((a) => `<button type="button" data-act="open-form" data-action="${a}">${esc(actionLabel(i.reason_code, a))}</button>`).join("")}
-        ${i.evidence_id ? `<button type="button" data-edge="${i.evidence_id}">Xem bằng chứng</button>` : ""}
-        ${i.tier2_session_id ? `<a class="btn" href="#/tier2/${encodeURIComponent(i.tier2_session_id)}">Xem phiên Tầng 2</a>` : ""}</div></div>
+        ${i.evidence_id ? `<button type="button" data-edge="${i.evidence_id}">Bằng chứng</button>` : ""}
+        ${i.tier2_session_id ? `<a class="btn" href="#/tier2/${encodeURIComponent(i.tier2_session_id)}">Phiên Tầng 2</a>` : ""}</div></div>
     ${itemContext(i)}<div class="form-slot"></div></div>`;
 }
 let queueCache = [];
-
 views.review = async (p) => {
   const ov = await getOverview();
   const items = await api.reviewQueue({ run_id: p.run, reason_code: p.reason, include_resolved: p.resolved ? "true" : "" });
   queueCache = items;
-  const reasons = ov.review.by_reason;
-  const reasonOpts = ["", ...Object.keys(REASON)].map((r) => `<option value="${r}"${r === (p.reason || "") ? " selected" : ""}>${r ? `${REASON[r]}${reasons[r] ? ` (${reasons[r]})` : ""}` : "Mọi loại việc"}</option>`).join("");
-  return head("Hàng đợi duyệt", "Mỗi việc chỉ hiện đúng các lựa chọn hợp lệ với loại của nó. Quyết định được ghi thêm, không sửa hay xoá quyết định cũ.",
+  const by = ov.review.by_reason;
+  const reasonOpts = ["", ...Object.keys(REASON)].map((r) => `<option value="${r}"${r === (p.reason || "") ? " selected" : ""}>${r ? `${REASON[r]}${by[r] ? ` (${by[r]})` : ""}` : "Mọi loại việc"}</option>`).join("");
+  return head("Hàng đợi duyệt", "Quyết định được ghi thêm, không sửa hay xoá quyết định cũ.",
     `${trialSelect(ov, p.run)}<label class="field"><span>Loại việc</span><select data-param="reason">${reasonOpts}</select></label>
-     <label class="field"><span>Hiển thị</span><select data-param="resolved"><option value="">Chỉ việc chưa xử lý</option><option value="1"${p.resolved ? " selected" : ""}>Gồm cả việc đã xử lý</option></select></label>${refreshBtn}`) +
-    (items.length ? items.map(queueRow).join("") : `<div class="panel">${empty("Không còn việc nào chờ duyệt.", "<p>Việc mới sẽ xuất hiện khi có lần chạy mới hoặc Continuity Monitor phát hiện thay đổi.</p>")}</div>`);
+     <label class="field"><span>Hiển thị</span><select data-param="resolved"><option value="">Chưa xử lý</option><option value="1"${p.resolved ? " selected" : ""}>Gồm đã xử lý</option></select></label>${refreshBtn}`) +
+    (items.length ? `<div style="border-top:1px solid var(--hair-2)">${items.map(queueRow).join("")}</div>` : empty("Không còn việc nào chờ duyệt.", "<p>Việc mới xuất hiện khi có lần chạy mới hoặc Continuity Monitor phát hiện thay đổi.</p>"));
 };
-
 views.alerts = async (p) => {
   const items = await api.opsAlerts({ include_resolved: p.resolved ? "true" : "" });
   queueCache = items.map((a) => ({ ...a, queue_item_id: `alert:${a.tier2_session_id}:${a.tool_name}`, urgency: "high" }));
-  return head("Cảnh báo vận hành", "Lỗi hạ tầng của Tầng 2 (tool hỏng, token hết hạn…), tách riêng khỏi quyết định về phụ thuộc.",
-    `<label class="field"><span>Hiển thị</span><select data-param="resolved"><option value="">Chưa xử lý</option><option value="1"${p.resolved ? " selected" : ""}>Gồm cả đã xử lý</option></select></label>${refreshBtn}`) +
-    (queueCache.length ? queueCache.map(queueRow).join("") : `<div class="panel">${empty("Không có cảnh báo vận hành.")}</div>`);
+  return head("Cảnh báo vận hành", "Lỗi hạ tầng của Tầng 2 như tool hỏng hay token hết hạn, tách khỏi quyết định về phụ thuộc.",
+    `<label class="field"><span>Hiển thị</span><select data-param="resolved"><option value="">Chưa xử lý</option><option value="1"${p.resolved ? " selected" : ""}>Gồm đã xử lý</option></select></label>${refreshBtn}`) +
+    (queueCache.length ? `<div style="border-top:1px solid var(--hair-2)">${queueCache.map(queueRow).join("")}</div>` : empty("Không có cảnh báo vận hành."));
 };
 
-// ---------- Continuity
+// ---------------------------------------------------------------- Continuity
 views.exceptions = async (p, arg) => {
   if (arg === "new") return exceptionForm(p);
   const list = await api.exceptions({ status: p.status });
-  const statusOpts = ["", "ACTIVE", "EXPIRED", "REVOKED", "MADE_PERMANENT"].map((s) => `<option value="${s}"${s === (p.status || "") ? " selected" : ""}>${s ? STATUS[s][0] : "Mọi trạng thái"}</option>`).join("");
-  return head("Ngoại lệ khẩn cấp", "Mở tạm đúng 1 cổng khi có sự cố. Người mở phải khai lý do và phiếu; hạn tối đa 7 ngày; quá hạn sẽ vào hàng đợi duyệt, không tự gỡ.",
-    `<label class="field"><span>Trạng thái</span><select data-param="status">${statusOpts}</select></label><a class="btn primary" href="#/exceptions/new" style="background:var(--info);color:#fff;border-color:var(--info)">Khai báo ngoại lệ</a>${refreshBtn}`) + `
-    <div class="panel flush"><div class="table-wrap"><table><thead><tr><th>Ngoại lệ</th><th>Kết nối được mở</th><th>Người mở / phiếu</th><th>Lý do</th><th>Trạng thái</th><th>Hạn hiện hành</th></tr></thead><tbody>
-    ${list.map((e) => `<tr class="clickable" data-exc="${esc(e.exception_id)}"><td class="id">${esc(e.exception_id)}<div class="faint">${esc(e.resource_name)}</div></td>
+  const opts = ["", "ACTIVE", "EXPIRED", "REVOKED", "MADE_PERMANENT"].map((s) => `<option value="${s}"${s === (p.status || "") ? " selected" : ""}>${s ? STATE[s][0] : "Mọi trạng thái"}</option>`).join("");
+  return head("Ngoại lệ khẩn cấp", "Mở tạm đúng 1 cổng khi có sự cố, có người chịu trách nhiệm và hạn tối đa 7 ngày. Quá hạn thì vào hàng đợi duyệt, không tự gỡ.",
+    `<label class="field"><span>Trạng thái</span><select data-param="status">${opts}</select></label><a class="btn go" href="#/exceptions/new">Khai báo ngoại lệ</a>${refreshBtn}`) +
+    `<div class="tbl"><table><thead><tr><th>Ngoại lệ</th><th>Kết nối được mở</th><th>Người mở, phiếu</th><th>Lý do</th><th>Trạng thái</th><th>Hạn</th></tr></thead><tbody>
+    ${list.map((e) => `<tr class="go-row" data-exc="${esc(e.exception_id)}"><td class="id">${esc(e.exception_id)}<div class="dim">${esc(e.resource_name)}</div></td>
       <td>${edgeLabel(e.source_service, e.destination_service, { srcNs: e.source_namespace, dstNs: e.destination_namespace, proto: e.protocol, port: e.port })}</td>
-      <td>${esc(e.requested_by)}<div class="faint small">${esc(e.ticket)}</div></td><td class="small">${esc(e.reason)}</td><td>${pill(e.status)}</td>
-      <td class="small">${esc(when(e.effective_expires_at))}<div class="${e.status === "EXPIRED" ? "" : "faint"}" style="${e.status === "EXPIRED" ? "color:var(--bad)" : ""}">${e.status === "ACTIVE" || e.status === "EXPIRED" ? esc(ago(e.effective_expires_at)) : ""}</div></td></tr>`).join("")
-      || `<tr><td colspan="6">${empty("Chưa có ngoại lệ nào.", "<p>Khi cần mở tạm 1 kết nối trong sự cố, khai báo ở đây để có hạn dùng và người chịu trách nhiệm.</p>")}</td></tr>`}</tbody></table></div></div>`;
+      <td>${esc(e.requested_by)}<div class="small dim">${esc(e.ticket)}</div></td><td class="small">${esc(e.reason)}</td><td>${sq(e.status)}</td>
+      <td class="small">${esc(when(e.effective_expires_at))}<div class="${e.status === "EXPIRED" ? "c-none" : "dim"}">${["ACTIVE", "EXPIRED"].includes(e.status) ? esc(ago(e.effective_expires_at)) : ""}</div></td></tr>`).join("")
+      || `<tr><td colspan="6">${empty("Chưa có ngoại lệ nào.")}</td></tr>`}</tbody></table></div>`;
 };
-
 function exceptionForm(p) {
   const max = new Date(Date.now() + 7 * 86400000), def = new Date(Date.now() + 86400000);
   const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  const f = (name, label, opts = {}) => `<label class="field${opts.wide ? " wide" : ""}"><span>${esc(label)}${opts.required !== false ? " <b>*</b>" : ""}</span>
-    ${opts.type === "select" ? `<select name="${name}">${opts.options.map((o) => `<option>${o}</option>`).join("")}</select>`
-      : opts.type === "textarea" ? `<textarea name="${name}" ${opts.required !== false ? "required" : ""} placeholder="${esc(opts.placeholder || "")}"></textarea>`
-      : `<input name="${name}" type="${opts.type || "text"}" ${opts.required !== false ? "required" : ""} value="${esc(opts.value || "")}" placeholder="${esc(opts.placeholder || "")}" ${opts.attrs || ""}>`}
-    ${opts.hint ? `<span class="hint">${esc(opts.hint)}</span>` : ""}</label>`;
-  return head("Khai báo ngoại lệ khẩn cấp", "Ngoại lệ mở đúng 1 cổng giữa 2 service. Hệ thống sinh 2 NetworkPolicy (ingress ở namespace đích, egress ở namespace nguồn) để bạn tự áp dụng; công cụ không ghi vào cụm.",
-    `<a class="btn" href="#/exceptions">Danh sách ngoại lệ</a>`) + `
-    <form class="panel" id="exc-form"><h2>Ai mở và vì sao</h2><div class="form-grid">
-      ${f("requested_by", "Người mở", { value: store.get("kltn.reviewer") })}${f("ticket", "Mã phiếu sự cố", { placeholder: "INC-1024" })}
-      ${f("reason", "Lý do cụ thể", { type: "textarea", wide: true, placeholder: "Thanh toán lỗi sau khi áp dụng chính sách, cần mở checkout → payment trong lúc sửa" })}</div>
-      <h2 style="margin-top:16px">Kết nối được mở</h2><div class="form-grid">
+  const f = (name, label, o = {}) => `<label class="field${o.wide ? " wide" : ""}"><span>${esc(label)}${o.required !== false ? " <b>*</b>" : ""}</span>
+    ${o.type === "select" ? `<select name="${name}">${o.options.map((x) => `<option>${x}</option>`).join("")}</select>`
+      : o.type === "textarea" ? `<textarea name="${name}" ${o.required !== false ? "required" : ""} placeholder="${esc(o.placeholder || "")}"></textarea>`
+      : `<input name="${name}" type="${o.type || "text"}" ${o.required !== false ? "required" : ""} value="${esc(o.value || "")}" placeholder="${esc(o.placeholder || "")}" ${o.attrs || ""}>`}
+    ${o.hint ? `<span class="hint">${esc(o.hint)}</span>` : ""}</label>`;
+  return head("Khai báo ngoại lệ", "Hệ thống sinh 2 NetworkPolicy (ingress ở namespace đích, egress ở namespace nguồn) để bạn tự áp dụng. Công cụ không ghi vào cụm.",
+    `<a class="btn" href="#/exceptions">Danh sách ngoại lệ</a>`) + `<form id="exc-form">
+    ${sect("Ai mở và vì sao", `<div class="form-grid">${f("requested_by", "Người mở", { value: reviewerName() })}${f("ticket", "Mã phiếu sự cố", { placeholder: "INC-1024" })}
+      ${f("reason", "Lý do cụ thể", { type: "textarea", wide: true, placeholder: "Thanh toán lỗi sau khi áp chính sách, cần mở checkout tới payment trong lúc sửa" })}</div>`)}
+    ${sect("Kết nối được mở", `<div class="form-grid">
       ${f("source_namespace", "Namespace nguồn", { value: p.src_ns || "shared-eval" })}${f("source_service", "Service nguồn", { value: p.src || "" })}
-      ${f("source_service_account", "ServiceAccount nguồn", { required: false, hint: "Không bắt buộc; điền thì ingress chỉ nhận đúng danh tính này." })}
+      ${f("source_service_account", "ServiceAccount nguồn", { required: false, hint: "Điền thì ingress chỉ nhận đúng danh tính này." })}
       ${f("destination_namespace", "Namespace đích", { value: p.dst_ns || "shared-eval" })}${f("destination_service", "Service đích", { value: p.dst || "" })}
       ${f("protocol", "Giao thức", { type: "select", options: ["TCP", "UDP", "SCTP", "HTTP", "HTTPS", "GRPC"] })}
       ${f("port", "Cổng", { type: "number", attrs: 'min="1" max="65535"', value: p.port || "" })}
-      ${f("expires_at", "Hết hạn lúc", { type: "datetime-local", value: local(def), attrs: `max="${local(max)}"`, hint: "Không có ngoại lệ vô thời hạn. Tối đa 7 ngày." })}
-      ${f("blocked_flow_key", "Kết nối bị chặn liên quan", { required: false, value: p.flow || "", placeholder: "ns|workload|ns|workload|proto|port" })}</div>
-      <div class="toolbar" style="margin-top:14px"><button class="primary" type="submit">Mở ngoại lệ</button><a class="btn" href="#/exceptions">Huỷ</a></div></form>
-    <div id="exc-result"></div>`;
+      ${f("expires_at", "Hết hạn lúc", { type: "datetime-local", value: local(def), attrs: `max="${local(max)}"`, hint: "Không có ngoại lệ vô thời hạn." })}
+      ${f("blocked_flow_key", "Kết nối bị chặn liên quan", { required: false, value: p.flow || "", placeholder: "ns|workload|ns|workload|proto|port" })}</div>`)}
+    <div class="tools"><button class="go" type="submit">Mở ngoại lệ</button><a class="btn" href="#/exceptions">Huỷ</a></div></form>`;
 }
-
 views.changes = async (p) => {
   const list = await api.configChanges({ unattributed_only: p.all ? "" : "true" });
-  return head("Thay đổi chính sách", "Mọi thay đổi NetworkPolicy đọc từ Kubernetes Audit Log. Thay đổi không đến từ GitOps và không nằm trong ngoại lệ còn hạn sẽ cần người xác nhận.",
-    `<label class="field"><span>Hiển thị</span><select data-param="all"><option value="">Chỉ thay đổi không rõ nguồn</option><option value="1"${p.all ? " selected" : ""}>Mọi thay đổi</option></select></label>${refreshBtn}`) + `
-    <div class="panel flush"><div class="table-wrap"><table><thead><tr><th>Tài nguyên</th><th>Thay đổi</th><th>Bởi</th><th>Nguồn</th><th>Quy về</th><th>Lúc</th></tr></thead><tbody>
+  return head("Thay đổi chính sách", "Đọc từ Kubernetes Audit Log. Thay đổi không đến từ GitOps và không nằm trong ngoại lệ còn hạn cần người xác nhận.",
+    `<label class="field"><span>Hiển thị</span><select data-param="all"><option value="">Không rõ nguồn</option><option value="1"${p.all ? " selected" : ""}>Mọi thay đổi</option></select></label>${refreshBtn}`) +
+    `<div class="tbl"><table><thead><tr><th>Tài nguyên</th><th>Thay đổi</th><th>Bởi</th><th>Nguồn</th><th>Quy về</th><th>Lúc</th></tr></thead><tbody>
     ${list.map((c) => `<tr><td class="id">${esc(c.resource_kind)}/${esc(c.resource_namespace)}/${esc(c.resource_name)}</td><td>${esc(c.change_type)}</td><td class="id">${esc(c.actor)}</td>
-      <td class="small">${esc(c.source)}${c.git_commit_sha ? `<div class="id faint">${esc(c.git_commit_sha.slice(0, 10))}</div>` : ""}</td>
-      <td>${c.attributed_to ? `<span class="pill ok">${esc(c.attributed_to === "gitops" ? "GitOps" : c.attributed_to.replace("exception:", "ngoại lệ "))}</span>` : `<span class="pill bad">không rõ nguồn</span>`}</td>
+      <td class="small">${esc(c.source)}${c.git_commit_sha ? `<div class="id dim">${esc(c.git_commit_sha.slice(0, 10))}</div>` : ""}</td>
+      <td>${c.attributed_to ? sq("ACTIVE", c.attributed_to === "gitops" ? "GitOps" : c.attributed_to.replace("exception:", "ngoại lệ ")) : sq("EXPIRED", "không rõ nguồn")}</td>
       <td class="small">${esc(when(c.changed_at))}</td></tr>`).join("")
-      || `<tr><td colspan="6">${empty(p.all ? "Chưa ghi nhận thay đổi nào." : "Mọi thay đổi đều đã quy được nguồn.", "<p>Dữ liệu do <code>cli_continuity</code> nạp từ Audit Log.</p>")}</td></tr>`}</tbody></table></div></div>`;
+      || `<tr><td colspan="6">${empty(p.all ? "Chưa ghi nhận thay đổi nào." : "Mọi thay đổi đều đã quy được nguồn.")}</td></tr>`}</tbody></table></div>`;
 };
-
 views.blocked = async (p) => {
   const flows = await api.blocked({});
   let events = "";
   if (p.flow) {
     const ev = await api.blocked({ flow_key: p.flow });
-    events = `<div class="panel"><div class="page-head" style="margin-bottom:6px"><h2>Các lần chặn của kết nối đã chọn</h2><a href="#/blocked">Bỏ chọn</a></div>
-      <div class="table-wrap"><table><thead><tr><th>Lúc</th><th>IP nguồn → đích</th><th>Báo bởi</th><th>Chi tiết</th></tr></thead><tbody>
+    events = sect("Các lần chặn của kết nối đã chọn", `<div class="tbl"><table><thead><tr><th>Lúc</th><th>IP nguồn → đích</th><th>Báo bởi</th><th>Chi tiết</th></tr></thead><tbody>
       ${ev.map((e) => `<tr><td class="small">${esc(when(e.observed_at))}</td><td class="id">${esc(e.source_ip || "?")} → ${esc(e.destination_ip || "?")}</td><td>${esc(e.reporter)}</td><td><pre class="block" style="margin:0">${esc(JSON.stringify(e.detail || {}, null, 1))}</pre></td></tr>`).join("")}
-      </tbody></table></div></div>`;
+      </tbody></table></div>`, `<a href="#/blocked">Bỏ chọn</a>`);
   }
-  return head("Kết nối bị chặn", "Kết nối bị NetworkPolicy chặn sau khi áp dụng, đọc từ log của CNI hoặc ztunnel. Hợp lệ thì mở ngoại lệ; không hợp lệ thì ghi sự cố ở hàng đợi duyệt.", refreshBtn) + events + `
-    <div class="panel flush"><div class="table-wrap"><table><thead><tr><th>Kết nối</th><th class="num">Số lần chặn</th><th>Lần đầu / gần nhất</th><th>Báo bởi</th><th></th></tr></thead><tbody>
-    ${flows.map((f) => `<tr class="clickable${p.flow === f.flow_key ? " selected" : ""}" data-href="#/blocked?flow=${encodeURIComponent(f.flow_key)}">
+  return head("Kết nối bị chặn", "Bị NetworkPolicy chặn sau khi áp dụng, đọc từ log của CNI hoặc ztunnel. Hợp lệ thì mở ngoại lệ, không hợp lệ thì ghi sự cố.", refreshBtn) + events +
+    `<div class="tbl"><table><thead><tr><th>Kết nối</th><th class="num">Số lần</th><th>Lần đầu, gần nhất</th><th>Báo bởi</th><th></th></tr></thead><tbody>
+    ${flows.map((f) => `<tr class="go-row${p.flow === f.flow_key ? " on" : ""}" data-href="#/blocked?flow=${encodeURIComponent(f.flow_key)}">
       <td>${edgeLabel(f.source_workload, f.destination_workload, { srcNs: f.source_namespace, dstNs: f.destination_namespace, proto: f.protocol, port: f.port })}</td>
-      <td class="num">${num(f.block_count)}</td><td class="small">${esc(when(f.first_seen))}<div class="faint">${esc(when(f.last_seen))}</div></td><td class="small">${esc(f.reporters)}</td>
+      <td class="num">${num(f.block_count)}</td><td class="small">${esc(when(f.first_seen))}<div class="dim">${esc(when(f.last_seen))}</div></td><td class="small">${esc(f.reporters)}</td>
       <td><a class="btn" href="#/exceptions/new?src_ns=${encodeURIComponent(f.source_namespace || "")}&src=${encodeURIComponent(f.source_workload || "")}&dst_ns=${encodeURIComponent(f.destination_namespace || "")}&dst=${encodeURIComponent(f.destination_workload || "")}&port=${encodeURIComponent(f.port || "")}&flow=${encodeURIComponent(f.flow_key)}">Mở ngoại lệ</a></td></tr>`).join("")
-      || `<tr><td colspan="5">${empty("Chưa ghi nhận kết nối bị chặn nào.")}</td></tr>`}</tbody></table></div></div>`;
+      || `<tr><td colspan="5">${empty("Chưa ghi nhận kết nối bị chặn nào.")}</td></tr>`}</tbody></table></div>`;
+};
+
+// ---------------------------------------------------------------- Vận hành: chạy, job, snapshot, cấu hình
+views.run = async () => {
+  const [ov, cfg, snaps] = await Promise.all([getOverview(), api.settings(), api.snapshots()]);
+  const cur = cfg.current;
+  const known = [...new Set([...trialIds(ov), ...snaps.map((s) => s.trial_id)])].sort();
+  const summary = cur ? `<dl class="facts small"><dt>Phiên bản</dt><dd>${cur.version}, lưu bởi ${esc(cur.saved_by)} lúc ${esc(when(cur.saved_at))}</dd>
+      <dt>Prometheus</dt><dd class="id">${esc(cur.settings.prometheus_url)}</dd><dt>Namespace</dt><dd class="id">${esc(cur.settings.namespace)}</dd>
+      <dt>Cửa sổ</dt><dd>${cur.settings.window_days} ngày${cur.settings.end_time ? `, kết thúc ${esc(cur.settings.end_time)}` : ", tính tới lúc chạy"}</dd>
+      <dt>Tầng 2</dt><dd>${cur.settings.skip_tier2 ? "bỏ qua" : "chạy"}</dd></dl>`
+    : `<div class="note w"><b>Chưa có cấu hình.</b> Lưu cấu hình ở <a href="#/settings">Cấu hình</a> trước khi chạy với Prometheus.</div>`;
+  return head("Chạy", "Mỗi lần chạy là 1 job, các job chạy lần lượt. Theo dõi, dừng và xem log ở trang Job.") + `<div class="cols-2">
+    <div>${sect("Chạy với Prometheus", `${summary}
+      <form id="run-batch" style="margin-top:14px"><div class="field"><span>Trial</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 8px">${known.map((t) => `<label class="check"><input type="checkbox" name="trial" value="${esc(t)}">${esc(t)}</label>`).join("") || `<span class="dim">Chưa biết trial nào</span>`}</div>
+        <input name="extra" placeholder="hoặc gõ: trial-01, trial-02"></div>
+        <div class="tools" style="margin-top:12px"><button class="go" type="submit" ${cur ? "" : "disabled"}>Xếp hàng</button></div></form>`)}</div>
+    <div>${sect("Chụp snapshot từ Prometheus", `<p>Chạy <span class="id">08_export_trial_data.py</span> với cấu hình hiện hành. Mỗi file trial xuất ra thành 1 snapshot, dùng lại được khi cụm đã xoá.</p>
+      <button type="button" class="go" data-act="export" ${cur ? "" : "disabled"}>Chụp snapshot</button>`)}
+      ${sect("Chạy lại Tầng 1 từ snapshot", `<p>Không cần cụm. Kết quả ghi như 1 lần chạy thường, kèm nguồn là file và hash của file.</p><a class="btn" href="#/snapshots">Chọn snapshot</a>`)}</div></div>`;
+};
+
+views.jobs = async (p) => {
+  const jobs = await api.jobs();
+  const sel = p.job ? jobs.find((j) => j.job_id === p.job) : null;
+  let log = "";
+  if (sel) {
+    const text = await api.jobLog(sel.job_id);
+    log = sect(`Log của <span class="id">${esc(sel.job_id)}</span>`, `<pre class="log" id="joblog">${esc(text || "(chưa có log)")}</pre>`, `<a href="#/jobs">Đóng</a>`);
+  }
+  const kind = { batch: "Chạy với Prometheus", replay: "Chạy lại từ snapshot", export: "Chụp snapshot" };
+  const actions = (j) => j.state === "QUEUED" ? `<button type="button" data-act="job" data-op="cancel" data-id="${j.job_id}">Huỷ</button>`
+    : j.state === "RUNNING" ? `<button type="button" data-act="job" data-op="stop" data-id="${j.job_id}">Dừng</button><button type="button" class="warn-btn" data-act="job" data-op="kill" data-id="${j.job_id}" title="Gửi SIGKILL, lần chạy đang dở bị bỏ">Dừng ngay</button>` : "";
+  const note = (j) => j.state === "RUNNING" || !j.message ? "" : esc(j.message);
+  return head("Job", "Dừng: lần chạy được ghi là \"dừng theo yêu cầu\" và không được tính. Dừng ngay: ngắt tiến trình tức thì, chỉ dùng khi job treo.",
+    `<a class="btn go" href="#/run">Chạy mới</a>${refreshBtn}`) + log +
+    `<div class="tbl"><table><thead><tr><th>Job</th><th>Loại</th><th>Trial</th><th>Kết quả</th><th>Xếp hàng</th><th>Thời gian chạy</th><th>Ghi chú</th><th></th></tr></thead><tbody>
+    ${jobs.map((j) => `<tr class="go-row${sel && sel.job_id === j.job_id ? " on" : ""}" data-href="#/jobs?job=${j.job_id}">
+      <td class="id small">${esc(j.job_id)}<div class="dim">${esc(j.requested_by)}</div></td><td>${kind[j.kind] || j.kind}</td><td class="id">${esc(j.run_id || "–")}</td>
+      <td>${sq(j.result)}${j.state === "EXITED" && j.exit_code !== null && j.exit_code !== undefined ? ` <span class="small dim">mã ${j.exit_code}</span>` : ""}</td>
+      <td class="small">${esc(when(j.queued_at))}</td><td class="small">${j.started_at ? span(j.started_at, j.finished_at) : "–"}</td>
+      <td class="small">${note(j)}${(j.controls || []).map((c) => `<div class="dim">${esc(c.requested_by)} bấm ${esc({ cancel: "Huỷ", stop: "Dừng", kill: "Dừng ngay" }[c.action])}${c.reason ? `: ${esc(c.reason)}` : ""}</div>`).join("")}</td>
+      <td><span class="tools">${actions(j)}</span></td></tr>`).join("")
+      || `<tr><td colspan="8">${empty("Chưa có job nào.", `<p><a href="#/run">Chạy</a> hoặc chạy lại từ <a href="#/snapshots">snapshot</a>.</p>`)}</td></tr>`}</tbody></table></div>`;
+};
+views.jobs.poll = 2000;
+
+views.snapshots = async () => {
+  const snaps = await api.snapshots();
+  return head("Snapshot", "File trial JSON do 08_export_trial_data.py xuất. File tải lên được kiểm bằng chính bộ đọc của Tầng 1; cùng nội dung thì là cùng 1 snapshot.",
+    `<label class="btn go" style="cursor:pointer">Tải lên file .json<input type="file" id="snap-file" accept=".json,application/json" multiple hidden></label>${refreshBtn}`) +
+    `<form id="snap-run"><div class="tbl"><table><thead><tr><th></th><th>Trial</th><th>Nguồn</th><th class="num">Series</th><th class="num">Bằng chứng config</th><th class="num">Cặp có nhãn</th><th>Dung lượng</th><th>Lúc, bởi</th><th>Hash</th><th></th></tr></thead><tbody>
+    ${snaps.map((s) => `<tr><td><input type="checkbox" name="snap" value="${esc(s.snapshot_id)}" aria-label="Chọn ${esc(s.trial_id)}"></td><td class="id">${esc(s.trial_id)}</td>
+      <td>${sq(s.origin)}${s.note ? `<div class="small dim">${esc(s.note)}</div>` : ""}</td><td class="num">${num(s.series_count)}</td><td class="num">${num(s.config_count)}</td>
+      <td class="num">${num(s.labelled_pairs)}</td><td class="small">${bytes(s.size_bytes)}</td><td class="small">${esc(when(s.created_at))}<div class="dim">${esc(s.created_by)}</div></td>
+      <td class="id small dim" title="${esc(s.sha256)}">${esc(s.sha256.slice(0, 10))}</td><td><a class="btn" href="/snapshots/${encodeURIComponent(s.snapshot_id)}/file" download>Tải về</a></td></tr>`).join("")
+      || `<tr><td colspan="10">${empty("Chưa có snapshot nào.", "<p>Tải lên file trial-XX.json đã export, hoặc chụp từ Prometheus ở trang Chạy.</p>")}</td></tr>`}</tbody></table></div>
+    ${snaps.length ? `<div class="tools" style="margin-top:14px"><button class="go" type="submit">Chạy lại Tầng 1 cho snapshot đã chọn</button></div>` : ""}</form>`;
+};
+
+views.settings = async () => {
+  const cfg = await api.settings();
+  const cur = cfg.current?.settings || cfg.defaults;
+  const SHORT = { prometheus_url: "Prometheus URL", metrics_backend: "Backend metrics", logs_url: "VictoriaLogs URL", namespace: "Namespace",
+    window_days: "Số ngày quan sát", end_time: "Mốc cuối cửa sổ (UTC)", kubeconfig: "kubeconfig", ground_truth_dir: "Thư mục ground truth",
+    synth_manifest: "Manifest đợt dữ liệu mới", owner_map: "owner_map.json", source_root: "Mã nguồn cho Tầng 2", api_server: "API Server cho gatekeeper" };
+  const field = (f) => {
+    const v = cur[f.name];
+    const extra = SHORT[f.name] && !f.label.toLowerCase().startsWith(SHORT[f.name].toLowerCase()) ? `${esc(f.label)}. ` : "";
+    const hint = `<span class="hint">${extra}<span class="id">${esc(f.cli_flag)}</span></span>`;
+    if (f.type === "bool") return `<label class="check"><input type="checkbox" name="${f.name}" ${v ? "checked" : ""}><span>${esc(f.label)}<br>${hint}</span></label>`;
+    const label = `<span>${esc(SHORT[f.name] || f.label)}${f.type.endsWith("?") ? "" : " <b>*</b>"}</span>`;
+    if (f.type.startsWith("enum:")) return `<label class="field">${label}<select name="${f.name}">${f.type.slice(5).split("|").map((o) => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select>${hint}</label>`;
+    const t = f.type.startsWith("int") ? "number" : "text";
+    return `<label class="field">${label}<input name="${f.name}" type="${t}" value="${esc(v ?? "")}" ${f.type.endsWith("?") ? "" : "required"} ${t === "number" ? 'min="1" max="30"' : ""}>${hint}</label>`;
+  };
+  const groups = [["Nguồn dữ liệu", ["prometheus_url", "metrics_backend", "logs_url", "namespace", "window_days", "end_time", "kubeconfig"]],
+    ["Ground truth và tách trial", ["ground_truth_dir", "synth_manifest", "owner_map"]],
+    ["Tầng 1 và Tầng 2", ["stateful", "fail_on_scrape_gap", "image_config", "allow_short_window", "skip_tier2", "source_root", "api_server"]]];
+  const byName = Object.fromEntries(cfg.fields.map((f) => [f.name, f]));
+  const hist = cfg.history.map((h, i) => {
+    const prev = cfg.history[i + 1]?.settings;
+    const diff = prev ? Object.keys(h.settings).filter((k) => JSON.stringify(h.settings[k]) !== JSON.stringify(prev[k])).map((k) => `${k}: ${JSON.stringify(prev[k])} → ${JSON.stringify(h.settings[k])}`) : ["bản đầu tiên"];
+    return `<tr><td class="num">${h.version}</td><td class="small">${esc(when(h.saved_at))}</td><td>${esc(h.saved_by)}</td><td class="small">${esc(h.note || "")}</td><td class="id small">${diff.map(esc).join("<br>") || "không đổi"}</td></tr>`;
+  }).join("");
+  return head("Cấu hình", cfg.current ? `Đang dùng phiên bản ${cfg.current.version}. Lưu là tạo phiên bản mới; job đã xếp hàng giữ phiên bản lúc xếp.` : "Chưa lưu lần nào, đang hiện giá trị mặc định.",
+    `<button type="button" data-act="check-prom">Kiểm tra kết nối Prometheus</button>`) + `<div id="prom-result"></div><form id="settings-form">
+    ${groups.map(([title, names]) => sect(title, `<div class="form-grid">${names.map((n) => field(byName[n])).join("")}</div>`)).join("")}
+    <div class="form-grid" style="margin-bottom:12px"><label class="field wide"><span>Ghi chú cho phiên bản này</span><input name="__note" placeholder="vd. cửa sổ 11 tới 17/12"></label></div>
+    <div class="tools"><button class="go" type="submit">Lưu thành phiên bản mới</button></div></form>
+    ${cfg.history.length ? sect("Lịch sử", `<div class="tbl"><table><thead><tr><th class="num">Bản</th><th>Lúc</th><th>Bởi</th><th>Ghi chú</th><th>Thay đổi so với bản trước</th></tr></thead><tbody>${hist}</tbody></table></div>`) : ""}`;
 };
 
 views.gatekeeper = async () => {
   const calls = await api.toolCalls(300);
-  return head("Gatekeeper Tầng 2", "Mọi lời gọi tool của Tầng 2 đi qua API Server, kể cả lời gọi bị từ chối hoặc bị giới hạn tần suất.", refreshBtn) + `
-    <div class="panel flush"><div class="table-wrap"><table><thead><tr><th>Lúc</th><th>Tool</th><th>Phiên gọi</th><th>Kết quả</th><th class="num">Số kết quả</th><th class="num">Thời gian</th><th>Yêu cầu</th></tr></thead><tbody>
+  return head("Nhật ký gatekeeper", "Mọi lời gọi tool của Tầng 2 đi qua API Server, kể cả lời gọi bị từ chối hoặc bị giới hạn.", refreshBtn) +
+    `<div class="tbl"><table><thead><tr><th>Lúc</th><th>Tool</th><th>Phiên</th><th>Kết quả</th><th class="num">Số kết quả</th><th class="num">Thời gian</th><th>Yêu cầu</th></tr></thead><tbody>
     ${calls.map((c) => `<tr><td class="small">${esc(when(c.created_at))}</td><td class="id">${esc(c.tool_name)}</td><td class="id small">${esc(c.caller || "–")}</td>
-      <td>${pill(c.status)}${c.reason ? `<div class="small muted">${esc(c.reason)}</div>` : ""}</td><td class="num">${num(c.result_count)}</td>
+      <td>${sq(c.status)}${c.reason ? `<div class="small dim">${esc(c.reason)}</div>` : ""}</td><td class="num">${num(c.result_count)}</td>
       <td class="num">${c.latency_ms === null || c.latency_ms === undefined ? "–" : `${Math.round(c.latency_ms)} ms`}</td><td><code class="small">${esc(String(c.request_json).slice(0, 120))}</code></td></tr>`).join("")
-      || `<tr><td colspan="7">${empty("Chưa có lời gọi tool nào.")}</td></tr>`}</tbody></table></div></div>`;
+      || `<tr><td colspan="7">${empty("Chưa có lời gọi tool nào.")}</td></tr>`}</tbody></table></div>`;
 };
 
 // ---------------------------------------------------------------- ngăn chi tiết
 function closeDrawer() { $("#layer").innerHTML = ""; }
 function openDrawer(html) {
-  $("#layer").innerHTML = `<div class="drawer-backdrop" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true" tabindex="-1">${html}</aside>`;
+  $("#layer").innerHTML = `<div class="veil" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true" tabindex="-1">${html}</aside>`;
   $(".drawer").focus();
 }
+const closeBtn = `<button type="button" data-act="close">Đóng</button>`;
 async function openEdge(id) {
-  openDrawer(`<p class="muted">Đang tải cạnh…</p>`);
+  openDrawer(`<p class="dim">Đang tải…</p>`);
   try {
     const [d, trace] = await Promise.all([api.dependency(id), api.configTrace(id)]);
     const ser = d.attempt_id ? await api.trafficSeries({ attempt_id: d.attempt_id, identity_key: d.identity_key }) : { series: [] };
     const win = windowDays([d]);
     const sum = {};
     for (const s of ser.series) for (const [k, v] of Object.entries(s.daily_counts || {})) sum[k] = (sum[k] || 0) + v;
-    const evidence = trace.config_evidence.map((c) => `<div style="margin-bottom:10px"><div>${pill(null, c.config_finding)} <span class="small muted">${esc(c.extraction_method)}${c.raw_host ? `, host <span class="id">${esc(c.raw_host)}</span>` : ""}${c.unresolved_reason ? `, ${esc(c.unresolved_reason)}` : ""}</span></div>
-      ${(c.evidence_refs || []).map((r) => `<div class="small muted">${esc(r.source_kind)} <span class="id">${esc(r.key)}</span> trong container ${esc(r.container)}</div><div class="quote">${esc(r.quote)}</div>`).join("")}
-      ${c.raw_items.map((i) => `<div class="small faint">Nguồn gốc: ${esc(i.source_ref || i.source_kind)}</div>`).join("")}</div>`).join("");
-    const decisions = d.decisions.map((x) => `<li>${esc(when(x.decided_at))}: <b>${esc(actionLabel(x.reason_code, x.action))}</b> (${esc(REASON[x.reason_code] || x.reason_code)}) bởi ${esc(x.decided_by)}${x.payload?.note ? ` — ${esc(x.payload.note)}` : ""}</li>`).join("");
-    openDrawer(`<div class="drawer-head"><div><h2 style="font-size:18px">${depEdge(d)}</h2>
-        <div class="toolbar">${pill(d.dependency_status)}${d.tier2_status ? pill(d.tier2_status) : ""}<span class="small muted">${esc(d.run_id)} / ${esc(d.attempt_id)}${d.is_official_attempt ? "" : " (không phải lần chạy chính thức)"}</span></div></div>
-        <button type="button" data-act="close">Đóng</button></div>
+    const evidence = trace.config_evidence.map((c) => `<div style="margin-bottom:12px"><div class="small"><b>${esc(c.config_finding)}</b> <span class="dim">tìm bởi ${esc(c.extraction_method)}${c.raw_host ? `, host <span class="id">${esc(c.raw_host)}</span>` : ""}${c.unresolved_reason ? `, ${esc(c.unresolved_reason)}` : ""}</span></div>
+      ${(c.evidence_refs || []).map((r) => `<div class="small dim" style="margin-top:4px">${esc(r.source_kind)} <span class="id">${esc(r.key)}</span> trong container ${esc(r.container)}</div><div class="quote">${esc(r.quote)}</div>`).join("")}
+      ${c.raw_items.map((i) => `<div class="small dim">Gốc: ${esc(i.source_ref || i.source_kind)}</div>`).join("")}</div>`).join("");
+    const decisions = d.decisions.map((x) => `<li>${esc(when(x.decided_at))}: <b>${esc(actionLabel(x.reason_code, x.action))}</b>, ${esc(REASON[x.reason_code] || x.reason_code)}, bởi ${esc(x.decided_by)}${x.payload?.note ? `. ${esc(x.payload.note)}` : ""}</li>`).join("");
+    openDrawer(`<div class="drawer-head"><div><h2 style="font-size:22px;margin-bottom:6px">${depEdge(d)}</h2>
+        <div class="tools">${st(d.dependency_status)}${d.tier2_status ? sq(d.tier2_status) : ""}<span class="small dim">${esc(d.attempt_id)}${d.is_official_attempt ? "" : ", không phải lần chạy chính thức"}</span></div></div>${closeBtn}</div>
       <section><h3>Đặc trưng Tầng 1</h3><dl class="facts">
-        <dt>Điểm</dt><dd>${d.score === null || d.score === undefined ? "–" : Number(d.score).toFixed(3)}</dd>
-        <dt>Số request</dt><dd>${num(d.count)}</dd>
-        <dt>Ngày có lưu lượng</dt><dd>${daysStrip(d, win)}</dd>
-        <dt>Tỉ lệ lỗi</dt><dd>${pct(d.error_ratio)}${d.unstable ? ` <span class="pill warn">không ổn định</span>` : ""}</dd>
-        <dt>Port</dt><dd>${esc(d.port ?? "chưa biết")} <span class="faint small">${esc(d.port_source || "")}</span></dd>
-        <dt>Phạm vi / loại lưu lượng</dt><dd>${esc(d.scope)} / ${esc(d.traffic_class)}</dd>
-        <dt>Bằng chứng config</dt><dd>${esc(d.config_finding || "không có")}${d.config_match_level ? ` <span class="faint small">(${esc(d.config_match_level)})</span>` : ""}</dd>
-        ${d.escalation_reason ? `<dt>Lý do chuyển Tầng 2</dt><dd>${esc(d.escalation_reason)}</dd>` : ""}
+        <dt>Điểm</dt><dd>${d.score === null || d.score === undefined ? "–" : Number(d.score).toFixed(3)}</dd><dt>Request</dt><dd>${num(d.count)}</dd>
+        <dt>7 ngày</dt><dd>${daysStrip(d, win)}</dd><dt>Tỉ lệ lỗi</dt><dd>${pct(d.error_ratio)}${d.unstable ? ` <span class="c-weak">không ổn định</span>` : ""}</dd>
+        <dt>Port</dt><dd>${esc(d.port ?? "chưa biết")} <span class="small dim">${esc(d.port_source || "")}</span></dd>
+        <dt>Phạm vi, loại</dt><dd>${esc(d.scope)}, ${esc(d.traffic_class)}</dd>
+        <dt>Config</dt><dd>${esc(d.config_finding || "không có")}${d.config_match_level ? ` <span class="small dim">(${esc(d.config_match_level)})</span>` : ""}</dd>
+        ${d.escalation_reason ? `<dt>Chuyển Tầng 2 vì</dt><dd>${esc(d.escalation_reason)}</dd>` : ""}
         ${d.manual_selector_reason ? `<dt>Cần selector vì</dt><dd>${esc(d.manual_selector_reason)}</dd>` : ""}
         ${d.auto_allow_reason ? `<dt>Tự cho phép vì</dt><dd>${esc(d.auto_allow_reason)}</dd>` : ""}
-        <dt>Cờ</dt><dd>${flags(d.flags) || "–"}</dd>
-        <dt>Định danh</dt><dd class="id small">${esc(d.identity_key)}</dd></dl></section>
-      <section><h3>Bằng chứng config</h3>${evidence || `<p class="muted">Không có dòng config nào trỏ tới cạnh này.</p>`}</section>
-      <section><h3>Lưu lượng theo ngày</h3>${ser.series.length ? dailyBars(win || Object.keys(sum).sort(), sum) + `<div class="table-wrap"><table><thead><tr><th>Path</th><th class="num">Request</th><th class="num">Lỗi</th></tr></thead><tbody>
+        <dt>Cờ</dt><dd>${tags(d.flags) || "–"}</dd><dt>Định danh</dt><dd class="id small">${esc(d.identity_key)}</dd></dl></section>
+      <section><h3>Bằng chứng config</h3>${evidence || `<p class="dim">Không có dòng config nào trỏ tới cạnh này.</p>`}</section>
+      <section><h3>Lưu lượng theo ngày</h3>${ser.series.length ? dailyBars(win || Object.keys(sum).sort(), sum) + `<div class="tbl"><table><thead><tr><th>Path</th><th class="num">Request</th><th class="num">Lỗi</th></tr></thead><tbody>
         ${ser.series.map((s) => `<tr><td class="id">${esc(s.path || "(không có path)")}</td><td class="num">${num(s.count)}</td><td class="num">${num(s.error_count)}</td></tr>`).join("")}</tbody></table></div>`
-        : `<p class="muted">Không có series nào được lưu cho cạnh này${d.count ? " (lần chạy trước khi có bảng traffic_series)" : ""}.</p>`}</section>
-      ${d.tier2_session ? `<section><h3>Tầng 2</h3><p>${pill(d.tier2_status)} sau ${d.tier2_session.rounds.length} vòng. <a href="#/tier2/${encodeURIComponent(d.tier2_session_id)}">Xem phiên</a></p></section>` : ""}
-      <section><h3>Quyết định của người</h3>${decisions ? `<ul class="small">${decisions}</ul>` : `<p class="muted">Chưa có quyết định nào cho cạnh này.</p>`}</section>`);
-  } catch (e) { openDrawer(errorBox(e) + `<button type="button" data-act="close">Đóng</button>`); }
+        : `<p class="dim">Không có series nào được lưu cho cạnh này.</p>`}</section>
+      ${d.tier2_session ? `<section><h3>Tầng 2</h3><p>${sq(d.tier2_status)} sau ${d.tier2_session.rounds.length} vòng. <a href="#/tier2/${encodeURIComponent(d.tier2_session_id)}">Xem phiên</a></p></section>` : ""}
+      <section><h3>Quyết định</h3>${decisions ? `<ul class="small">${decisions}</ul>` : `<p class="dim">Chưa có quyết định nào cho cạnh này.</p>`}</section>`);
+  } catch (e) { openDrawer(errorBox(e) + closeBtn); }
 }
 async function openException(id) {
-  openDrawer(`<p class="muted">Đang tải ngoại lệ…</p>`);
+  openDrawer(`<p class="dim">Đang tải…</p>`);
   try {
     const [e, yaml] = await Promise.all([api.exception(id), api.exceptionPolicy(id)]);
-    const item = { reason_code: "EMERGENCY_EXCEPTION_EXPIRED", target_ref: { exception_id: e.exception_id } };
-    const actions = e.status === "ACTIVE" || e.status === "EXPIRED" ? ["EXTEND_EXCEPTION", "REVOKE", "MAKE_PERMANENT"] : [];
-    openDrawer(`<div class="drawer-head"><div><h2 style="font-size:18px">${edgeLabel(e.source_service, e.destination_service, { srcNs: e.source_namespace, dstNs: e.destination_namespace, proto: e.protocol, port: e.port })}</h2>
-      <div class="toolbar">${pill(e.status)}<span class="id small faint">${esc(e.exception_id)}</span></div></div><button type="button" data-act="close">Đóng</button></div>
+    const actions = ["ACTIVE", "EXPIRED"].includes(e.status) ? ["EXTEND_EXCEPTION", "REVOKE", "MAKE_PERMANENT"] : [];
+    queueCache = [{ reason_code: "EMERGENCY_EXCEPTION_EXPIRED", target_ref: { exception_id: e.exception_id }, queue_item_id: `exc:${e.exception_id}` }];
+    openDrawer(`<div class="drawer-head"><div><h2 style="font-size:22px;margin-bottom:6px">${edgeLabel(e.source_service, e.destination_service, { srcNs: e.source_namespace, dstNs: e.destination_namespace, proto: e.protocol, port: e.port })}</h2>
+      <div class="tools">${sq(e.status)}<span class="id small dim">${esc(e.exception_id)}</span></div></div>${closeBtn}</div>
       <section><dl class="facts"><dt>Người mở</dt><dd>${esc(e.requested_by)}</dd><dt>Phiếu</dt><dd>${esc(e.ticket)}</dd><dt>Lý do</dt><dd>${esc(e.reason)}</dd>
-        <dt>Mở lúc</dt><dd>${esc(when(e.created_at))}</dd><dt>Hết hạn</dt><dd>${esc(when(e.effective_expires_at))} <span class="faint">${esc(ago(e.effective_expires_at))}</span></dd>
-        <dt>Còn lưu lượng thật</dt><dd>${e.traffic_support ? "Có, Tầng 1 vẫn thấy cạnh này" : "Không thấy"}</dd></dl></section>
-      ${actions.length ? `<section class="queue-item" data-qid="exc:${esc(e.exception_id)}"><h3>Xử lý</h3><div class="toolbar">${actions.map((a) => `<button type="button" data-act="open-form" data-action="${a}">${esc(ACTION[a])}</button>`).join("")}</div><div class="form-slot"></div></section>` : ""}
-      <section><div class="page-head" style="margin-bottom:4px"><h3>NetworkPolicy cần áp dụng</h3><a class="btn" href="${api.exceptionPolicyUrl(e.exception_id)}" download="${esc(e.resource_name)}.yaml">Tải YAML</a></div>
-        <p class="small muted">Áp dụng bằng <code>kubectl apply -f ${esc(e.resource_name)}.yaml</code>. Công cụ không tự ghi vào cụm.</p><pre class="block">${esc(yaml)}</pre></section>
-      <section><h3>Lịch sử quyết định</h3>${e.decisions.length ? `<ul class="small">${e.decisions.map((x) => `<li>${esc(when(x.decided_at))}: <b>${esc(ACTION[x.action] || x.action)}</b> bởi ${esc(x.decided_by)}${x.payload?.reason ? ` — ${esc(x.payload.reason)}` : ""}</li>`).join("")}</ul>` : `<p class="muted">Chưa có.</p>`}</section>`);
-    queueCache = [{ ...item, queue_item_id: `exc:${e.exception_id}` }];
-  } catch (err) { openDrawer(errorBox(err) + `<button type="button" data-act="close">Đóng</button>`); }
+        <dt>Mở lúc</dt><dd>${esc(when(e.created_at))}</dd><dt>Hết hạn</dt><dd>${esc(when(e.effective_expires_at))} <span class="dim">${esc(ago(e.effective_expires_at))}</span></dd>
+        <dt>Lưu lượng thật</dt><dd>${e.traffic_support ? "Tầng 1 vẫn thấy cạnh này" : "Không thấy"}</dd></dl></section>
+      ${actions.length ? `<section data-qid="exc:${esc(e.exception_id)}"><h3>Xử lý</h3><div class="tools">${actions.map((a) => `<button type="button" data-act="open-form" data-action="${a}">${esc(ACTION[a])}</button>`).join("")}</div><div class="form-slot"></div></section>` : ""}
+      <section><div class="item-top"><h3>NetworkPolicy cần áp dụng</h3><a class="btn" href="${api.exceptionPolicyUrl(e.exception_id)}" download="${esc(e.resource_name)}.yaml">Tải YAML</a></div>
+        <p class="small dim">Áp dụng bằng <code>kubectl apply -f ${esc(e.resource_name)}.yaml</code>.</p><pre class="block">${esc(yaml)}</pre></section>
+      <section><h3>Lịch sử quyết định</h3>${e.decisions.length ? `<ul class="small">${e.decisions.map((x) => `<li>${esc(when(x.decided_at))}: <b>${esc(ACTION[x.action] || x.action)}</b> bởi ${esc(x.decided_by)}${x.payload?.reason ? `. ${esc(x.payload.reason)}` : ""}</li>`).join("")}</ul>` : `<p class="dim">Chưa có.</p>`}</section>`);
+  } catch (err) { openDrawer(errorBox(err) + closeBtn); }
 }
 
 // ---------------------------------------------------------------- router
@@ -633,8 +690,7 @@ function parseHash() {
   const raw = location.hash.replace(/^#\/?/, "") || "overview";
   const [path, query = ""] = raw.split("?");
   const [route, ...rest] = path.split("/");
-  return { route: views[route] ? route : "overview", arg: rest.length ? decodeURIComponent(rest.join("/")) : null,
-    params: Object.fromEntries(new URLSearchParams(query)) };
+  return { route: views[route] ? route : "overview", arg: rest.length ? decodeURIComponent(rest.join("/")) : null, params: Object.fromEntries(new URLSearchParams(query)) };
 }
 function setParam(name, value) {
   const params = { ...current.params };
@@ -643,125 +699,181 @@ function setParam(name, value) {
   const qs = new URLSearchParams(params).toString();
   location.hash = `#/${current.route}${current.arg ? "/" + encodeURIComponent(current.arg) : ""}${qs ? "?" + qs : ""}`;
 }
+function setSync(ok, text) { $("#sync").innerHTML = `<span class="sync-dot${ok ? "" : " off"}"></span>${esc(text)}`; }
 async function render({ quiet = false } = {}) {
   current = parseHash();
-  document.querySelectorAll("#nav a").forEach((a) => {
-    if (a.dataset.route === current.route) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  });
+  document.querySelectorAll("#nav a").forEach((a) => (a.dataset.route === current.route ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   const main = $("#main");
-  if (!quiet) main.innerHTML = `<p class="muted">Đang tải…</p>`;
+  if (!quiet) main.innerHTML = `<p class="dim">Đang tải…</p>`;
   try {
     const html = await views[current.route](current.params, current.arg);
-    if (quiet && main.contains(document.activeElement) && document.activeElement.matches("input, select, textarea")) return;
-    const y = window.scrollY;
+    const busy = main.contains(document.activeElement) && document.activeElement.matches("input, select, textarea");
+    if (quiet && (busy || main.querySelector(".form-slot:not(:empty)"))) return;
+    const y = window.scrollY, logBox = $("#joblog"), atBottom = logBox && logBox.scrollTop + logBox.clientHeight >= logBox.scrollHeight - 8;
     main.innerHTML = html;
     if (quiet) window.scrollTo(0, y);
-    $("#sync").textContent = `Cập nhật lúc ${new Date().toLocaleTimeString("vi-VN")}`;
+    const nl = $("#joblog");
+    if (nl && (atBottom || !quiet)) nl.scrollTop = nl.scrollHeight;
+    setSync(true, `Cập nhật ${new Date().toLocaleTimeString("vi-VN")}`);
   } catch (e) {
     if (!quiet) main.innerHTML = head("Lỗi") + errorBox(e);
-    $("#sync").textContent = e instanceof ApiError && e.status === 0 ? "Mất kết nối API" : "Lỗi khi tải";
+    setSync(false, e instanceof ApiError && e.status === 0 ? "Mất kết nối API" : "Lỗi khi tải");
   }
   clearInterval(pollTimer);
   const every = views[current.route].poll;
   if (every) pollTimer = setInterval(() => { if (!document.hidden && !$("#layer").innerHTML) render({ quiet: true }); }, every);
 }
-
 async function refreshCounts() {
   try {
     const ov = await getOverview(true);
-    const set = (k, n, level) => {
-      const el = document.querySelector(`[data-count="${k}"]`);
-      if (!el) return;
-      el.textContent = n;
-      el.className = `count${n ? ` ${level}` : ""}`;
-    };
+    const set = (k, n, level) => { const el = document.querySelector(`[data-count="${k}"]`); if (el) { el.textContent = n || ""; el.className = `n${n ? ` ${level}` : ""}`; } };
     set("review", ov.review.total, ov.review.by_urgency.high ? "alarm" : "hot");
     set("alerts", ov.ops_alerts, "alarm");
     set("exceptions", (ov.exceptions.ACTIVE || 0) + (ov.exceptions.EXPIRED || 0), ov.exceptions.EXPIRED ? "alarm" : "hot");
     set("changes", ov.unattributed_changes, "alarm");
     set("blocked", ov.blocked_flows, "alarm");
-  } catch { /* thanh bên giữ số cũ; trang chính báo lỗi */ }
+    set("jobs", ov.jobs.running + ov.jobs.queued, "hot");
+  } catch { /* trang chính tự báo lỗi */ }
 }
 
 // ---------------------------------------------------------------- sự kiện
 document.addEventListener("click", async (ev) => {
   const t = ev.target.closest("[data-act], [data-edge], [data-exc], tr[data-href]");
   if (!t) return;
-  if (t.matches("tr[data-href]") && !ev.target.closest("a, button")) { location.hash = t.dataset.href; return; }
+  if (t.matches("tr[data-href]") && !ev.target.closest("a, button, input, label")) { location.hash = t.dataset.href; return; }
   if (t.dataset.edge && !ev.target.closest("a")) { openEdge(t.dataset.edge); return; }
   if (t.dataset.exc && !ev.target.closest("a, button")) { openException(t.dataset.exc); return; }
   const act = t.dataset.act;
-  if (act === "refresh") { overviewCache = null; render(); refreshCounts(); }
-  else if (act === "close") closeDrawer();
-  else if (act === "menu") $("#side").classList.toggle("open");
-  else if (act === "open-form") {
-    const box = t.closest(".queue-item");
-    const item = queueCache.find((i) => i.queue_item_id === box.dataset.qid);
-    if (item) { box.querySelector(".form-slot").innerHTML = decisionForm(item, t.dataset.action); box.querySelector(".form-slot input, .form-slot textarea")?.focus(); }
-  } else if (act === "cancel-form") t.closest(".form-slot").innerHTML = "";
-  else if (act === "abort") {
-    t.disabled = true;
-    try { await api.abortSession(t.dataset.id); toast("Đã yêu cầu dừng phiên. Tầng 2 sẽ dừng ở cuối vòng đang chạy."); render(); }
-    catch (e) { toast(e.message, true); t.disabled = false; }
-  }
+  try {
+    if (act === "refresh") { overviewCache = null; render(); refreshCounts(); }
+    else if (act === "close") closeDrawer();
+    else if (act === "menu") $("#rail").classList.toggle("open");
+    else if (act === "open-form") {
+      const box = t.closest("[data-qid]");
+      const item = queueCache.find((i) => i.queue_item_id === box.dataset.qid);
+      if (item) { box.querySelector(".form-slot").innerHTML = decisionForm(item, t.dataset.action); box.querySelector(".form-slot input, .form-slot textarea")?.focus(); }
+    } else if (act === "cancel-form") t.closest(".form-slot").innerHTML = "";
+    else if (act === "abort") {
+      t.disabled = true;
+      await api.abortSession(t.dataset.id);
+      toast("Đã yêu cầu dừng phiên. Tầng 2 dừng ở cuối vòng đang chạy."); render();
+    } else if (act === "job") {
+      const by = reviewer();
+      t.disabled = true;
+      await api.jobControl(t.dataset.id, t.dataset.op, { requested_by: by });
+      toast({ cancel: "Đã huỷ job.", stop: "Đã gửi yêu cầu dừng.", kill: "Đã dừng ngay." }[t.dataset.op]);
+      render(); refreshCounts();
+    } else if (act === "export") {
+      const by = reviewer();
+      t.disabled = true;
+      const r = await api.createJobs({ kind: "export", requested_by: by });
+      toast(`Đã xếp hàng ${r.job_ids[0]}.`); location.hash = `#/jobs?job=${r.job_ids[0]}`;
+    } else if (act === "check-prom") {
+      const url = $("#settings-form [name=prometheus_url]")?.value;
+      $("#prom-result").innerHTML = `<p class="dim">Đang kiểm tra…</p>`;
+      const r = await api.checkPrometheus(url);
+      $("#prom-result").innerHTML = r.ok
+        ? `<div class="note"><b>Kết nối được ${esc(r.url)}</b> trong ${r.latency_ms} ms: ${r.targets} target${r.targets_down.length ? `, ${r.targets_down.length} đang down (${esc(r.targets_down.join(", "))})` : ", tất cả đang up"}.</div>`
+        : `<div class="note x"><b>Không kết nối được ${esc(r.url)}.</b> ${esc(r.error)}</div>`;
+    }
+  } catch (e) { toast(e.message, true); t.disabled = false; }
 });
-document.addEventListener("change", (ev) => {
+document.addEventListener("change", async (ev) => {
   const el = ev.target.closest("[data-param]");
   if (el && el.tagName === "SELECT") setParam(el.dataset.param, el.value);
+  if (ev.target.id === "snap-file") {
+    const files = [...ev.target.files];
+    let by;
+    try { by = reviewer(); } catch (e) { toast(e.message, true); return; }
+    let ok = 0;
+    for (const f of files) {
+      try {
+        const r = await api.uploadSnapshot({ content: await f.text(), uploaded_by: by, filename: f.name });
+        ok++;
+        if (r.duplicate) toast(`${f.name} trùng nội dung với snapshot ${r.snapshot_id} đã có.`);
+      } catch (e) { toast(`${f.name}: ${e.message}`, true); }
+    }
+    if (ok) { toast(`Đã nhận ${ok} trên ${files.length} file.`); render(); }
+  }
 });
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape" && $("#layer").innerHTML) closeDrawer();
   const el = ev.target.closest("input[data-param]");
   if (el && ev.key === "Enter") setParam(el.dataset.param, el.value.trim());
+  const g = ev.target.closest("g[data-edge]");
+  if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openEdge(g.dataset.edge); }
 });
 document.addEventListener("submit", async (ev) => {
   const form = ev.target;
   ev.preventDefault();
   const btn = form.querySelector("button[type=submit]");
-  if (form.matches("form.decision")) {
-    try {
+  try {
+    if (form.matches("form.decision")) {
       const { reason_code, target_ref: ref } = JSON.parse(form.dataset.item);
       const target_ref = { ...ref };
       if (form.elements.__all_trials?.checked) delete target_ref.run_id;
       const body = { reason_code, target_ref, action: form.dataset.action, decided_by: reviewer(), payload: payloadFrom(form) };
       btn.disabled = true;
       await api.decide(body);
-      toast(`Đã ghi quyết định: ${actionLabel(reason_code, body.action)}.`);
+      toast(`Đã ghi: ${actionLabel(reason_code, body.action)}.`);
       overviewCache = null;
       if ($("#layer").innerHTML && reason_code === "EMERGENCY_EXCEPTION_EXPIRED") openException(target_ref.exception_id);
-      render({ quiet: true }); refreshCounts();
-    } catch (e) { toast(e.message, true); if (btn) btn.disabled = false; }
-  } else if (form.id === "exc-form") {
-    const data = Object.fromEntries(new FormData(form).entries());
-    const body = {};
-    for (const [k, v] of Object.entries(data)) if (String(v).trim()) body[k] = String(v).trim();
-    body.port = Number(body.port);
-    body.expires_at = new Date(data.expires_at).toISOString();
-    btn.disabled = true;
-    try {
+      else render();
+      refreshCounts();
+    } else if (form.id === "exc-form") {
+      const data = Object.fromEntries(new FormData(form).entries());
+      const body = {};
+      for (const [k, v] of Object.entries(data)) if (String(v).trim()) body[k] = String(v).trim();
+      body.port = Number(body.port);
+      body.expires_at = new Date(data.expires_at).toISOString();
+      btn.disabled = true;
       const rec = await api.createException(body);
-      toast(`Đã mở ngoại lệ ${rec.exception_id}. Áp dụng YAML bên dưới để có hiệu lực.`);
-      $("#exc-result").innerHTML = `<div class="notice"><b>Đã ghi ngoại lệ ${esc(rec.exception_id)}.</b> Hết hạn ${esc(when(rec.expires_at))}. Bấm vào ngoại lệ trong danh sách để tải YAML.</div>`;
-      form.reset(); refreshCounts();
-      setTimeout(() => { location.hash = "#/exceptions"; setTimeout(() => openException(rec.exception_id), 300); }, 600);
-    } catch (e) { toast(e.message, true); }
-    btn.disabled = false;
-  }
+      toast(`Đã mở ngoại lệ ${rec.exception_id}. Tải YAML và áp dụng để có hiệu lực.`);
+      refreshCounts();
+      location.hash = "#/exceptions";
+      setTimeout(() => openException(rec.exception_id), 350);
+    } else if (form.id === "run-batch") {
+      const picked = [...form.querySelectorAll("input[name=trial]:checked")].map((x) => x.value);
+      const extra = (form.elements.extra.value || "").split(/[\s,]+/).filter(Boolean);
+      const runs = [...new Set([...picked, ...extra])];
+      if (!runs.length) throw new Error("Chọn hoặc gõ ít nhất 1 trial.");
+      btn.disabled = true;
+      const r = await api.createJobs({ kind: "batch", run_ids: runs, requested_by: reviewer() });
+      toast(`Đã xếp hàng ${r.job_ids.length} job.`); location.hash = "#/jobs";
+    } else if (form.id === "snap-run") {
+      const ids = [...form.querySelectorAll("input[name=snap]:checked")].map((x) => x.value);
+      if (!ids.length) throw new Error("Chọn ít nhất 1 snapshot.");
+      btn.disabled = true;
+      const r = await api.createJobs({ kind: "replay", snapshot_ids: ids, requested_by: reviewer() });
+      toast(`Đã xếp hàng ${r.job_ids.length} job chạy lại Tầng 1.`); location.hash = "#/jobs";
+    } else if (form.id === "settings-form") {
+      const cfg = await api.settings();
+      const settings = {};
+      for (const f of cfg.fields) {
+        const el = form.elements[f.name];
+        if (!el) continue;
+        if (f.type === "bool") settings[f.name] = el.checked;
+        else if (f.type.startsWith("int")) settings[f.name] = Number(el.value);
+        else settings[f.name] = el.value.trim() || null;
+      }
+      btn.disabled = true;
+      const r = await api.saveSettings({ settings, saved_by: reviewer(), note: form.elements.__note.value.trim() || null });
+      toast(`Đã lưu phiên bản ${r.version}.`); render();
+    }
+  } catch (e) { toast(e.message, true); if (btn) btn.disabled = false; }
 });
 
 const rv = $("#reviewer");
 rv.value = store.get("kltn.reviewer");
 rv.addEventListener("change", () => store.set("kltn.reviewer", rv.value.trim()));
 $("#theme").addEventListener("click", () => {
-  const dark = document.documentElement.dataset.theme === "dark" ||
-    (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "light" : "dark";
   store.set("kltn.theme", document.documentElement.dataset.theme);
 });
 const savedTheme = store.get("kltn.theme");
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
-
-window.addEventListener("hashchange", () => { closeDrawer(); $("#side").classList.remove("open"); render(); });
+window.addEventListener("hashchange", () => { closeDrawer(); $("#rail").classList.remove("open"); render(); });
 render();
 refreshCounts();
 setInterval(() => { if (!document.hidden) refreshCounts(); }, 5000);

@@ -49,33 +49,37 @@ Exit code: `0` = SUCCESS, `1` = FAILED (lý do ghi trong `pipeline_run_log`). C�
 
 ## Dashboard (10/12/2026)
 
-Giao diện web phục vụ ngay trong API Server, không cần Node hay build: mở `http://localhost:8080/ui/`
-(trên VM thì `ssh -L 8080:localhost:8080 ...` rồi mở trên máy mình). Mã nguồn: `orchestration/web/`
-(`index.html`, `app.js`, `api.js`, `charts.js`, `styles.css`), JS thuần + biểu đồ SVG tự vẽ.
+Giao diện web chạy ngay trong API Server, không cần Node hay build, không cần mạng (font OFL để sẵn
+trong `web/fonts/`): mở `http://localhost:8080/ui/`. Trên VM: `ssh -L 8080:localhost:8080 ...`.
+Mã nguồn `orchestration/web/`: `index.html`, `app.js` (các màn hình), `graph.js` (bản đồ phụ thuộc),
+`charts.js`, `api.js`, `styles.css`, `fonts.css`.
 
-| Màn hình | Nguồn dữ liệu | Ghi |
+Ngôn ngữ hình: trạng thái quan sát = **kiểu nét** (liền: mạnh, đứt: yếu, chấm: chưa quan sát), dùng
+chung cho bản đồ, bảng và chú giải. Dải 7 ô = các ngày có lưu lượng trong cửa sổ.
+
+| Nhóm | Màn hình | Ghi |
 |---|---|---|
-| Tổng quan (tự làm mới 3 giây) | `GET /overview` | — |
-| Cạnh Tầng 1 + ngăn chi tiết cạnh | `/dependencies`, `/dependencies/{id}`, `/config-trace/{id}`, `/traffic-series` | — |
-| Lưu lượng (bảng theo cạnh, biểu đồ theo ngày, phân bố số ngày, top 15 thang log) | `/traffic-series` | — |
-| Config Collector (phễu, candidate, item config) | `/collection-quality`, `/config-extractions`, `/config-items` | — |
-| Phiên Tầng 2 (từng vòng, tool đã gọi, cờ injection) | `/agent-sessions`, `/agent-sessions/{id}` | Dừng phiên |
-| Hàng đợi duyệt, Cảnh báo vận hành | `/review-queue`, `/ops-alerts` | `POST /decisions` (nút theo đúng `allowed_actions`, có tuỳ chọn áp cho mọi trial) |
-| Ngoại lệ khẩn cấp (form khai báo, YAML policy) | `/exceptions` | `POST /exceptions`, `POST /decisions` |
-| Thay đổi chính sách, Kết nối bị chặn, Gatekeeper | `/config-changes`, `/blocked-connections`, `/agent-tool-call-log` | — |
+| Theo dõi | Tổng quan (bản đồ phụ thuộc theo trial, việc chờ quyết), Cạnh (+ ngăn chi tiết), Lưu lượng, Config, Tầng 2 | Dừng phiên Tầng 2 |
+| Chờ bạn quyết | Hàng đợi duyệt, Cảnh báo vận hành | `POST /decisions` theo `allowed_actions`, có tuỳ chọn áp cho mọi trial |
+| Sau khi áp dụng | Ngoại lệ khẩn cấp (form + YAML), Thay đổi chính sách, Kết nối bị chặn | `POST /exceptions` |
+| Vận hành | Chạy, Job, Snapshot, Cấu hình, Nhật ký gatekeeper | xem dưới |
 
-Bảng mới `traffic_series` (Batch ghi ở bước `traffic_collector`, kể cả series bị loại khi tách
-trial, số theo ngày để ở cột JSON `daily_counts`). Không có route nào của API ghi bảng này.
+**Vận hành (giai đoạn 2).** Job runner chạy trong tiến trình API Server, mỗi lúc 1 job, mỗi job 1 tiến trình:
+`batch` (`cli_batch`, Prometheus thật), `replay` (`cli_replay` từ snapshot), `export` (`08_export_trial_data.py`,
+mỗi file ra = 1 snapshot). Huỷ (job chờ), Dừng (SIGTERM: attempt ghi FAILED "dừng theo yêu cầu", không bao
+giờ vào kết quả chính thức), Dừng ngay (SIGKILL: job KILLED, attempt hiện "bị ngắt"). API Server khởi động
+lại khi job đang chạy -> job LOST. Snapshot = file trial JSON; tải lên được kiểm bằng chính `tier1.trial_io`,
+lưu JSON chuẩn hoá theo hash ở `<data_dir>/snapshots/` (mặc định `<thư mục DB>/kltn_data`, đổi bằng
+`--data-dir`). Cấu hình lưu theo phiên bản, chỉ gồm tham số có thật của `cli_batch`/`08_export`; job chốt
+phiên bản lúc xếp hàng. 4 bảng append-only: `orchestration_settings`, `run_jobs`, `run_control`,
+`data_snapshots` (chỉ `api/ops_store.py` ghi).
 
-**Nạp dữ liệu thật không cần cụm** — chạy lại Tầng 1 trên file export, ghi đúng như 1 attempt
-(`data_source = snapshot_file`, kèm sha256 file; Config Collector không quét lại, Tầng 2 bỏ qua):
+**Nạp dữ liệu thật không cần cụm:** tải file export lên trang Snapshot rồi bấm "Chạy lại Tầng 1", hoặc
 
 ```bash
 python3 -m orchestration.cli_replay --db ../kltn.sqlite3 ../infra/trial_data/trial-*.json
 python3 -m orchestration.cli_api --db ../kltn.sqlite3 --port 8080 --no-github
 ```
-
-Chưa làm (giai đoạn 2): Chạy / Dừng job từ giao diện (Job runner), Snapshot, màn hình Cấu hình.
 
 ## Ánh xạ thiết kế → code
 

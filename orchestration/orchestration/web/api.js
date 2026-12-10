@@ -59,4 +59,13 @@ export const api = {
   configItems: (p) => request("GET", `/config-items${q(p)}`),
   configExtractions: (p) => request("GET", `/config-extractions${q(p)}`),
   trafficSeries: (p) => request("GET", `/traffic-series${q(p)}`),
+  settings: () => request("GET", "/settings"),
+  saveSettings: (body) => request("POST", "/settings", body),
+  checkPrometheus: (url) => request("GET", `/settings/check-prometheus${q({ url })}`),
+  jobs: () => request("GET", "/jobs"),
+  jobLog: (id) => request("GET", `/jobs/${encodeURIComponent(id)}/log`),
+  createJobs: (body) => request("POST", "/jobs", body),
+  jobControl: (id, op, body) => request("POST", `/jobs/${encodeURIComponent(id)}/${op}`, body),
+  snapshots: () => request("GET", "/snapshots"),
+  uploadSnapshot: (body) => request("POST", "/snapshots", body),
 };

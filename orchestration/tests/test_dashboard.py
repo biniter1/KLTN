@@ -26,7 +26,7 @@ def test_ui_is_served_and_root_redirects(client):
     assert r.status_code in (302, 307) and r.headers["location"] == "/ui/"
     page = client.get("/ui/")
     assert page.status_code == 200 and "app.js" in page.text and 'lang="vi"' in page.text
-    for asset in ("app.js", "api.js", "charts.js", "styles.css"):
+    for asset in ("app.js", "api.js", "charts.js", "graph.js", "styles.css", "fonts.css"):
         assert client.get(f"/ui/{asset}").status_code == 200
 
 
@@ -121,7 +121,7 @@ def test_ui_screens_render_without_js_errors(tmp_path):
     db = tmp_path / "ui.sqlite3"
     replay_trial_file(db, REAL_TRIAL)
     port = _free_port()
-    server = uvicorn.Server(uvicorn.Config(create_app(ApiSettings(db_path=db, pr_source=FakePRSource())),
+    server = uvicorn.Server(uvicorn.Config(create_app(ApiSettings(db_path=db, pr_source=FakePRSource(), enable_jobs=False)),
                                            host="127.0.0.1", port=port, log_level="error"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
@@ -140,12 +140,18 @@ def test_ui_screens_render_without_js_errors(tmp_path):
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.route("**/fonts.googleapis.com/**", lambda r: r.abort())
             for route in ("overview", "tier1?run=trial-01", "traffic?run=trial-01", "config?run=trial-01", "tier2",
-                          "review", "alerts", "exceptions", "exceptions/new", "changes", "blocked", "gatekeeper"):
+                          "review", "alerts", "exceptions", "exceptions/new", "changes", "blocked", "gatekeeper",
+                          "run", "jobs", "snapshots", "settings"):
                 page.goto(f"http://127.0.0.1:{port}/ui/#/{route}")
                 page.wait_for_selector("h1", timeout=5000)
                 assert page.locator("h1").inner_text() != "Lỗi", route
             page.goto(f"http://127.0.0.1:{port}/ui/#/tier1?run=trial-01")
             page.click("tr[data-edge]")
+            page.wait_for_selector(".drawer h3", timeout=5000)
+            page.goto(f"http://127.0.0.1:{port}/ui/#/overview?run=trial-01")
+            page.wait_for_selector(".map g.e", timeout=5000)
+            assert page.locator(".map g.e").count() > 5                     # bản đồ vẽ đủ cạnh
+            page.locator(".map g.e").first.dispatch_event("click")
             page.wait_for_selector(".drawer h3", timeout=5000)
             browser.close()
             assert not errors, errors
