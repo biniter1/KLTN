@@ -265,3 +265,45 @@ Hai bài toán chấm riêng: DEP so với phần còn lại; (DEP + ALLOW_NONDE
 2. Nhóm X: đồng ý "vẫn hiển thị, ưu tiên thấp", không tự loại?
 3. D2: khoảng 20 service / 60–80 điểm gọi có ổn không?
 4. Dashboard Tầng 2 để sau 08/01 có được không?
+
+## 14. Trạng thái code và changelog
+
+### 10/12/2026: lớp quét tĩnh [S], bộ kiểm [V], bảng luật [R], cấu hình B0/B1
+
+Đã có (299 test tier2 pass; tier1 427, orchestration 206, infra 80 không đổi):
+
+| File | Nội dung |
+|---|---|
+| `tier2_agent/static/models.py` | CallSite, Target, Reachability, StaticEdge, TraceStep |
+| `tier2_agent/static/source_index.py` | **(thêm so với mục 11)** chỉ mục module/import/hàm/lớp/phép gán, dùng chung cho quét, đồ thị gọi và (sau này) tool điều hướng của agent |
+| `tier2_agent/static/call_sites.py` | tìm điểm gọi: requests/httpx/urllib, gRPC channel, redis, psycopg/psycopg2/asyncpg, socket; instance `Session`/`httpx.Client(base_url)` |
+| `tier2_agent/static/resolve.py` | phân giải địa chỉ (mục 3.2) + chuẩn hoá host -> Service |
+| `tier2_agent/static/call_graph.py` | đồ thị import, điểm vào (lệnh container, `__main__`, decorator đăng ký), BFS đồ thị gọi, chuỗi gọi |
+| `tier2_agent/static/k8s_targets.py` | đọc manifest YAML / dump `kubectl -o json`: Service, env (kể cả ConfigMap), CronJob, ServiceEntry |
+| `tier2_agent/static/scan.py`, `cli.py` | chạy cho từng service; CLI ghi JSON và in bảng theo archetype |
+| `tier2_agent/v2/evidence.py` | Question, Evidence + JSON Schema (không có trường độ tin cậy) |
+| `tier2_agent/v2/verifier.py` | E1–E4 |
+| `tier2_agent/v2/rules.py` | R/Q/X, gộp nhiều chứng cứ của 1 cạnh |
+| `tier2_agent/v2/coverage.py` | cờ service mù, ghi chú `never_observed` (kèm lịch CronJob nếu có) |
+| `tier2_agent/v2/pipeline.py` | hợp nhất ứng viên, B0–B4 (B2–B4 nhận câu trả lời từ ngoài vào) |
+| `tier2_agent/eval/archetypes.py` | bảng theo archetype so với ground truth |
+
+**Khác so với mục 11:**
+- `k8s_targets.py` tự đọc manifest bằng PyYAML, **không** import `tier1.config_collector`: tier2 hiện không phụ thuộc tier1 và Config Collector cần K8sReader sống. Đầu vào trên VM là bản dump `kubectl get deploy,sts,ds,cronjob,svc,cm,serviceentry -A -o json`.
+- Thư mục đánh giá đặt trong package: `tier2_agent/tier2_agent/eval/`.
+- Thêm `source_index.py` và `static/cli.py`.
+- Phân giải địa chỉ **không** lần tham số qua nơi gọi (kể cả 1 tầng). Đây là ranh giới cố ý giữa B1 và agent; ghi vào giới hạn của B1 trong báo cáo.
+
+**Chạy thử trên source D1** (sinh lại bằng `codegen.py --window-start 2026-12-11`, manifest `synth.yaml` + manifest Online Boutique). Đây là kết quả **chỉ từ source, chưa có traffic**, không phải số liệu chính thức:
+
+| Archetype | Nhãn | Nhóm B1 | Số cạnh |
+|---|---|---|---|
+| A1, A2, A3, A4, **A5** | DEP | R | 15, 15, 30, 15, 15 |
+| A6, A7 | NONE | Q (code chết, chờ traffic để xác nhận X) | 15, 15 |
+| N1, N2 | ALLOW_NONDEP | R | 15, 15 |
+
+- 150/150 điểm gọi phân giải được, 0 câu hỏi cho agent, 0 cạnh ngoài ground truth.
+- Đúng như mục 9.3 đã thừa nhận: D1 dễ với máy quét. Điểm đáng giá là **A5 hiện ra** (15/15), trong khi mọi phương pháp dựa trên traffic và config đều không thấy.
+- Khi có traffic (sau 18/12): A6 dự kiến thành X (không traffic); A7 có traffic lạc nên thành Q với cờ `traffic_contradicts_code`.
+
+**Chưa làm:** tool điều hướng + vòng lặp agent; `traffic_window` trả `NO_LONGER_HISTORY`; nạp kết quả Tầng 1 từ file trial vào `Tier1Candidate`; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration; bộ D2; metrics + bootstrap.
