@@ -21,8 +21,8 @@ echo "=== kubectl ==="
 if command -v kubectl >/dev/null 2>&1; then
     echo "  đã có: $(kubectl version --client --short 2>/dev/null || true)"
 else
-    # Ghim cùng minor với node image kind (v1.31.14): kubectl chỉ hỗ trợ lệch ±1 minor.
-    KUBECTL_VERSION="${KUBECTL_VERSION:-v1.31.14}"
+    # Ghim cùng minor với node image kind (v1.32.11, xem manifests/kind-cluster-config.yaml): kubectl chỉ hỗ trợ lệch ±1 minor.
+    KUBECTL_VERSION="${KUBECTL_VERSION:-v1.32.11}"
     curl -sLo "$HOME/bin/kubectl" "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl"
     chmod +x "$HOME/bin/kubectl"
     echo "  cài xong: ${KUBECTL_VERSION}"
