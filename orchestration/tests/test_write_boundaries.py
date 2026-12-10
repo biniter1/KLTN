@@ -16,7 +16,8 @@ API = ORCH / "api"
 _WRITE_RE = re.compile(r"\b(?:INSERT\s+(?:OR\s+\w+\s+)?INTO|UPDATE|DELETE\s+FROM|ALTER\s+TABLE|DROP\s+TABLE)\s+(\w+)")
 
 BATCH_OWNED = {"dependency_evidence", "pipeline_run_log", "collection_quality_log", "config_raw_items",
-               "config_extractions", "config_evidence", "llm_extraction_cache", "agent_rounds", "trace_log", "llm_usage"}
+               "config_extractions", "config_evidence", "llm_extraction_cache", "agent_rounds", "trace_log", "llm_usage",
+               "traffic_series"}
 API_OWNED = {"human_decisions", "agent_tool_call_log", "emergency_exceptions"}
 CONTINUITY_OWNED = {"config_change_log", "blocked_connection_log"}
 
@@ -95,3 +96,15 @@ def test_only_continuity_store_writes_its_logs():
 @pytest.mark.parametrize("path", _py_files(API), ids=lambda p: p.name)
 def test_api_server_never_writes_continuity_logs(path):
     assert not (_written_tables(path) & CONTINUITY_OWNED)
+
+
+def test_only_traffic_store_writes_traffic_series():
+    writers = {p.name for p in _py_files(ROOT / "orchestration", ROOT / "tier1_inference" / "tier1")
+               if "tests" not in p.parts and "traffic_series" in _written_tables(p)}
+    assert writers == {"traffic_store.py"}
+
+
+def test_web_ui_has_no_direct_db_access():
+    """Giao diện chỉ gọi API — không có file nào trong web/ nhắc tới SQL ghi."""
+    for path in (ORCH / "web").glob("*"):
+        assert not _WRITE_RE.search(path.read_text(encoding="utf-8")), path.name

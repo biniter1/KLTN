@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng điều khiển Zero Trust</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Điều hướng">
+    <div class="brand">
+      <b>Duyệt phụ thuộc Zero Trust</b>
+      <span>Công cụ hỗ trợ chuyển đổi NetworkPolicy</span>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-group"><span>Theo dõi</span>
+        <a href="#/overview" data-route="overview">Tổng quan</a>
+        <a href="#/tier1" data-route="tier1">Cạnh Tầng 1</a>
+        <a href="#/traffic" data-route="traffic">Lưu lượng</a>
+        <a href="#/config" data-route="config">Config Collector</a>
+        <a href="#/tier2" data-route="tier2">Phiên Tầng 2</a>
+      </div>
+      <div class="nav-group"><span>Cần người quyết</span>
+        <a href="#/review" data-route="review">Hàng đợi duyệt <span class="count" data-count="review">·</span></a>
+        <a href="#/alerts" data-route="alerts">Cảnh báo vận hành <span class="count" data-count="alerts">·</span></a>
+      </div>
+      <div class="nav-group"><span>Sau khi áp dụng</span>
+        <a href="#/exceptions" data-route="exceptions">Ngoại lệ khẩn cấp <span class="count" data-count="exceptions">·</span></a>
+        <a href="#/changes" data-route="changes">Thay đổi chính sách <span class="count" data-count="changes">·</span></a>
+        <a href="#/blocked" data-route="blocked">Kết nối bị chặn <span class="count" data-count="blocked">·</span></a>
+      </div>
+      <div class="nav-group"><span>Nhật ký</span>
+        <a href="#/gatekeeper" data-route="gatekeeper">Gatekeeper Tầng 2</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <span id="sync">Đang kết nối…</span>
+      <label class="field"><span>Người duyệt</span><input id="reviewer" autocomplete="name" placeholder="vd. bin"></label>
+      <button type="button" id="theme">Đổi nền sáng/tối</button>
+    </div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+<div id="layer"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -47,6 +47,36 @@ Exit code: `0` = SUCCESS, `1` = FAILED (lý do ghi trong `pipeline_run_log`). C�
 | `--fail-on-scrape-gap` | Hủy trial khi có scrape gap. Mặc định chỉ ghi cờ vào `collection_quality_log` |
 | `--image-config` | Đọc ENV/ENTRYPOINT/CMD của image qua `crane` |
 
+## Dashboard (10/12/2026)
+
+Giao diện web phục vụ ngay trong API Server, không cần Node hay build: mở `http://localhost:8080/ui/`
+(trên VM thì `ssh -L 8080:localhost:8080 ...` rồi mở trên máy mình). Mã nguồn: `orchestration/web/`
+(`index.html`, `app.js`, `api.js`, `charts.js`, `styles.css`), JS thuần + biểu đồ SVG tự vẽ.
+
+| Màn hình | Nguồn dữ liệu | Ghi |
+|---|---|---|
+| Tổng quan (tự làm mới 3 giây) | `GET /overview` | — |
+| Cạnh Tầng 1 + ngăn chi tiết cạnh | `/dependencies`, `/dependencies/{id}`, `/config-trace/{id}`, `/traffic-series` | — |
+| Lưu lượng (bảng theo cạnh, biểu đồ theo ngày, phân bố số ngày, top 15 thang log) | `/traffic-series` | — |
+| Config Collector (phễu, candidate, item config) | `/collection-quality`, `/config-extractions`, `/config-items` | — |
+| Phiên Tầng 2 (từng vòng, tool đã gọi, cờ injection) | `/agent-sessions`, `/agent-sessions/{id}` | Dừng phiên |
+| Hàng đợi duyệt, Cảnh báo vận hành | `/review-queue`, `/ops-alerts` | `POST /decisions` (nút theo đúng `allowed_actions`, có tuỳ chọn áp cho mọi trial) |
+| Ngoại lệ khẩn cấp (form khai báo, YAML policy) | `/exceptions` | `POST /exceptions`, `POST /decisions` |
+| Thay đổi chính sách, Kết nối bị chặn, Gatekeeper | `/config-changes`, `/blocked-connections`, `/agent-tool-call-log` | — |
+
+Bảng mới `traffic_series` (Batch ghi ở bước `traffic_collector`, kể cả series bị loại khi tách
+trial, số theo ngày để ở cột JSON `daily_counts`). Không có route nào của API ghi bảng này.
+
+**Nạp dữ liệu thật không cần cụm** — chạy lại Tầng 1 trên file export, ghi đúng như 1 attempt
+(`data_source = snapshot_file`, kèm sha256 file; Config Collector không quét lại, Tầng 2 bỏ qua):
+
+```bash
+python3 -m orchestration.cli_replay --db ../kltn.sqlite3 ../infra/trial_data/trial-*.json
+python3 -m orchestration.cli_api --db ../kltn.sqlite3 --port 8080 --no-github
+```
+
+Chưa làm (giai đoạn 2): Chạy / Dừng job từ giao diện (Job runner), Snapshot, màn hình Cấu hình.
+
 ## Ánh xạ thiết kế → code
 
 | Thiết kế | Code |

@@ -16,7 +16,9 @@ from .review import REASONS, URGENCY_ORDER, edge_review_reasons, max_consecutive
 
 _JSON_COLUMNS = {"detail", "payload", "decision_payload", "target_ref", "flags", "evidence_refs",
                  "items_dropped_by_funnel", "scrape_gap_targets", "system_notices", "stance_updates",
-                 "new_hypotheses", "tool_input", "source_pod_selector", "destination_pod_selector"}
+                 "new_hypotheses", "tool_input", "source_pod_selector", "destination_pod_selector",
+                 "daily_counts", "series_port_source", "traffic_days", "candidates_by_method",
+                 "evidence_only_by_method"}
 
 
 def _row(r: sqlite3.Row) -> dict:
@@ -430,3 +432,149 @@ def continuity_review_items(conn, *, now: datetime, include_resolved: bool = Fal
             "resolved_by": decision if resolved else None,
         })
     return items
+
+
+# ---------------------------------------------------------------------------
+# Dashboard (10/12) — tổng quan, phiên Tầng 2, truy vết config, series lưu lượng
+# ---------------------------------------------------------------------------
+
+
+def _official_attempt(conn, run_id: str) -> Optional[str]:
+    row = conn.execute("SELECT attempt_id FROM latest_successful_attempt WHERE run_id = ?", (run_id,)).fetchone()
+    return row[0] if row else None
+
+
+def overview(conn, *, now: datetime, sensitive_namespaces: frozenset, error_streak_threshold: int) -> dict:
+    """1 lần gọi cho màn hình Tổng quan: từng trial (attempt mới nhất + kết quả chính thức) và
+    số việc đang chờ người theo từng loại."""
+    runs = list_pipeline_runs(conn)
+    latest: dict[str, dict] = {}
+    attempts_per_run: dict[str, int] = {}
+    for a in runs:
+        latest[a["run_id"]] = a                    # list đã sắp theo started_at
+        attempts_per_run[a["run_id"]] = attempts_per_run.get(a["run_id"], 0) + 1
+    status_counts: dict[str, dict] = {}
+    tier2_counts: dict[str, dict] = {}
+    for r in conn.execute("SELECT run_id, dependency_status, tier2_status, COUNT(*) AS n FROM dependency_current_state "
+                          "GROUP BY run_id, dependency_status, tier2_status"):
+        sc = status_counts.setdefault(r["run_id"], {})
+        sc[r["dependency_status"]] = sc.get(r["dependency_status"], 0) + r["n"]
+        if r["tier2_status"]:
+            tc = tier2_counts.setdefault(r["run_id"], {})
+            tc[r["tier2_status"]] = tc.get(r["tier2_status"], 0) + r["n"]
+    queue = review_queue(conn, sensitive_namespaces=sensitive_namespaces, now=now)
+    by_reason: dict[str, int] = {}
+    by_urgency: dict[str, int] = {}
+    pending_per_run: dict[str, int] = {}
+    for item in queue:
+        by_reason[item["reason_code"]] = by_reason.get(item["reason_code"], 0) + 1
+        by_urgency[item["urgency"]] = by_urgency.get(item["urgency"], 0) + 1
+        if item.get("run_id"):
+            pending_per_run[item["run_id"]] = pending_per_run.get(item["run_id"], 0) + 1
+    trials = []
+    for run_id, a in sorted(latest.items()):
+        official = _official_attempt(conn, run_id)
+        trials.append({
+            "run_id": run_id, "latest_attempt": a, "attempts": attempts_per_run[run_id],
+            "official_attempt_id": official, "dependency_status_counts": status_counts.get(run_id, {}),
+            "tier2_status_counts": tier2_counts.get(run_id, {}), "pending_review": pending_per_run.get(run_id, 0),
+        })
+    exceptions = list_exceptions(conn, now=now)
+    exc_counts: dict[str, int] = {}
+    for e in exceptions:
+        exc_counts[e["status"]] = exc_counts.get(e["status"], 0) + 1
+    totals: dict[str, int] = {}
+    for sc in status_counts.values():
+        for k, v in sc.items():
+            totals[k] = totals.get(k, 0) + v
+    return {
+        "generated_at": now.isoformat(),
+        "trials": trials,
+        "dependency_status_totals": totals,
+        "review": {"total": len(queue), "by_reason": by_reason, "by_urgency": by_urgency},
+        "ops_alerts": len(ops_alerts(conn, error_streak_threshold=error_streak_threshold)),
+        "exceptions": exc_counts,
+        "blocked_flows": len(list_blocked_flows(conn)),
+        "unattributed_changes": len(list_config_changes(conn, now=now, unattributed_only=True)),
+        "running": [a for a in latest.values() if a["status"] == "RUNNING"],
+    }
+
+
+def list_agent_sessions(conn, run_id: Optional[str] = None) -> list[dict]:
+    """Danh sách phiên Tầng 2 kèm số vòng, lý do dừng của vòng cuối và cạnh tương ứng."""
+    sessions = _rows(conn.execute("SELECT * FROM agent_sessions ORDER BY session_started_at DESC"))
+    out = []
+    for s in sessions:
+        if run_id and not s["run_id"].startswith(f"{run_id}."):
+            continue
+        last = conn.execute("SELECT iteration, stopped_by, stop_reason FROM agent_rounds WHERE run_id = ? "
+                            "ORDER BY iteration DESC LIMIT 1", (s["run_id"],)).fetchone()
+        n_calls = conn.execute("SELECT COUNT(*), SUM(injection_flagged), SUM(status != 'OK') FROM trace_log "
+                               "WHERE run_id = ?", (s["run_id"],)).fetchone()
+        dep = conn.execute("SELECT id, run_id, dependency_status, tier2_status FROM dependency_evidence "
+                           "WHERE tier2_session_id = ? ORDER BY id DESC LIMIT 1", (s["run_id"],)).fetchone()
+        s.update(rounds=(last["iteration"] if last else 0), stopped_by=last["stopped_by"] if last else None,
+                 stop_reason=last["stop_reason"] if last else None, tool_calls=n_calls[0] or 0,
+                 injection_flags=n_calls[1] or 0, tool_errors=n_calls[2] or 0,
+                 evidence_id=dep["id"] if dep else None, trial_run_id=dep["run_id"] if dep else None,
+                 dependency_status=dep["dependency_status"] if dep else None,
+                 tier2_status=dep["tier2_status"] if dep else None)
+        out.append(s)
+    return out
+
+
+def config_trace(conn, evidence_id: int) -> Optional[dict]:
+    """Truy vết 1 cạnh: config_evidence -> từng evidence_ref -> item config nguyên văn (đã
+    redact) + candidate đã sinh ra từ item đó (DASHBOARD_DESIGN.md mục 7.1 tab "Truy vết cạnh")."""
+    row = conn.execute("SELECT * FROM dependency_evidence WHERE id = ?", (evidence_id,)).fetchone()
+    if row is None:
+        return None
+    dep = _row(row)
+    evidence = config_evidence_for(conn, dep)
+    for ev in evidence:
+        ids = [ref.get("item_id") for ref in (ev.get("evidence_refs") or []) if ref.get("item_id")]
+        marks = ", ".join("?" for _ in ids)
+        ev["raw_items"] = _rows(conn.execute(
+            f"SELECT * FROM config_raw_items WHERE run_id = ? AND item_id IN ({marks}) ORDER BY id",
+            [dep["attempt_id"], *ids])) if ids else []
+        ev["extractions"] = _rows(conn.execute(
+            f"SELECT * FROM config_extractions WHERE run_id = ? AND item_id IN ({marks}) ORDER BY id",
+            [dep["attempt_id"], *ids])) if ids else []
+    return {"dependency": dep, "config_evidence": evidence}
+
+
+def list_config_items(conn, attempt_id: str, funnel_status: Optional[str] = None) -> list[dict]:
+    sql = "SELECT * FROM config_raw_items WHERE run_id = ?"
+    params: list = [attempt_id]
+    if funnel_status:
+        sql += " AND funnel_status = ?"
+        params.append(funnel_status)
+    return _rows(conn.execute(sql + " ORDER BY id", params))
+
+
+def list_config_extractions(conn, attempt_id: str, validation_status: Optional[str] = None) -> list[dict]:
+    sql = "SELECT * FROM config_extractions WHERE run_id = ?"
+    params: list = [attempt_id]
+    if validation_status:
+        sql += " AND validation_status = ?"
+        params.append(validation_status)
+    return _rows(conn.execute(sql + " ORDER BY id", params))
+
+
+def list_traffic_series(conn, *, run_id: Optional[str] = None, attempt_id: Optional[str] = None,
+                        identity_key: Optional[str] = None, include_dropped: bool = False) -> dict:
+    """Series của 1 attempt (mặc định: attempt chính thức của trial). Trả kèm attempt đã dùng."""
+    if not attempt_id:
+        if not run_id:
+            return {"attempt_id": None, "series": []}
+        attempt_id = _official_attempt(conn, run_id)
+        if attempt_id is None:
+            return {"attempt_id": None, "series": []}
+    sql = "SELECT * FROM traffic_series WHERE attempt_id = ?"
+    params: list = [attempt_id]
+    if identity_key:
+        sql += " AND identity_key = ?"
+        params.append(identity_key)
+    if not include_dropped:
+        sql += " AND kept_for_trial = 1"
+    return {"attempt_id": attempt_id, "series": _rows(conn.execute(sql + " ORDER BY count DESC, id", params))}

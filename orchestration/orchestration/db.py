@@ -10,6 +10,7 @@
     config_evidence,           |                             |
     llm_extraction_cache       |                             |
     collection_quality_log     | Batch Orchestrator          | append
+    traffic_series             | Batch Orchestrator          | append (traffic_store.py)
     pipeline_run_log           | Batch Orchestrator          | append (RUNNING -> SUCCESS/FAILED)
     agent_sessions/agent_rounds| Batch Orchestrator (Tier 2  | Tier 2 tự quản; API Server
       /trace_log               |  Brain)                     |  chỉ bật manual_abort_flag
@@ -178,6 +179,40 @@ LEFT JOIN human_decisions d ON d.decision_id = (
     ORDER BY d2.decided_at DESC, d2.rowid DESC
     LIMIT 1
 );
+
+-- DASHBOARD_DESIGN.md mục 3.A / 7.3 (10/12): series lưu lượng ở mức series, 1 dòng / series /
+-- attempt, ghi CẢ series bị loại khi tách trial (kept_for_trial = 0) để truy vết. Số theo
+-- ngày để thẳng ở cột JSON `daily_counts` (ngày -> số request) thay cho bảng
+-- traffic_daily_counts riêng — đọc luôn đi kèm series nên không cần JOIN. Người ghi: Batch
+-- (traffic_store.py). `data_source`: live | snapshot_file.
+CREATE TABLE IF NOT EXISTS traffic_series (
+    id                            INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id                        TEXT NOT NULL,
+    attempt_id                    TEXT NOT NULL,
+    identity_key                  TEXT NOT NULL,
+    source_namespace              TEXT NOT NULL,
+    source_canonical_service      TEXT NOT NULL,
+    source_service_account        TEXT,
+    destination_namespace         TEXT,
+    destination_canonical_service TEXT,
+    destination_service_account   TEXT,
+    protocol                      TEXT NOT NULL,
+    port                          INTEGER,
+    port_source                   TEXT,
+    path                          TEXT,
+    count                         INTEGER NOT NULL,
+    error_count                   INTEGER NOT NULL DEFAULT 0,
+    distinct_days                 INTEGER NOT NULL,
+    last_seen_days_ago            REAL,
+    traffic_class                 TEXT,
+    evidence_source               TEXT,
+    flags                         TEXT,          -- JSON list
+    daily_counts                  TEXT,          -- JSON ngày -> số request
+    kept_for_trial                INTEGER NOT NULL DEFAULT 1,
+    data_source                   TEXT NOT NULL,
+    created_at                    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_traffic_series_attempt ON traffic_series (attempt_id, identity_key);
 """
 
 

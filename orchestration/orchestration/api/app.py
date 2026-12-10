@@ -7,6 +7,8 @@
     Continuity:   POST /exceptions (khai báo ngoại lệ khẩn cấp), GET /exceptions[/{id}[/policy]],
                   GET /config-changes, GET /blocked-connections   (báo cáo mục 3.10.4-3.10.5)
     Gatekeeper:   POST /agent-tool-calls/{tool_name}
+    Dashboard:    /ui (giao diện tĩnh, orchestration/web/), GET /overview, /agent-sessions,
+                  /config-trace/{id}, /config-items, /config-extractions, /traffic-series   (10/12)
 
 Đọc dùng kết nối `mode=ro`; chỉ 4 đường ghi: human_decisions (decisions_store), log
 gatekeeper (gatekeeper.log_tool_call), manual_abort_flag (qua `tier2_agent.storage`),
@@ -27,7 +29,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import Body, FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import _paths  # noqa: F401
@@ -39,6 +42,9 @@ from .exceptions import DEFAULT_MAX_TTL, ExceptionValidationError, render_polici
 from .exceptions_store import insert_exception
 from .gatekeeper import Gatekeeper, GatekeeperRejection, PRSource, SlidingWindowRateLimiter
 from .review import REASONS, DecisionValidationError, validate_decision
+
+
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 
 class _EmptyPRSource:
@@ -266,6 +272,52 @@ def create_app(settings: ApiSettings) -> FastAPI:
             if flow_key:
                 return readers.blocked_flow_events(conn, flow_key)
             return readers.list_blocked_flows(conn)
+
+    # ------------------------------------------------------------------ Dashboard (10/12)
+    @app.get("/overview")
+    def overview():
+        with ro() as conn:
+            return readers.overview(conn, now=now(), sensitive_namespaces=settings.sensitive_namespaces,
+                                    error_streak_threshold=settings.admin_error_streak)
+
+    @app.get("/agent-sessions")
+    def agent_sessions(run_id: Optional[str] = None):
+        with ro() as conn:
+            return readers.list_agent_sessions(conn, run_id=run_id)
+
+    @app.get("/config-trace/{evidence_id}")
+    def config_trace(evidence_id: int):
+        with ro() as conn:
+            trace = readers.config_trace(conn, evidence_id)
+        if trace is None:
+            raise HTTPException(404, "không có dependency_evidence với id này")
+        return trace
+
+    @app.get("/config-items")
+    def config_items(attempt_id: str, funnel_status: Optional[str] = None):
+        with ro() as conn:
+            return readers.list_config_items(conn, attempt_id, funnel_status=funnel_status)
+
+    @app.get("/config-extractions")
+    def config_extractions(attempt_id: str, validation_status: Optional[str] = None):
+        with ro() as conn:
+            return readers.list_config_extractions(conn, attempt_id, validation_status=validation_status)
+
+    @app.get("/traffic-series")
+    def traffic_series(run_id: Optional[str] = None, attempt_id: Optional[str] = None,
+                       identity_key: Optional[str] = None, include_dropped: bool = False):
+        if not run_id and not attempt_id:
+            raise HTTPException(400, "cần run_id hoặc attempt_id")
+        with ro() as conn:
+            return readers.list_traffic_series(conn, run_id=run_id, attempt_id=attempt_id,
+                                               identity_key=identity_key, include_dropped=include_dropped)
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/ui/")
+
+    if WEB_DIR.is_dir():
+        app.mount("/ui", StaticFiles(directory=WEB_DIR, html=True), name="ui")
 
     # ------------------------------------------------------------------ Gatekeeper
     @app.post("/agent-tool-calls/{tool_name}")

@@ -15,6 +15,14 @@ Tài liệu này trả lời vấn đề thứ 2 cô Dung nêu (23/09/2026): xâ
 > - Trạng thái: 📐 thiết kế, chưa code. Trước 29/12: màn hình Config Collector chỉ đọc; quy tắc công ty đọc từ file YAML, **chưa** có trình sửa trên dashboard.
 > - **Traffic Collector (read traffic)** có màn hình riêng đầy đủ: bảng series theo khóa, biểu đồ, bảng chất lượng dữ liệu (mục 7.3), và màn hình **Cấu hình Traffic Collector + nguồn dữ liệu** (live Prometheus / snapshot do hệ thống chụp / snapshot người dùng tải lên — mục 7.4). Thêm bảng `traffic_series`, `traffic_daily_counts`; `data_snapshots` có thêm nguồn gốc snapshot (mục 3.A, 3.D). Hiện series **chưa được lưu bảng nào** (đường đánh giá ghi JSON, orchestrator giữ trong bộ nhớ) → phải thêm bước ghi.
 
+> **Cập nhật 10/12/2026 — đã hiện thực giai đoạn 1** (`orchestration/web/`, README orchestration mục "Dashboard"):
+> 10 màn hình đọc + ghi qua đúng 3 đường API (quyết định, ngoại lệ, dừng phiên Tầng 2). Bảng
+> `traffic_series` đã có (gộp `traffic_daily_counts` thành cột JSON `daily_counts` cho gọn). Thêm
+> `cli_replay` nạp kết quả thật từ file export khi không có cụm. **Chưa làm (giai đoạn 2):** Chạy /
+> Hàng đợi / Dừng job (`run_jobs`, `run_control`), Snapshot (`data_snapshots`), Cấu hình
+> (`orchestration_settings`, `config_rule_sets`). Test: `orchestration/tests/test_dashboard.py` (gồm
+> mở mọi màn hình bằng Chromium thật, lỗi JS là fail).
+
 **Không thuộc phạm vi tài liệu này**: vấn đề thứ 1 (baseline đánh giá Tier 1) là phương pháp đo **offline** (chạy trên R=15 trial để viết báo cáo khóa luận), không phải một phần của dashboard vận hành. Xem `TIER1_DESIGN.md` mục 13.
 
 Không lặp lại: kiến trúc 2 tiến trình, 2 giai đoạn, 2 nguồn dữ liệu, Job runner, cơ chế dừng và các bảng chính đã chốt ở `ORCHESTRATION_DESIGN.md`. Tài liệu này **mở rộng chi tiết** phía con người:
