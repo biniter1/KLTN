@@ -19,6 +19,7 @@ BATCH_OWNED = {"dependency_evidence", "pipeline_run_log", "collection_quality_lo
                "config_extractions", "config_evidence", "llm_extraction_cache", "agent_rounds", "trace_log", "llm_usage",
                "traffic_series"}
 API_OWNED = {"human_decisions", "agent_tool_call_log", "emergency_exceptions"}
+OPS_OWNED = {"orchestration_settings", "run_jobs", "run_control", "data_snapshots"}
 CONTINUITY_OWNED = {"config_change_log", "blocked_connection_log"}
 
 
@@ -61,7 +62,14 @@ def test_only_gatekeeper_writes_tool_call_log():
 
 @pytest.mark.parametrize("path", [p for p in _py_files(ORCH) if p.parent == ORCH], ids=lambda p: p.name)
 def test_batch_side_never_writes_api_tables(path):
-    assert not (_written_tables(path) & API_OWNED)
+    assert not (_written_tables(path) & (API_OWNED | OPS_OWNED))
+
+
+def test_only_ops_store_writes_operations_tables():
+    for table in OPS_OWNED:
+        writers = {p.relative_to(ORCH).as_posix() for p in _py_files(ROOT / "orchestration", ROOT / "tier1_inference" / "tier1")
+                   if "tests" not in p.parts and table in _written_tables(p)}
+        assert writers == {"api/ops_store.py"}, table
 
 
 def test_api_does_not_import_batch_writers():
@@ -77,7 +85,7 @@ def test_db_migration_is_the_only_db_write():
     body = text[text.index("def _migrate_human_decisions_check"):]
     body = body[:body.index("\ndef ")]
     assert set(_WRITE_RE.findall(body)) == {"human_decisions", "human_decisions_pre_migration"}
-    assert not (_written_tables(ORCH / "db.py") & (API_OWNED | CONTINUITY_OWNED | BATCH_OWNED))
+    assert not (_written_tables(ORCH / "db.py") & (API_OWNED | CONTINUITY_OWNED | BATCH_OWNED | OPS_OWNED))
 
 
 def test_only_exceptions_store_writes_emergency_exceptions():

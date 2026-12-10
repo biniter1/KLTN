@@ -35,7 +35,7 @@ from typing import Callable, Optional, Protocol
 
 from . import _paths  # noqa: F401
 from .db import open_db
-from .run_log import PipelineRunLog, StepFailed, next_attempt_id
+from .run_log import PipelineRunLog, StepFailed, StopRequested, next_attempt_id
 from .traffic_store import insert_traffic_series
 from .trial_scope import TrialScope, load_trial_scope
 
@@ -150,7 +150,12 @@ class BatchOrchestrator:
                 outcome.failed_step = exc.step
                 outcome.error_message = exc.message
                 log.record("trial", "FAILED", error_message=f"bước {exc.step} lỗi: {exc.message}",
-                           detail={"failed_step": exc.step})
+                           detail={"failed_step": exc.step, "stopped": isinstance(exc.__cause__, StopRequested)})
+                return outcome
+            except StopRequested as exc:           # tín hiệu tới đúng lúc giữa 2 bước
+                outcome.status = "FAILED"
+                outcome.error_message = str(exc)
+                log.record("trial", "FAILED", error_message=str(exc), detail={"stopped": True})
                 return outcome
             outcome.status = "SUCCESS"
             log.record("trial", "SUCCESS", detail={"tier1": outcome.tier1_status_counts,

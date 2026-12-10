@@ -22,6 +22,9 @@
                                |                             |  định + thời gian (không sửa dòng)
     config_change_log,         | Continuity Monitor          | APPEND-ONLY (trigger), khử
     blocked_connection_log     |  (continuity/store.py)      |  trùng theo auditID / event_key
+    orchestration_settings,    | API Server (ops_store.py)   | APPEND-ONLY (trigger) — điều
+    run_jobs, run_control,     |                             |  khiển vận hành (DASHBOARD_DESIGN
+    data_snapshots             |                             |  mục 2b, 3.D); trạng thái suy ra
 
 `ensure_schema()` chỉ chạy DDL (CREATE ... IF NOT EXISTS / ALTER ADD COLUMN) — không ghi
 dữ liệu — nên cả 2 tiến trình đều gọi được lúc khởi động mà không vi phạm luật trên.
@@ -308,6 +311,70 @@ BEGIN SELECT RAISE(ABORT, 'blocked_connection_log là append-only'); END;
 """
 
 
+# DASHBOARD_DESIGN.md mục 2b + 3.D (giai đoạn 2, 10/12): điều khiển vận hành. Mọi bảng append-only;
+# trạng thái hiện tại của 1 job = sự kiện mới nhất của job đó, cấu hình hiện hành = phiên bản lớn nhất.
+OPERATIONS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS orchestration_settings (
+    version    INTEGER PRIMARY KEY AUTOINCREMENT,
+    settings   TEXT NOT NULL,               -- JSON đã kiểm (api/settings.py)
+    saved_by   TEXT NOT NULL,
+    note       TEXT,
+    saved_at   TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS run_jobs (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id            TEXT NOT NULL,
+    event             TEXT NOT NULL CHECK (event IN ('QUEUED', 'RUNNING', 'EXITED', 'KILLED',
+                                                     'CANCELLED_BEFORE_START', 'LOST')),
+    kind              TEXT NOT NULL CHECK (kind IN ('batch', 'replay', 'export')),
+    run_id            TEXT,                 -- trial (batch) / trial trong snapshot (replay)
+    params            TEXT NOT NULL,        -- JSON: snapshot_id, ...
+    settings_version  INTEGER,              -- cấu hình CHỐT lúc xếp hàng
+    pid               INTEGER,
+    exit_code         INTEGER,
+    requested_by      TEXT NOT NULL,
+    message           TEXT,
+    at                TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_run_jobs_job ON run_jobs (job_id, id);
+
+CREATE TABLE IF NOT EXISTS run_control (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id        TEXT NOT NULL,
+    action        TEXT NOT NULL CHECK (action IN ('cancel', 'stop', 'kill')),
+    requested_by  TEXT NOT NULL,
+    reason        TEXT,
+    at            TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS data_snapshots (
+    snapshot_id    TEXT PRIMARY KEY,
+    origin         TEXT NOT NULL CHECK (origin IN ('SYSTEM_CAPTURED', 'USER_UPLOADED')),
+    trial_id       TEXT NOT NULL,
+    file_path      TEXT NOT NULL,
+    sha256         TEXT NOT NULL,
+    size_bytes     INTEGER NOT NULL,
+    series_count   INTEGER NOT NULL,
+    config_count   INTEGER NOT NULL,
+    labelled_pairs INTEGER NOT NULL DEFAULT 0,
+    export_format  INTEGER,
+    created_by     TEXT NOT NULL,
+    note           TEXT,
+    job_id         TEXT,                    -- job export đã chụp (SYSTEM_CAPTURED)
+    created_at     TEXT NOT NULL
+);
+"""
+_OPERATIONS_TABLES = ("orchestration_settings", "run_jobs", "run_control", "data_snapshots")
+OPERATIONS_SCHEMA += "".join(
+    f"""
+CREATE TRIGGER IF NOT EXISTS {t}_no_update BEFORE UPDATE ON {t}
+BEGIN SELECT RAISE(ABORT, '{t} là append-only'); END;
+CREATE TRIGGER IF NOT EXISTS {t}_no_delete BEFORE DELETE ON {t}
+BEGIN SELECT RAISE(ABORT, '{t} là append-only'); END;
+""" for t in _OPERATIONS_TABLES)
+
+
 def _migrate_human_decisions_check(conn: sqlite3.Connection) -> None:
     """File DB cũ có CHECK(reason_code IN ...) thiếu reason_code mới -> dựng lại bảng, chép
     nguyên dữ liệu (không mất, không sửa quyết định nào), dựng lại trigger append-only.
@@ -368,6 +435,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     _migrate_human_decisions_check(conn)
     conn.executescript(ORCHESTRATION_SCHEMA)
     conn.executescript(CONTINUITY_SCHEMA)
+    conn.executescript(OPERATIONS_SCHEMA)
 
 
 def open_db(db_path: str | Path) -> sqlite3.Connection:

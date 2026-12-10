@@ -483,6 +483,14 @@ def overview(conn, *, now: datetime, sensitive_namespaces: frozenset, error_stre
     exc_counts: dict[str, int] = {}
     for e in exceptions:
         exc_counts[e["status"]] = exc_counts.get(e["status"], 0) + 1
+    jobs = list_jobs(conn)
+    job_counts = {"queued": sum(j["state"] == "QUEUED" for j in jobs), "running": sum(j["state"] == "RUNNING" for j in jobs)}
+    # attempt còn RUNNING nhưng không có job nào đang chạy -> tiến trình đã chết (SIGKILL, mất điện...).
+    # Không có job runner (chạy CLI tay) thì không suy ra được -> vẫn coi là đang chạy.
+    live_runs = {j["run_id"] for j in jobs if j["state"] == "RUNNING"} if jobs else {a["run_id"] for a in latest.values()}
+    for j in jobs:
+        if j["state"] == "RUNNING" and j["kind"] != "batch":
+            live_runs |= {a["run_id"] for a in latest.values()}
     totals: dict[str, int] = {}
     for sc in status_counts.values():
         for k, v in sc.items():
@@ -496,7 +504,9 @@ def overview(conn, *, now: datetime, sensitive_namespaces: frozenset, error_stre
         "exceptions": exc_counts,
         "blocked_flows": len(list_blocked_flows(conn)),
         "unattributed_changes": len(list_config_changes(conn, now=now, unattributed_only=True)),
-        "running": [a for a in latest.values() if a["status"] == "RUNNING"],
+        "running": [a for a in latest.values() if a["status"] == "RUNNING" and a["run_id"] in live_runs],
+        "interrupted": [a for a in latest.values() if a["status"] == "RUNNING" and a["run_id"] not in live_runs],
+        "jobs": job_counts,
     }
 
 
@@ -578,3 +588,62 @@ def list_traffic_series(conn, *, run_id: Optional[str] = None, attempt_id: Optio
     if not include_dropped:
         sql += " AND kept_for_trial = 1"
     return {"attempt_id": attempt_id, "series": _rows(conn.execute(sql + " ORDER BY count DESC, id", params))}
+
+
+# ---------------------------------------------------------------------------
+# Điều khiển vận hành (giai đoạn 2) — job, cấu hình, snapshot
+# ---------------------------------------------------------------------------
+
+
+def list_jobs(conn, limit: int = 200) -> list[dict]:
+    """1 phần tử / job: trạng thái = sự kiện mới nhất; kèm thời điểm xếp hàng/bắt đầu/kết thúc và
+    các yêu cầu điều khiển (run_control)."""
+    events = _rows(conn.execute("SELECT * FROM run_jobs ORDER BY id"))
+    jobs: dict[str, dict] = {}
+    for e in events:
+        j = jobs.setdefault(e["job_id"], {"job_id": e["job_id"], "kind": e["kind"], "run_id": e["run_id"],
+                                          "params": e["params"], "requested_by": e["requested_by"],
+                                          "settings_version": e["settings_version"], "queued_at": e["at"],
+                                          "started_at": None, "finished_at": None, "pid": None, "exit_code": None,
+                                          "message": None, "events": []})
+        j["events"].append({"event": e["event"], "at": e["at"], "message": e["message"]})
+        j["state"] = e["event"]
+        if e["event"] == "RUNNING":
+            j["started_at"], j["pid"], j["command"] = e["at"], e["pid"], e["message"]
+        elif e["event"] != "QUEUED":
+            j["finished_at"], j["exit_code"], j["message"] = e["at"], e["exit_code"], e["message"]
+    for c in _rows(conn.execute("SELECT * FROM run_control ORDER BY id")):
+        if c["job_id"] in jobs:
+            jobs[c["job_id"]].setdefault("controls", []).append(c)
+    out = sorted(jobs.values(), key=lambda j: j["queued_at"], reverse=True)
+    for j in out:
+        j["result"] = ("SUCCESS" if j["state"] == "EXITED" and j["exit_code"] == 0 else
+                       "FAILED" if j["state"] == "EXITED" else j["state"])
+        if j["state"] == "EXITED" and (j.get("message") or "").startswith("dừng theo yêu cầu"):
+            j["result"] = "STOPPED"
+    return out[:limit]
+
+
+def current_settings(conn) -> Optional[dict]:
+    row = conn.execute("SELECT * FROM orchestration_settings ORDER BY version DESC LIMIT 1").fetchone()
+    if row is None:
+        return None
+    out = dict(row)
+    out["settings"] = json.loads(out["settings"])
+    return out
+
+
+def settings_history(conn) -> list[dict]:
+    rows = [dict(r) for r in conn.execute("SELECT * FROM orchestration_settings ORDER BY version DESC")]
+    for r in rows:
+        r["settings"] = json.loads(r["settings"])
+    return rows
+
+
+def list_snapshots(conn) -> list[dict]:
+    return _rows(conn.execute("SELECT * FROM data_snapshots ORDER BY created_at DESC"))
+
+
+def get_snapshot(conn, snapshot_id: str) -> Optional[dict]:
+    row = conn.execute("SELECT * FROM data_snapshots WHERE snapshot_id = ?", (snapshot_id,)).fetchone()
+    return _row(row) if row else None

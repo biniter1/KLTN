@@ -22,7 +22,7 @@ PoC: chưa có xác thực người dùng — `decided_by` do client tự khai (
 from __future__ import annotations
 
 import os
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -41,6 +41,10 @@ from .decisions_store import insert_decision
 from .exceptions import DEFAULT_MAX_TTL, ExceptionValidationError, render_policies, validate_declaration
 from .exceptions_store import insert_exception
 from .gatekeeper import Gatekeeper, GatekeeperRejection, PRSource, SlidingWindowRateLimiter
+from . import ops_store
+from .jobs import JobError, JobRunner
+from .settings import DEFAULTS as SETTINGS_DEFAULTS, SettingsValidationError, describe as describe_settings, validate_settings
+from .snapshots import SnapshotValidationError, store_snapshot_file, validate_trial_bytes
 from .review import REASONS, DecisionValidationError, validate_decision
 
 
@@ -66,6 +70,35 @@ class ApiSettings:
     pr_source: PRSource = field(default_factory=_EmptyPRSource)
     max_exception_ttl: timedelta = DEFAULT_MAX_TTL       # Bảng 3.9: hạn tối đa của ngoại lệ
     clock: Any = None                                    # test truyền hàm trả datetime cố định
+    # Giai đoạn 2 (10/12): job runner + snapshot. data_dir mặc định = <thư mục DB>/kltn_data.
+    data_dir: Optional[Path] = None
+    enable_jobs: bool = True                             # runner chỉ chạy trong lifespan (TestClient không `with` -> tắt)
+    job_command_builder: Any = None                      # test thay lệnh thật bằng lệnh giả
+
+
+class JobIn(BaseModel):
+    kind: str
+    requested_by: str = Field(..., min_length=1)
+    run_ids: list[str] = Field(default_factory=list)          # batch: mỗi trial 1 job
+    snapshot_ids: list[str] = Field(default_factory=list)     # replay: mỗi snapshot 1 job
+
+
+class ControlIn(BaseModel):
+    requested_by: str = Field(..., min_length=1)
+    reason: Optional[str] = None
+
+
+class SettingsIn(BaseModel):
+    settings: dict[str, Any]
+    saved_by: str = Field(..., min_length=1)
+    note: Optional[str] = None
+
+
+class SnapshotIn(BaseModel):
+    content: Any                                   # object JSON của file trial, hoặc chuỗi JSON
+    uploaded_by: str = Field(..., min_length=1)
+    filename: Optional[str] = None
+    note: Optional[str] = None
 
 
 class DecisionIn(BaseModel):
@@ -83,8 +116,22 @@ def create_app(settings: ApiSettings) -> FastAPI:
 
     gatekeeper = Gatekeeper(settings.pr_source, settings.allowed_services,
                             SlidingWindowRateLimiter(settings.rate_limit_per_minute, 60.0))
-    app = FastAPI(title="KLTN Orchestration API", version="1.0",
+    data_dir = Path(settings.data_dir) if settings.data_dir else Path(settings.db_path).resolve().parent / "kltn_data"
+    runner = JobRunner(settings.db_path, data_dir,
+                       **({"command_builder": settings.job_command_builder} if settings.job_command_builder else {}))
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        if settings.enable_jobs:
+            runner.start()
+        try:
+            yield
+        finally:
+            runner.shutdown()
+
+    app = FastAPI(title="KLTN Orchestration API", version="1.0", lifespan=lifespan,
                   description="Dashboard (đọc) + human review + gatekeeper Tier 2 — ORCHESTRATION_DESIGN.md mục 6")
+    app.state.runner = runner
 
     def now() -> datetime:
         return settings.clock() if settings.clock else datetime.now(timezone.utc)
@@ -312,6 +359,155 @@ def create_app(settings: ApiSettings) -> FastAPI:
             return readers.list_traffic_series(conn, run_id=run_id, attempt_id=attempt_id,
                                                identity_key=identity_key, include_dropped=include_dropped)
 
+    # ------------------------------------------------------------------ Điều khiển vận hành (giai đoạn 2)
+    @app.get("/settings")
+    def get_settings():
+        with ro() as conn:
+            cur = readers.current_settings(conn)
+            history = readers.settings_history(conn)
+        return {"current": cur, "defaults": SETTINGS_DEFAULTS, "fields": describe_settings(), "history": history}
+
+    @app.post("/settings", status_code=201)
+    def post_settings(body: SettingsIn):
+        try:
+            clean = validate_settings(body.settings)
+        except SettingsValidationError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        with rw() as conn:
+            version = ops_store.insert_settings(conn, clean, body.saved_by.strip(), body.note)
+        return {"version": version, "settings": clean}
+
+    @app.get("/settings/check-prometheus")
+    def check_prometheus(url: Optional[str] = None):
+        import json as _json
+        import urllib.parse
+        import urllib.request
+
+        if not url:
+            with ro() as conn:
+                cur = readers.current_settings(conn)
+            url = (cur or {}).get("settings", {}).get("prometheus_url") or SETTINGS_DEFAULTS["prometheus_url"]
+        target = url.rstrip("/") + "/api/v1/query?" + urllib.parse.urlencode({"query": "up"})
+        started = datetime.now(timezone.utc)
+        try:
+            with urllib.request.urlopen(target, timeout=5) as resp:  # noqa: S310 — URL do người vận hành nhập
+                data = _json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "url": url, "error": f"{type(exc).__name__}: {exc}"}
+        result = data.get("data", {}).get("result", [])
+        down = [r["metric"].get("job", "?") for r in result if r.get("value", [None, "0"])[1] == "0"]
+        return {"ok": data.get("status") == "success", "url": url, "targets": len(result), "targets_down": down,
+                "latency_ms": round((datetime.now(timezone.utc) - started).total_seconds() * 1000)}
+
+    @app.get("/jobs")
+    def jobs(limit: int = Query(200, ge=1, le=1000)):
+        with ro() as conn:
+            return readers.list_jobs(conn, limit=limit)
+
+    @app.get("/jobs/{job_id}")
+    def job(job_id: str):
+        with ro() as conn:
+            found = next((j for j in readers.list_jobs(conn, limit=100000) if j["job_id"] == job_id), None)
+        if found is None:
+            raise HTTPException(404, "không có job này")
+        return found
+
+    @app.get("/jobs/{job_id}/log", response_class=PlainTextResponse)
+    def job_log(job_id: str, tail: int = Query(400, ge=1, le=20000)):
+        if not job_id.replace("_", "").isalnum():
+            raise HTTPException(400, "job_id không hợp lệ")
+        path = data_dir / "jobs" / job_id / "output.log"
+        if not path.exists():
+            return ""
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        return "\n".join(lines[-tail:])
+
+    @app.post("/jobs", status_code=201)
+    def post_jobs(body: JobIn):
+        created = []
+        with ro() as conn:
+            cur = readers.current_settings(conn)
+            snaps = {sid: readers.get_snapshot(conn, sid) for sid in body.snapshot_ids}
+        version = cur["version"] if cur else None
+        try:
+            if body.kind == "batch":
+                if not body.run_ids:
+                    raise JobError("chọn ít nhất 1 trial")
+                for rid in body.run_ids:
+                    created.append(runner.submit("batch", requested_by=body.requested_by, run_id=rid,
+                                                 settings_version=version))
+            elif body.kind == "replay":
+                if not body.snapshot_ids:
+                    raise JobError("chọn ít nhất 1 snapshot")
+                for sid, snap in snaps.items():
+                    if snap is None:
+                        raise JobError(f"không có snapshot {sid}")
+                    created.append(runner.submit("replay", requested_by=body.requested_by, run_id=snap["trial_id"],
+                                                 params={"snapshot_id": sid, "file_path": snap["file_path"]}))
+            elif body.kind == "export":
+                created.append(runner.submit("export", requested_by=body.requested_by, settings_version=version))
+            else:
+                raise JobError("kind phải là batch, replay hoặc export")
+        except JobError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {"job_ids": created}
+
+    def _control(job_id: str, action: str, body: ControlIn):
+        try:
+            return {"job_id": job_id, "result": runner.control(job_id, action, body.requested_by.strip(), body.reason)}
+        except KeyError as exc:
+            raise HTTPException(404, "không có job này") from exc
+        except JobError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/jobs/{job_id}/cancel")
+    def cancel_job(job_id: str, body: ControlIn):
+        return _control(job_id, "cancel", body)
+
+    @app.post("/jobs/{job_id}/stop")
+    def stop_job(job_id: str, body: ControlIn):
+        return _control(job_id, "stop", body)
+
+    @app.post("/jobs/{job_id}/kill")
+    def kill_job(job_id: str, body: ControlIn):
+        return _control(job_id, "kill", body)
+
+    @app.get("/snapshots")
+    def snapshots():
+        with ro() as conn:
+            return readers.list_snapshots(conn)
+
+    @app.post("/snapshots", status_code=201)
+    def post_snapshot(body: SnapshotIn):
+        import json as _json
+
+        raw = body.content.encode("utf-8") if isinstance(body.content, str) else \
+            _json.dumps(body.content, ensure_ascii=False).encode("utf-8")
+        try:
+            summary = validate_trial_bytes(raw)
+        except SnapshotValidationError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        snap_id, path, digest = store_snapshot_file(raw, data_dir)
+        with rw() as conn:
+            existing = readers.get_snapshot(conn, snap_id)
+            if existing:
+                return {**existing, "duplicate": True}
+            rec = ops_store.insert_snapshot(conn, {**summary, "snapshot_id": snap_id, "origin": "USER_UPLOADED",
+                                                   "file_path": str(path), "sha256": digest, "size_bytes": len(raw),
+                                                   "created_by": body.uploaded_by.strip(),
+                                                   "note": body.note or body.filename})
+        return {**rec, "duplicate": False}
+
+    @app.get("/snapshots/{snapshot_id}/file")
+    def snapshot_file(snapshot_id: str):
+        from fastapi.responses import FileResponse
+
+        with ro() as conn:
+            snap = readers.get_snapshot(conn, snapshot_id)
+        if snap is None or not Path(snap["file_path"]).exists():
+            raise HTTPException(404, "không có snapshot này")
+        return FileResponse(snap["file_path"], media_type="application/json", filename=f"{snap['trial_id']}.json")
+
     @app.get("/", include_in_schema=False)
     def root():
         return RedirectResponse("/ui/")
@@ -343,4 +539,5 @@ def settings_from_env() -> ApiSettings:  # pragma: no cover - đọc env của m
         db_path=Path(os.environ.get("KLTN_DB", "kltn.sqlite3")),
         rate_limit_per_minute=int(os.environ.get("KLTN_GATEKEEPER_RPM", "30")),
         pr_source=pr_source,
+        data_dir=Path(os.environ["KLTN_DATA_DIR"]) if os.environ.get("KLTN_DATA_DIR") else None,
     )

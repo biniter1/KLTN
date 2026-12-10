@@ -85,6 +85,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:  # pragma: no cover - nối hạ tầng thật; logic đã test qua BatchOrchestrator
     args = build_parser().parse_args(argv)
+    from .run_log import install_stop_handler
+
+    install_stop_handler()
 
     from tier1.config_collector import CraneImageConfigReader, KubernetesReader
     from tier1.log_collector import HttpVictoriaLogsClient

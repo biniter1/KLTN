@@ -20,7 +20,7 @@ from typing import Optional
 
 from . import _paths  # noqa: F401
 from .db import open_db
-from .run_log import PipelineRunLog, StepFailed, next_attempt_id
+from .run_log import PipelineRunLog, StepFailed, StopRequested, next_attempt_id
 from .traffic_store import insert_traffic_series
 
 
@@ -31,6 +31,7 @@ class ReplayOutcome:
     status: str
     error_message: Optional[str] = None
     tier1_status_counts: dict = field(default_factory=dict)
+    stopped: bool = False
 
 
 def replay_trial_file(db_path: Path, trial_file: Path, *, run_id: Optional[str] = None,
@@ -95,8 +96,15 @@ def replay_trial_file(db_path: Path, trial_file: Path, *, run_id: Optional[str] 
         except StepFailed as exc:
             outcome.status = "FAILED"
             outcome.error_message = exc.message
+            outcome.stopped = isinstance(exc.__cause__, StopRequested)
             log.record("trial", "FAILED", error_message=f"bước {exc.step} lỗi: {exc.message}",
-                       detail={"failed_step": exc.step})
+                       detail={"failed_step": exc.step, "stopped": isinstance(exc.__cause__, StopRequested)})
+            return outcome
+        except StopRequested as exc:
+            outcome.status = "FAILED"
+            outcome.stopped = True
+            outcome.error_message = str(exc)
+            log.record("trial", "FAILED", error_message=str(exc), detail={"stopped": True})
             return outcome
         outcome.status = "SUCCESS"
         log.record("trial", "SUCCESS", detail={"tier1": outcome.tier1_status_counts, "data_source": "snapshot_file"})
