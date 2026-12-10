@@ -36,6 +36,9 @@ echo "Prometheus: dữ liệu ở /var/lib/kltn/prometheus trên VM, retention 3
 
 if [ "${1:-}" = "--install-cron" ]; then
   CRON_LINE='17 3 * * * tar -C /var/lib/kltn -czf /var/lib/kltn/backup/prometheus-$(date -u +\%F).tgz prometheus && ls -1t /var/lib/kltn/backup/prometheus-*.tgz | tail -n +4 | xargs -r rm -f'
-  ( sudo crontab -l 2>/dev/null | grep -v 'kltn/backup/prometheus' ; echo "$CRON_LINE" ) | sudo crontab -
+  sudo mkdir -p /var/lib/kltn/backup
+  # `crontab -l` trả 1 khi chưa có crontab -> phải `|| true`, nếu không set -e/pipefail làm
+  # script thoát im lặng (lỗi thật gặp trên VM 10/12).
+  { sudo crontab -l 2>/dev/null | grep -v 'kltn/backup/prometheus' || true; echo "$CRON_LINE"; } | sudo crontab -
   echo "Đã cài cron sao lưu 03:17 UTC hằng ngày -> /var/lib/kltn/backup (giữ 3 bản)."
 fi
