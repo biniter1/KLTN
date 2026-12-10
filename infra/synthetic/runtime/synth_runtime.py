@@ -27,6 +27,10 @@ _JOBS: dict[str, tuple[Callable[[], None], str]] = {}
 _STATS = {"ok": 0, "error": 0}
 _LOCK = threading.Lock()
 QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
+# Khoảng cách giữa các request của 1 đợt lưu lượng lạc (A7). Prometheus scrape 15 s; nếu cả đợt
+# gói trong 1 lần scrape thì series mới sinh ra đứng yên -> increase() = 0 -> cạnh vô hình
+# (phát hiện trên VM 10/12). 20 s -> đợt 3–10 request trải qua >= 3 lần scrape.
+BURST_GAP_SECONDS = 20
 
 
 def job(job_id: str, schedule: str = "external") -> Callable:
@@ -106,7 +110,7 @@ def _burst_loop(bursts: list[dict]) -> None:
                 done.add(i)
                 for _ in range(int(b["count"])):
                     _call(lambda: call_spec(b["call"]))
-                    time.sleep(2)
+                    time.sleep(BURST_GAP_SECONDS)
         time.sleep(30)
 
 

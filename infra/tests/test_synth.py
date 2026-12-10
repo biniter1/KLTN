@@ -193,3 +193,14 @@ def test_runtime_runs_external_job_against_real_http(tmp_path, monkeypatch):
     time.sleep(2.5)
     srv.shutdown()
     assert len(hits) >= 2 and synth_runtime._STATS["ok"] >= 2
+
+
+def test_burst_spans_several_prometheus_scrapes():
+    """A7: đợt nhỏ nhất (3 request) phải kéo dài >= 2 chu kỳ scrape (15 s), nếu không series mới
+    xuất hiện rồi đứng yên trong 1 lần scrape và increase() trả 0."""
+    from synth_pool import generate_trials
+
+    scrape = 15
+    smallest = min(e.burst_count for t in generate_trials(15, window_start=date(2026, 12, 11))
+                   for s in t.services for e in s.edges if e.burst_count)
+    assert (smallest - 1) * synth_runtime.BURST_GAP_SECONDS >= 2 * scrape
