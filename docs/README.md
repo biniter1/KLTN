@@ -11,6 +11,7 @@
 | `design/TRAFFIC_COLLECTION_PIPELINE.md` | Thu thập traffic |
 | `design/CONFIG_EVIDENCE_COLLECTOR.md` | Config Evidence Collector v2.1 |
 | `design/TIER2_DESIGN.md` | Thiết kế Tầng 2 gốc (trước v3; v3 xem BAN_GIAO + TIER2_MAP) |
+| `design/TIER2_AGENT_V2.md` | **Tầng 2 v2 (nháp 10/12, chờ duyệt)**: quét tĩnh + agent có kiểm chứng E1–E4 + luật R/Q/X + lưới an toàn |
 | `design/ORCHESTRATION_DESIGN.md`, `design/ORCHESTRATION_V2_DRAFT.md` | Điều phối |
 | `design/DASHBOARD_DESIGN.md` | Dashboard, reason_code |
 | `design/MIGRATION_PLANNER_DESIGN.md` | Policy Impact Validator, Continuity Monitor |
