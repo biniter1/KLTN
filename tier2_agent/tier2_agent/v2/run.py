@@ -42,11 +42,11 @@ def _groups_by_trial(src: Path, layout: str) -> dict[str, dict[str, Path]]:
     return {g.name: discover_services(g, "flat") for g in sorted(p for p in src.iterdir() if p.is_dir())}
 
 
-def evidence_from_record(rec: dict):
+def evidence_from_record(rec: dict) -> list:
     """Chứng cứ từ 1 dòng answers_rep*.jsonl: chỉ chứng cứ đã nộp hợp lệ mới được dùng."""
     if rec.get("stop_reason") == "submitted" and rec.get("raw_evidence"):
-        return evidence_from_dict(rec["raw_evidence"])
-    return evidence_from_dict({"question_id": rec["question_id"], "verdict": "CANNOT_DETERMINE"})
+        return [evidence_from_dict(r) for r in rec["raw_evidence"]]
+    return [evidence_from_dict({"question_id": rec["question_id"], "verdict": "CANNOT_DETERMINE"})]
 
 
 def _load_answers(path: Path) -> dict[str, dict]:
@@ -92,7 +92,7 @@ def run_trial(trial: str, services: dict[str, Path], cluster, namespace: str, ti
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()
                     done[q.question_id] = rec
-                    print(f"  [{trial} rep{rep}] {q.question_id}: {outcome.evidence.verdict} "
+                    print(f"  [{trial} rep{rep}] {q.question_id}: {'/'.join(e.verdict for e in outcome.evidences)} "
                           f"({outcome.stop_reason}, {len(outcome.tool_calls)} tool, {outcome.input_tokens} tok)",
                           flush=True)
         answers = {qid: evidence_from_record(rec) for qid, rec in done.items()}

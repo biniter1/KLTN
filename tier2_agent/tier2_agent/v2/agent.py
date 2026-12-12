@@ -60,11 +60,14 @@ class Budget:
     max_schema_errors: int = 2
 
 
+MAX_FINDINGS = 6
+
+
 @dataclass
 class AgentOutcome:
     question_id: str
-    evidence: Evidence
-    raw_evidence: Optional[dict]
+    evidences: list[Evidence]
+    raw_evidence: Optional[list]
     stop_reason: str
     tool_calls: list[ToolCall] = field(default_factory=list)
     llm_calls: int = 0
@@ -74,10 +77,15 @@ class AgentOutcome:
     notices: list[str] = field(default_factory=list)
     seconds: float = 0.0
 
+    @property
+    def evidence(self) -> Evidence:
+        """Phát hiện đầu tiên (tiện cho in log)."""
+        return self.evidences[0]
+
     def to_dict(self) -> dict:
         return {
             "question_id": self.question_id, "stop_reason": self.stop_reason,
-            "evidence": self.evidence.to_dict(), "raw_evidence": self.raw_evidence,
+            "evidences": [e.to_dict() for e in self.evidences], "raw_evidence": self.raw_evidence,
             "llm_calls": self.llm_calls, "input_tokens": self.input_tokens, "output_tokens": self.output_tokens,
             "seconds": round(self.seconds, 2), "thoughts": self.thoughts, "notices": self.notices,
             "tool_calls": [{"name": c.name, "input": c.input, "output": c.output, "error": c.error,
@@ -104,7 +112,9 @@ def action_schema() -> dict:
             "action": {"type": "string", "enum": ["call_tool", "submit"]},
             "tool_name": {"type": "string", "enum": list(NavTools.NAMES)},
             "tool_input": {"type": "object"},
-            "evidence": _llm_evidence_schema(),
+            "evidences": {"type": "array", "minItems": 1, "maxItems": MAX_FINDINGS,
+                          "items": _llm_evidence_schema(),
+                          "description": "1 phần tử cho mỗi đích khác nhau mà điểm gọi tới được"},
         },
         "required": ["thought", "action"],
         "additionalProperties": False,
@@ -135,7 +145,9 @@ def _payload(q: Question, tools: NavTools, history: list[ToolCall], notices: lis
                           "input_tokens": max(0, budget.max_input_tokens - used_tokens)},
         "lịch_sử": hist,
         "thông_báo": notices,
-        "hướng_dẫn_nộp": "action=submit, evidence theo schema; question_id phải đúng như trên",
+        "hướng_dẫn_nộp": ("action=submit, `evidences` là danh sách: mỗi đích khác nhau 1 phần tử "
+                          "(vd 1 hàm wrapper được gọi tới 2 service -> 2 phần tử). Không đủ căn cứ: "
+                          "1 phần tử verdict CANNOT_DETERMINE"),
     }, ensure_ascii=False)
 
 
@@ -152,8 +164,9 @@ def run_agent(q: Question, tools: NavTools, client: StepClient, budget: Optional
     calls = in_tok = out_tok = schema_errors = 0
     schema = action_schema()
 
-    def done(evidence: Evidence, raw: Optional[dict], reason: str) -> AgentOutcome:
-        return AgentOutcome(q.question_id, evidence, raw, reason, history, calls, in_tok, out_tok, thoughts,
+    def done(evidence: Evidence | list[Evidence], raw: Optional[list], reason: str) -> AgentOutcome:
+        evs = evidence if isinstance(evidence, list) else [evidence]
+        return AgentOutcome(q.question_id, evs, raw, reason, history, calls, in_tok, out_tok, thoughts,
                             notices, time.monotonic() - t0)
 
     while True:
@@ -176,19 +189,22 @@ def run_agent(q: Question, tools: NavTools, client: StepClient, budget: Optional
         thoughts.append(thought)
 
         if action.get("action") == "submit":
-            raw = action.get("evidence")
-            if isinstance(raw, dict):
-                raw = dict(raw)
-                raw["question_id"] = q.question_id
+            raw = action.get("evidences")
+            if raw is None and isinstance(action.get("evidence"), dict):
+                raw = [action["evidence"]]
             try:
-                ev = evidence_from_dict(raw if isinstance(raw, dict) else {})
+                if not isinstance(raw, list) or not 1 <= len(raw) <= MAX_FINDINGS:
+                    raise EvidenceSchemaError(f"`evidences` phải là danh sách 1–{MAX_FINDINGS} phần tử")
+                raw = [dict(r, question_id=q.question_id) if isinstance(r, dict) else r for r in raw]
+                evs = [evidence_from_dict(r if isinstance(r, dict) else {}) for r in raw]
             except EvidenceSchemaError as exc:
                 schema_errors += 1
                 notices.append(f"chứng cứ sai schema: {exc}")
                 if schema_errors > budget.max_schema_errors:
-                    return done(_cannot(q, "chứng cứ sai schema nhiều lần"), raw, STOP_SCHEMA)
+                    return done(_cannot(q, "chứng cứ sai schema nhiều lần"), raw if isinstance(raw, list) else None,
+                                STOP_SCHEMA)
                 continue
-            return done(ev, raw, STOP_SUBMITTED)
+            return done(evs, raw, STOP_SUBMITTED)
 
         if action.get("action") == "call_tool":
             if len(history) >= budget.max_tool_calls:

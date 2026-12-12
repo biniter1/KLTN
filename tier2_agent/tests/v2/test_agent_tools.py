@@ -131,7 +131,7 @@ def test_agent_happy_path_then_verified_r(setup):
     sc, cluster, tools, q = setup
     ev = good_evidence("sai-id")   # agent ghi sai question_id: bị ghi đè
     client = ScriptedStepClient([_tool("read_file", path="clients.py"), _tool("find_references", name="post_json"),
-                                 {"thought": "đủ", "action": "submit", "evidence": ev}])
+                                 {"thought": "đủ", "action": "submit", "evidences": [ev]}])
     out = run_agent(q, tools, client)
     assert out.stop_reason == STOP_SUBMITTED and out.evidence.verdict == CALLS
     assert out.evidence.question_id == q.question_id and len(out.tool_calls) == 2 and out.llm_calls == 3
@@ -159,7 +159,7 @@ def test_agent_token_budget(setup):
 
 def test_agent_schema_errors_and_model_error(setup):
     _, _, tools, q = setup
-    bad = {"thought": "x", "action": "submit", "evidence": {"verdict": CALLS}}
+    bad = {"thought": "x", "action": "submit", "evidences": [{"verdict": CALLS}]}
     out = run_agent(q, tools, ScriptedStepClient([bad, bad, bad]))
     assert out.stop_reason == STOP_SCHEMA and len(out.notices) == 3
     out = run_agent(q, tools, ScriptedStepClient([{"thought": "?", "action": "dance"}] * 3))
@@ -181,7 +181,7 @@ def test_run_trial_writes_answers_and_resumes(setup, tmp_path):
 
     def fn(system, user, schema):
         calls["n"] += 1
-        return {"thought": "nộp", "action": "submit", "evidence": good_evidence(q.question_id)}
+        return {"thought": "nộp", "action": "submit", "evidences": [good_evidence(q.question_id)]}
 
     out = tmp_path / "out"
     s = run_trial("t", services, cluster, NS, [], None, ScriptedStepClient(fn=fn), Budget(), out, 1, False, None,
@@ -189,15 +189,15 @@ def test_run_trial_writes_answers_and_resumes(setup, tmp_path):
     assert calls["n"] == 1 and s["reps"][0]["configs"]["B4"]["groups"]["R"] == 1
     assert s["reps"][0]["configs"]["B1"]["groups"]["R"] == 0
     rec = json.loads((out / "answers_rep1.jsonl").read_text().splitlines()[0])
-    assert rec["stop_reason"] == STOP_SUBMITTED and evidence_from_record(rec).verdict == CALLS
+    assert rec["stop_reason"] == STOP_SUBMITTED and evidence_from_record(rec)[0].verdict == CALLS
     run_trial("t", services, cluster, NS, [], None, ScriptedStepClient(fn=fn), Budget(), out, 1, True, None, False)
     assert calls["n"] == 1   # --resume không hỏi lại
     assert (out / "result_B3_rep1.json").exists() and (out / "questions.json").exists()
 
 
 def test_evidence_from_record_ignores_unsubmitted():
-    rec = {"question_id": "q", "stop_reason": STOP_SCHEMA, "raw_evidence": {"verdict": CALLS}}
-    assert evidence_from_record(rec).verdict == CANNOT_DETERMINE
+    rec = {"question_id": "q", "stop_reason": STOP_SCHEMA, "raw_evidence": [{"verdict": CALLS}]}
+    assert evidence_from_record(rec)[0].verdict == CANNOT_DETERMINE
 
 
 # ---------------------------------------------------------------- cầu nối Tầng 1

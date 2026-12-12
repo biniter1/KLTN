@@ -136,7 +136,7 @@ def _get(cands: dict[tuple, CandidateResult], src_ns, src, dst_ns, dst, port, pr
 
 
 def run_pipeline(config: str, scans: list[ServiceScan], tier1: list[Tier1Candidate],
-                 cluster: Optional[ClusterInfo], *, answers: Optional[dict[str, Evidence]] = None,
+                 cluster: Optional[ClusterInfo], *, answers: Optional[dict[str, Evidence | list[Evidence]]] = None,
                  traffic_available: bool = True) -> PipelineResult:
     if config not in CONFIGS:
         raise ValueError(f"cấu hình lạ: {config}")
@@ -166,24 +166,24 @@ def run_pipeline(config: str, scans: list[ServiceScan], tier1: list[Tier1Candida
         questions = build_questions(scans, tier1)
         answers = answers or {}
         for q in questions:
-            ev = answers.get(q.question_id) if config in ("B2", "B3", "B4") else None
-            if ev is None:
-                open_q.append(q)
-                continue
+            got = answers.get(q.question_id) if config in ("B2", "B3", "B4") else None
+            evs = [] if got is None else (got if isinstance(got, list) else [got])
             sc = by_service.get(q.service)
-            if sc is None:
+            if not evs or sc is None:
                 open_q.append(q)
                 continue
-            v = verify_evidence(ev, q, sc, cluster)
-            if ev.verdict != CALLS or v.destination is None or not ev.destination_service:
-                open_q.append(q)
-                continue
-            dst_ns, dst, port, proto = v.destination
-            c = _get(cands, sc.namespace, sc.service, dst_ns, dst, port, proto)
-            c.origins.add(ORIGIN_AGENT)
-            c.verifications.append(v)
-            if decide(v, c.traffic_seen if c.traffic_seen is not None else (False if traffic_available else None),
-                      use_e3=use_e3).group != R:
+            any_r = False
+            for ev in evs:
+                v = verify_evidence(ev, q, sc, cluster)
+                if ev.verdict != CALLS or v.destination is None or not ev.destination_service:
+                    continue
+                dst_ns, dst, port, proto = v.destination
+                c = _get(cands, sc.namespace, sc.service, dst_ns, dst, port, proto)
+                c.origins.add(ORIGIN_AGENT)
+                c.verifications.append(v)
+                seen = c.traffic_seen if c.traffic_seen is not None else (False if traffic_available else None)
+                any_r = any_r or decide(v, seen, use_e3=use_e3).group == R
+            if not any_r:
                 open_q.append(q)
 
     for c in cands.values():

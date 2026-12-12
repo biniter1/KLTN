@@ -297,3 +297,43 @@ def test_coverage_flags(tmp_path):
     assert not service_coverage("ok", scan_service("ok", write(tmp_path / "ok", {"m.py": "x = 1\n"}), None, NS),
                                 []).blind
     assert never_observed_note("a", NS, None) == "chưa từng quan sát traffic"
+
+
+def test_shared_wrapper_two_findings_one_from_dead_caller(tmp_path):
+    files = {
+        "main.py": """
+            from lib import send
+            def live():
+                send("http://pay:8080/a")
+            def dead():
+                send("http://cart:7070/b")
+            if __name__ == "__main__":
+                live()
+        """,
+        "lib.py": """
+            import requests
+            def send(url):
+                return requests.post(url)
+        """}
+    root = write(tmp_path / "src" / "svc-a", files)
+    cluster = load_cluster([manifests(tmp_path)], default_namespace=NS)
+    sc = scan_service("svc-a", root, cluster, NS)
+    q = question(sc)
+
+    def finding(dst, port, caller_line, caller_quote, entry):
+        return evidence_from_dict({
+            "question_id": q.question_id, "verdict": CALLS,
+            "destination": {"service": dst, "namespace": NS, "port": port, "protocol": "HTTP"},
+            "call_site": {"file": "lib.py", "line": 3},
+            "chain": entry + [{"file": "main.py", "line": caller_line, "quote": caller_quote},
+                              {"file": "lib.py", "line": 3, "quote": "return requests.post(url)"}],
+            "address_trace": [{"file": "main.py", "line": caller_line, "quote": caller_quote}]})
+
+    live = finding("pay", 8080, 3, 'send("http://pay:8080/a")', [{"file": "main.py", "line": 7, "quote": "live()"}])
+    dead = finding("cart", 7070, 5, 'send("http://cart:7070/b")', [])
+    r = run_pipeline("B4", [sc], [], cluster, answers={q.question_id: [live, dead]})
+    groups = {c.destination: c.decision.group for c in r.candidates}
+    assert groups == {"pay": R, "cart": Q}
+    cart = next(c for c in r.candidates if c.destination == "cart")
+    assert any("E3" in reason for reason in cart.decision.reasons)
+    assert r.open_questions == []
