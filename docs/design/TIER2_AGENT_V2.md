@@ -306,4 +306,24 @@ Hai bài toán chấm riêng: DEP so với phần còn lại; (DEP + ALLOW_NONDE
 - Đúng như mục 9.3 đã thừa nhận: D1 dễ với máy quét. Điểm đáng giá là **A5 hiện ra** (15/15), trong khi mọi phương pháp dựa trên traffic và config đều không thấy.
 - Khi có traffic (sau 18/12): A6 dự kiến thành X (không traffic); A7 có traffic lạc nên thành Q với cờ `traffic_contradicts_code`.
 
-**Chưa làm:** tool điều hướng + vòng lặp agent; `traffic_window` trả `NO_LONGER_HISTORY`; nạp kết quả Tầng 1 từ file trial vào `Tier1Candidate`; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration; bộ D2; metrics + bootstrap.
+### 12/12/2026: agent, tool chỉ đọc, runner, cầu nối Tầng 1
+
+| File | Nội dung |
+|---|---|
+| `tier2_agent/v2/nav_tools.py` | 7 tool chỉ đọc (mục 4.2). Chặn path tuyệt đối / `..` / symlink ra ngoài; đầu ra qua `sanitize` + `check_injection`; Secret không bao giờ trả giá trị. Đọc được cả file config (YAML/JSON/INI…) trong source, không chỉ `.py` |
+| `tier2_agent/v2/llm.py` | client 1-hành-động (OpenAI / Anthropic / kịch bản cho test), temperature 0, `client_from_env()` đọc `TIER2_PROVIDER`, `TIER2_MODEL`, khoá trong biến môi trường |
+| `tier2_agent/v2/agent.py` | vòng lặp: mỗi lượt 1 hành động (gọi tool / nộp chứng cứ); ngân sách 12 tool, 40k token đầu vào; sai schema tối đa 2 lần; lỗi API -> CANNOT_DETERMINE cho câu đó, không dừng cả đợt |
+| `tier2_agent/v2/run.py` | chạy đầu-cuối theo từng trial: quét -> câu hỏi -> agent -> B0/B1/B3/B4; ghi `answers_rep<N>.jsonl` từng dòng, `--resume`, `--dry-run` |
+| `tier2_agent/eval/tier1_bridge.py` | chạy lại `run_tier1` trên file trial -> `Tier1Candidate` + tra traffic cho tool |
+| `tier2_agent/tools/traffic_window.py` (sửa) | trả `NO_LONGER_HISTORY` khi không có dữ liệu dài bằng cửa sổ hỏi, không trả 0 |
+
+320 test tier2 pass.
+
+**Khác so với mục 4/9:**
+- B3 và B4 dùng chung câu trả lời của agent (B3 chỉ tắt E3 ở bước luật) -> 1 lần chạy agent cho cả hai, tiết kiệm chi phí và loại bỏ khác biệt do dao động LLM giữa hai cấu hình.
+- Schema gửi cho LLM bỏ `if/then` và đổi `oneOf` -> `anyOf` (một số API không nhận); kiểm đầy đủ vẫn chạy ở local.
+- B2 (quy trình cố định) chỉ trả lời được câu hỏi EDGE_CHECK (cần biết đích trước để sinh từ khoá); câu UNRESOLVED_SITE để ngỏ. Đây chính là khác biệt verification / discovery, ghi rõ khi báo cáo. Chưa nối B2 vào `run.py`.
+
+**Chưa chạy với LLM thật.** Cần Bin đặt khoá trên máy và chạy (lệnh trong docstring `run.py`).
+
+**Chưa làm:** bộ D2; nối B2; metrics + bootstrap; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration.

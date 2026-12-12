@@ -31,3 +31,18 @@ def test_cli_trial_layout_with_gt(tmp_path, capsys):
     assert "A5_DORMANT_CODE  DEP  MISSING  1" in text
     data = json.loads(out.read_text())
     assert data["b1_source_only"]["groups"] == {"R": 1, "Q": 1, "X": 0}
+
+
+def test_v2_run_dry_run_cli(tmp_path, capsys):
+    from tier2_agent.v2.run import main as run_main
+
+    write(tmp_path / "src" / "trial-01" / "svc-a", {
+        "main.py": 'import requests\ndef f(u):\n    requests.get(u)\nif __name__ == "__main__":\n    f("x")\n'})
+    out = tmp_path / "o"
+    assert run_main(["--src", str(tmp_path / "src"), "--layout", "trial", "--manifests", str(manifests(tmp_path)),
+                     "--namespace", NS, "--out", str(out), "--dry-run", "--trial-dir", str(tmp_path / "none")]) == 0
+    text = capsys.readouterr().out
+    assert "1 câu hỏi" in text and "UNRESOLVED_SITE" in text
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["trials"][0]["questions"] == 1 and summary["model"] is None
+    assert json.loads((out / "trial-01" / "questions.json").read_text())[0]["kind"] == "UNRESOLVED_SITE"
