@@ -326,4 +326,23 @@ Hai bài toán chấm riêng: DEP so với phần còn lại; (DEP + ALLOW_NONDE
 
 **Chưa chạy với LLM thật.** Cần Bin đặt khoá trên máy và chạy (lệnh trong docstring `run.py`).
 
-**Chưa làm:** bộ D2; nối B2; metrics + bootstrap; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration.
+### 12/12/2026 (chiều): nhiều phát hiện / câu hỏi, bộ D2, chỉ số
+
+- **1 câu hỏi nhận tối đa 6 phát hiện** (`evidences`): 1 helper HTTP dùng chung có thể gọi nhiều đích từ cùng 1 điểm gọi. Mỗi phát hiện được kiểm riêng; phát hiện có chuỗi gọi bắt đầu từ hàm chết bị E3 FAIL -> Q.
+- **Bộ D2** (`infra/d2/`, xem README ở đó): bộ sinh 16 mẫu + `exec_oracle.py` lấy nhãn bằng chạy thật với thư viện mạng giả. Seed 20261212: 20 service, 100 cạnh (65 DEP / 35 NONE), 0 lỗi khi chạy.
+- **Chỉ số** (`tier2_agent/eval/metrics.py`, `report.py`): Candidate Recall, Retained Recall, Recall_R, Unsafe Exclusion, Precision_R, NONE trong R, khối lượng Q, câu hỏi bỏ ngỏ; bootstrap theo cụm (trial với D1, service với D2); bảng theo archetype/mẫu. Chấm tách khỏi chạy (`python -m tier2_agent.eval.report`).
+
+**B1 trên D2 (không LLM, số thật từ máy quét):**
+
+| Chỉ số | B1 |
+|---|---|
+| Candidate Recall | 0,277 (CI95 0,19–0,36) |
+| Recall_R | 0,200 |
+| Precision_R | 0,650 (7 cạnh NONE sau cờ tính năng tắt lọt vào R) |
+| Câu hỏi bỏ ngỏ cho agent | 43 |
+
+Theo mẫu: máy quét bắt đủ env_direct / pg_env / grpc_const (13/13 vào R); 47 cạnh DEP của 8 mẫu cần agent đều chưa có ứng viên. Đây là phần agent phải trả lời.
+
+- Trên D2 không có traffic nên **không có X** (luật X cần xác nhận không có traffic). Unsafe Exclusion đo trên D1.
+
+**Chưa làm:** chạy agent với LLM thật (cần Bin đặt khoá); nối B2; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration.
