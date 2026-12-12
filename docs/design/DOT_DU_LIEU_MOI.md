@@ -165,3 +165,19 @@ RQ3 hysteresis · VictoriaLogs · Audit Log/Continuity Monitor trên cụm · đ
 | 15–19/12 | Chạy Tầng 1 + Tầng 2, phân tích, Chương 4 |
 
 (Lịch cũ 28/11 trễ 4 ngày vì chờ chốt.)
+
+## Nguồn gốc đợt 2 (chụp trên VM 12/12/2026 08:28 UTC, `~/provenance_dot2.txt`)
+
+| Thành phần | Giá trị trên VM | Khớp repo |
+|---|---|---|
+| image `kltn-synth:1` | `sha256:499614240bae8cdd235d6596b7cf99f3aafec987e5627c8aa60fd56e3e9fbabb` (bản có sửa A7) | – |
+| `synthetic/runtime/synth_runtime.py` | `d1c75cb3…b47f` | có (`BURST_GAP_SECONDS = 20`) |
+| `synthetic/runtime/synth_clients.py` | `6b92b073…e1aa4` | có |
+| `synth_meta/manifest.json` | `597201f7…455b7f` | có: trùng byte với `codegen.py --window-start 2026-12-11` sinh lại |
+| kubectl / Istio | v1.32.11 / 1.27.1 (client, control plane, data plane) | – |
+
+Hash đầy đủ: synth_runtime.py `d1c75cb3c6a778b6cb83e8d8e49696119d9887f2ad8c87d1094ae7f0370fb47f`, synth_clients.py
+`6b92b073eb82bb395112fb12eb4dbee894a3295e9b4fe1a225a22479c28e1aa4`, manifest.json
+`597201f7167e0050e357f2bf810a4c5f2c2b4b9cfc3e213489f9a76cd9455b7f`.
+Kiểm ngày 0 (12/12 07:57 UTC): `07b_verify_day0.sh` ĐẠT; 45/45 cạnh HTTP/gRPC chạy cả ngày có lưu lượng
+(15 N2 mang tên canonical `vmagent`, xem TIER2_AGENT_V2.md mục 14).
