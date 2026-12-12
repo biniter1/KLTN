@@ -14,12 +14,16 @@ from pathlib import Path
 from ..v2.pipeline import PipelineResult
 
 
-def load_gt(gt_dir: str | Path) -> list[dict]:
+def load_gt(gt_dir: str | Path, canonical=None) -> list[dict]:
+    """`canonical(tên)` đổi tên workload sang tên Istio thấy (scraper N2 -> vmagent)."""
     out = []
     for f in sorted(Path(gt_dir).glob("*.json")):
         data = json.loads(f.read_text(encoding="utf-8"))
         if isinstance(data, list):
-            out.extend(data)
+            for g in data:
+                if canonical:
+                    g = dict(g, source=canonical(g["source"]), destination=canonical(g["destination"]))
+                out.append(g)
     return out
 
 

@@ -24,6 +24,7 @@ import yaml
 
 WORKLOAD_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob", "Pod"}
 SECRET_MARK = "<secret:"
+ISTIO_CANONICAL_LABELS = ("service.istio.io/canonical-name", "app.kubernetes.io/name", "app")
 
 
 @dataclass
@@ -50,6 +51,15 @@ class Workload:
     def app(self) -> str:
         return self.labels.get("app") or self.labels.get("app.kubernetes.io/name") or self.name
 
+    @property
+    def canonical(self) -> str:
+        """Tên Istio ghi vào metrics (`*_canonical_service`): ưu tiên nhãn
+        service.istio.io/canonical-name > app.kubernetes.io/name > app > tên workload."""
+        for key in ISTIO_CANONICAL_LABELS:
+            if self.labels.get(key):
+                return self.labels[key]
+        return self.name
+
 
 @dataclass
 class ClusterInfo:
@@ -66,6 +76,10 @@ class ClusterInfo:
                  and (namespace is None or w.namespace == namespace)]
         cands.sort(key=lambda w: (w.kind != "Deployment", w.kind != "StatefulSet", w.name != service))
         return cands[0] if cands else None
+
+    def canonical_of(self, service: str, namespace: Optional[str] = None) -> str:
+        w = self.workload_for(service, namespace)
+        return w.canonical if w else service
 
     def env_of(self, service: str, namespace: Optional[str] = None) -> dict[str, EnvValue]:
         w = self.workload_for(service, namespace)

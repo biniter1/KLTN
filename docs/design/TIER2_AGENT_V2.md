@@ -345,4 +345,10 @@ Theo mẫu: máy quét bắt đủ env_direct / pg_env / grpc_const (13/13 vào 
 
 - Trên D2 không có traffic nên **không có X** (luật X cần xác nhận không có traffic). Unsafe Exclusion đo trên D1.
 
+### 12/12/2026: tên canonical của Istio (phát hiện khi kiểm ngày 0)
+
+- Kiểm trên cụm: 15 scraper N2 mang nhãn `app.kubernetes.io/name=vmagent` (để Tầng 1 nhận diện monitoring). Istio đặt `source_canonical_service` theo nhãn ưu tiên `service.istio.io/canonical-name` > `app.kubernetes.io/name` > `app`, nên **cả 15 scraper hiện là `vmagent`** (15 series, mỗi series khoảng 6 request/phút; `source_principal` vẫn là SA thật).
+- Bin chọn **PA1, không đụng cụm**: export gán trial theo service account khi tên canonical không thuộc trial nào; ground truth trong file trial đổi sang tên Istio thấy (`vmagent -> <đích>`; mỗi trial 1 scraper nên không trùng); file GT gốc giữ nguyên. Tầng 2 lấy tên nguồn theo cùng quy tắc (`Workload.canonical`), chấm điểm D1 đổi tên GT qua `--manifests synth.yaml`.
+- Manifest render lại giống hệt (đã `cmp`).
+
 **Chưa làm:** chạy agent với LLM thật (cần Bin đặt khoá); nối B2; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration.

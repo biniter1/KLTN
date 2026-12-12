@@ -47,7 +47,7 @@ def main(argv=None) -> int:
           f"service mù {sum(c.blind for c in b1.coverage)}")
     if args.gt_dir:
         from ..eval.archetypes import archetype_table, load_gt
-        for row in archetype_table(b1, load_gt(args.gt_dir)):
+        for row in archetype_table(b1, load_gt(args.gt_dir, cluster.canonical_of if cluster else None)):
             print("  " + "  ".join(str(x) for x in row))
     return 0
 

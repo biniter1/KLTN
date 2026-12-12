@@ -337,3 +337,33 @@ def test_shared_wrapper_two_findings_one_from_dead_caller(tmp_path):
     cart = next(c for c in r.candidates if c.destination == "cart")
     assert any("E3" in reason for reason in cart.decision.reasons)
     assert r.open_questions == []
+
+
+def test_istio_canonical_name_used_as_source(tmp_path):
+    """12/12: scraper mang nhãn app.kubernetes.io/name=vmagent -> Istio ghi nguồn là `vmagent`.
+    Cạnh tĩnh phải dùng cùng tên để ghép với Tầng 1."""
+    import yaml as _yaml
+
+    root = write(tmp_path / "src" / "narwhal-core", {"main.py": """
+        import requests
+        from rt import job
+        @job("n2")
+        def probe():
+            requests.get("http://pay:8080/metrics")
+        if __name__ == "__main__":
+            pass
+    """})
+    mpath = manifests(tmp_path, name="narwhal-core")
+    docs = list(_yaml.safe_load_all(mpath.read_text()))
+    for d in docs:
+        if d["kind"] == "Deployment":
+            d["spec"]["template"]["metadata"]["labels"]["app.kubernetes.io/name"] = "vmagent"
+    mpath.write_text(_yaml.safe_dump_all(docs))
+    cluster = load_cluster([mpath], default_namespace=NS)
+    assert cluster.canonical_of("narwhal-core") == "vmagent"
+    sc = scan_service("narwhal-core", root, cluster, NS)
+    assert sc.canonical == "vmagent" and sc.edges[0].source == "vmagent"
+    t1 = [Tier1Candidate("vmagent", NS, "pay", NS, None, "HTTP", "OBSERVED_STRONG", traffic_seen=True)]
+    r = run_pipeline("B1", [sc], t1, cluster)
+    assert [(c.source, c.destination, sorted(c.origins)) for c in r.candidates] == [
+        ("vmagent", "pay", ["static", "traffic"])]

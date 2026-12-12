@@ -109,15 +109,15 @@ def build_questions(scans: list[ServiceScan], tier1: list[Tier1Candidate]) -> li
                                    kind=Q_UNRESOLVED_SITE, site_id=s.site_id, file=s.file, line=s.line,
                                    hint=s.reason))
             elif s.status == RESOLVED and s.target:
-                static_pairs.add((sc.service, s.target.service, s.target.protocol))
-    scanned = {sc.service for sc in scans if sc.python_files}
+                static_pairs.add((sc.canonical or sc.service, s.target.service, s.target.protocol))
+    scanned = {(sc.canonical or sc.service): sc.service for sc in scans if sc.python_files}
     for c in tier1:
         if c.status == STRONG or c.source not in scanned:
             continue
         if (c.source, c.destination, c.protocol) in static_pairs:
             continue
         qs.append(Question(question_id=f"e:{c.source}->{c.destination}:{c.port}/{c.protocol}",
-                           service=c.source, namespace=c.source_namespace, kind=Q_EDGE_CHECK,
+                           service=scanned[c.source], namespace=c.source_namespace, kind=Q_EDGE_CHECK,
                            destination=c.destination, port=c.port, protocol=c.protocol,
                            hint=f"Tầng 1: {c.status}"))
     return qs
@@ -160,7 +160,7 @@ def run_pipeline(config: str, scans: list[ServiceScan], tier1: list[Tier1Candida
                 if s.in_test or s.status != RESOLVED or s.target is None:
                     continue
                 t = s.target
-                c = _get(cands, sc.namespace, sc.service, t.namespace, t.service, t.port, t.protocol)
+                c = _get(cands, sc.namespace, sc.canonical or sc.service, t.namespace, t.service, t.port, t.protocol)
                 c.origins.add(ORIGIN_STATIC)
                 c.verifications.append(verify_static_site(s, cluster))
         questions = build_questions(scans, tier1)
@@ -178,7 +178,7 @@ def run_pipeline(config: str, scans: list[ServiceScan], tier1: list[Tier1Candida
                 if ev.verdict != CALLS or v.destination is None or not ev.destination_service:
                     continue
                 dst_ns, dst, port, proto = v.destination
-                c = _get(cands, sc.namespace, sc.service, dst_ns, dst, port, proto)
+                c = _get(cands, sc.namespace, sc.canonical or sc.service, dst_ns, dst, port, proto)
                 c.origins.add(ORIGIN_AGENT)
                 c.verifications.append(v)
                 seen = c.traffic_seen if c.traffic_seen is not None else (False if traffic_available else None)

@@ -250,3 +250,42 @@ def test_load_source_owner(tmp_path):
     p = tmp_path / "manifest.json"
     p.write_text(json.dumps([{"trial_id": "trial-03", "services": [{"name": "a"}, {"name": "b"}]}]))
     assert export_mod._load_source_owner(p) == {"a": "trial-03", "b": "trial-03"}
+
+
+def test_synth_mode_scraper_canonical_vmagent_assigned_by_service_account(tmp_path):
+    """12/12: 15 scraper N2 hiện là source_canonical_service="vmagent" (nhãn app.kubernetes.io/name).
+    Series phải về đúng trial theo service account, GT đổi sang tên Istio thấy để chấm khớp."""
+    import dataclasses as dc
+
+    ns = "shared-eval"
+    gt_dir = tmp_path / "gt"
+    gt_dir.mkdir()
+    (gt_dir / "trial-01.json").write_text(json.dumps([
+        {"pair_key": f"{ns}|otter-api|{ns}|cartservice", "label": "DEP", "archetype": "A1_STRONG"},
+        {"pair_key": f"{ns}|narwhal-core|{ns}|otter-api", "label": "ALLOW_NONDEP", "archetype": "N2_NOISE_MONITOR"}]))
+    (gt_dir / "trial-02.json").write_text(json.dumps([
+        {"pair_key": f"{ns}|civet-agent|{ns}|gibbon-core", "label": "ALLOW_NONDEP", "archetype": "N2_NOISE_MONITOR"}]))
+    s1 = dc.replace(_series("vmagent", "otter-api"), source_service_account="narwhal-core")
+    s2 = dc.replace(_series("vmagent", "gibbon-core"), source_service_account="civet-agent")
+    owner = {"otter-api": "trial-01", "narwhal-core": "trial-01", "civet-agent": "trial-02", "gibbon-core": "trial-02"}
+    canon = {"otter-api": "otter-api", "narwhal-core": "vmagent", "civet-agent": "vmagent", "gibbon-core": "gibbon-core"}
+    out = export_mod.split_shared_collection(
+        shared_namespace=ns, virtual_trial_ids=["trial-01", "trial-02"], owner_map={},
+        traffic_series=[_series("otter-api", "cartservice"), s1, s2], config_evidence=[], scrape_gap=None,
+        ground_truth_dir=gt_dir, out_dir=tmp_path / "td", source_owner=owner, canonical_names=canon)
+    t1, t2 = (json.loads(p.read_text()) for p in out)
+    assert sorted(s["destination_canonical_service"] for s in t1["traffic_series"]) == ["cartservice", "otter-api"]
+    assert [s["destination_canonical_service"] for s in t2["traffic_series"]] == ["gibbon-core"]
+    assert t1["ground_truth_labels"][f"{ns}|vmagent|{ns}|otter-api"]["archetype"] == "N2_NOISE_MONITOR"
+    assert f"{ns}|narwhal-core|{ns}|otter-api" not in t1["ground_truth_labels"]
+    assert t1["ground_truth"] == {f"{ns}|otter-api|{ns}|cartservice": True}
+    assert t1["canonical_names"] == {"narwhal-core": "vmagent", "civet-agent": "vmagent"}
+
+
+def test_load_canonical_names_from_render_synth(tmp_path):
+    p = tmp_path / "manifest.json"
+    p.write_text(json.dumps([{"trial_id": "trial-01", "services": [
+        {"name": "otter-api", "role": "app"}, {"name": "narwhal-core", "role": "scraper"},
+        {"name": "egret-core", "role": "healthcheck"}]}]))
+    assert export_mod._load_canonical_names(p) == {"otter-api": "otter-api", "narwhal-core": "vmagent",
+                                                   "egret-core": "egret-core"}

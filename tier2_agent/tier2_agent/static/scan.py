@@ -25,6 +25,7 @@ class ServiceScan:
     service: str
     namespace: str
     root: str
+    canonical: str = ""             # tên Istio thấy trong metrics (khác tên workload khi có nhãn ưu tiên)
     call_sites: list[CallSite] = field(default_factory=list)
     edges: list[StaticEdge] = field(default_factory=list)
     entry_modules: list[str] = field(default_factory=list)
@@ -48,6 +49,7 @@ class ServiceScan:
     def to_dict(self) -> dict:
         return {
             "service": self.service,
+            "canonical": self.canonical,
             "namespace": self.namespace,
             "root": self.root,
             "entry_modules": self.entry_modules,
@@ -68,13 +70,13 @@ def _count_other_sources(root: Path) -> int:
     return sum(1 for p in root.rglob("*") if p.suffix in OTHER_SOURCE_SUFFIXES and "node_modules" not in p.parts)
 
 
-def aggregate_edges(sites: Iterable[CallSite], namespace: str) -> list[StaticEdge]:
+def aggregate_edges(sites: Iterable[CallSite], namespace: str, source: Optional[str] = None) -> list[StaticEdge]:
     edges: dict[tuple, StaticEdge] = {}
     for s in sites:
         if s.status != RESOLVED or s.in_test or s.target is None:
             continue
         t = s.target
-        e = StaticEdge(source=s.service, source_namespace=namespace, destination=t.service,
+        e = StaticEdge(source=source or s.service, source_namespace=namespace, destination=t.service,
                        destination_namespace=t.namespace, port=t.port, protocol=t.protocol,
                        in_cluster=t.in_cluster)
         if e.key not in edges:
@@ -102,13 +104,14 @@ def scan_service(service: str, root: str | Path, cluster: Optional[ClusterInfo],
         r.chain = list(r.chain) + [TraceStep(file=s.file, line=s.line, quote=s.quote, symbol=s.function,
                                              note="điểm gọi")]
         s.reachability = r
-    scan = ServiceScan(service=service, namespace=namespace, root=str(root), call_sites=sites,
+    scan = ServiceScan(service=service, namespace=namespace, root=str(root),
+                       canonical=workload.canonical if workload else service, call_sites=sites,
                        entry_modules=graph.entry_modules,
                        parse_errors={m.path: m.parse_error for m in index.modules.values() if m.parse_error},
                        skipped_stubs=index.skipped_stubs, dynamic_markers=graph.dynamic,
                        python_files=len(index.modules), other_source_files=_count_other_sources(root),
                        index=index, graph=graph, env=env)
-    scan.edges = aggregate_edges(sites, namespace)
+    scan.edges = aggregate_edges(sites, namespace, scan.canonical)
     return scan
 
 

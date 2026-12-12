@@ -42,6 +42,33 @@ def _service_account(name: str, trial_id: str) -> dict:
             "metadata": {"name": name, "namespace": NAMESPACE, "labels": {"synth-trial": trial_id}}}
 
 
+# Istio đặt `canonical_service` theo nhãn pod, ưu tiên: service.istio.io/canonical-name >
+# app.kubernetes.io/name > app > tên workload. Scraper (N2) mang app.kubernetes.io/name=vmagent
+# nên trong metrics MỌI scraper hiện là `vmagent` (đã xác nhận trên cụm 12/12: 15 series
+# source_canonical_service="vmagent", source_principal = SA thật của từng scraper).
+ISTIO_CANONICAL_LABELS = ("service.istio.io/canonical-name", "app.kubernetes.io/name", "app")
+
+
+def istio_canonical_name(labels: dict, workload_name: str) -> str:
+    for key in ISTIO_CANONICAL_LABELS:
+        if labels.get(key):
+            return labels[key]
+    return workload_name
+
+
+def pod_labels(svc: dict, trial_id: str) -> dict:
+    labels = {"app": svc["name"], "test-harness": "true", "synth-trial": trial_id}
+    if svc["role"] == "scraper":
+        labels["app.kubernetes.io/name"] = "vmagent"
+    return labels
+
+
+def canonical_names(manifest: list[dict]) -> dict[str, str]:
+    """Tên workload -> tên canonical mà Istio ghi vào metrics."""
+    return {s["name"]: istio_canonical_name(pod_labels(s, t["trial_id"]), s["name"])
+            for t in manifest for s in t["services"]}
+
+
 def _deployment(svc: dict, trial_id: str, edges: list[SynthEdge]) -> dict:
     name = svc["name"]
     rng = random.Random(f"env/{trial_id}/{name}")
@@ -51,9 +78,7 @@ def _deployment(svc: dict, trial_id: str, edges: list[SynthEdge]) -> dict:
             env.append({"name": e.env_var, "value": address_value(e, rng)})
     if any(e.destination.startswith("postgres") for e in edges):
         env.append({"name": "PGPASSWORD", "valueFrom": {"secretKeyRef": {"name": PG_SECRET, "key": "password"}}})
-    labels = {"app": name, "test-harness": "true", "synth-trial": trial_id}
-    if svc["role"] == "scraper":
-        labels["app.kubernetes.io/name"] = "vmagent"
+    labels = pod_labels(svc, trial_id)
     return {
         "apiVersion": "apps/v1", "kind": "Deployment",
         "metadata": {"name": name, "namespace": NAMESPACE, "labels": labels},

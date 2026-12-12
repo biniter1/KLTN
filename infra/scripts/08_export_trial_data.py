@@ -83,6 +83,23 @@ def _load_source_owner(manifest_path: Path) -> dict[str, str]:
     return {svc["name"]: t["trial_id"] for t in manifest for svc in t["services"]}
 
 
+def _load_canonical_names(manifest_path: Path) -> dict[str, str]:
+    """Đợt mới (12/12): tên workload -> tên canonical Istio ghi vào metrics. Scraper N2 mang
+    app.kubernetes.io/name=vmagent nên hiện là `vmagent`. Lấy từ chính render_synth (cùng hàm
+    sinh nhãn pod) để không lệch."""
+    synth_dir = str(Path(__file__).resolve().parent.parent / "synthetic")
+    if synth_dir not in sys.path:
+        sys.path.insert(0, synth_dir)
+    import render_synth
+
+    return render_synth.canonical_names(json.loads(manifest_path.read_text()))
+
+
+def _canon_pair(parts: tuple, canonical: dict[str, str]) -> tuple:
+    ns_s, src, ns_d, dst = parts
+    return (ns_s, canonical.get(src, src), ns_d, canonical.get(dst, dst))
+
+
 def _load_owner_map(path: Path) -> dict[tuple, list[str]]:
     """Đọc owner_map.json do `render_manifests.py --shared --dump-owner-map` sinh —
     pair_key ('ns|src|ns|dst') -> danh sách virtual_trial_id sở hữu cạnh đó. Dùng ở
@@ -237,6 +254,7 @@ def split_shared_collection(
     out_dir: Path,
     daily_counts: list | None = None,
     source_owner: dict[str, str] | None = None,
+    canonical_names: dict[str, str] | None = None,
 ) -> list[Path]:
     """Phần THUẦN (không đụng K8s/Prometheus thật) của `export_shared_trials` — tách 1
     lần thu thập traffic/config CHUNG thành N `TrialInput` riêng, bằng cách so khớp
@@ -257,7 +275,13 @@ def split_shared_collection(
 
     Đợt dữ liệu mới (`source_owner` != None): thuộc về X khi và chỉ khi SERVICE NGUỒN là
     service cấy của X — không cộng cạnh thật OB (đánh giá riêng 1 lần), và cặp lạ từ nguồn
-    của X (vd tới kube-dns) VẪN được giữ để chấm/gán nhãn tay, không bị giấu đi."""
+    của X (vd tới kube-dns) VẪN được giữ để chấm/gán nhãn tay, không bị giấu đi.
+
+    12/12: tên nguồn trong metrics là tên canonical của Istio, có thể khác tên workload (scraper
+    N2 -> `vmagent`, chung cho mọi trial). Khi tên canonical không thuộc trial nào, series được
+    gán theo service account trong `source_principal` (= tên workload). `canonical_names` đổi
+    ground truth sang đúng tên Istio thấy để chấm khớp được; tên workload gốc không mất (GT file
+    giữ nguyên)."""
     real_pairkeys = _real_pairkeys(shared_namespace)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -269,13 +293,23 @@ def split_shared_collection(
             continue
         ground_truth = _load_ground_truth(gt_path)
 
-        def _owned(pair_key: tuple, _vtid: str = vtid) -> bool:
+        def _owned(pair_key: tuple, _vtid: str = vtid, service_account: str | None = None) -> bool:
             if source_owner is not None:
-                return source_owner.get(pair_key[1]) == _vtid
+                owner = source_owner.get(pair_key[1])
+                if owner is None and service_account:
+                    owner = source_owner.get(service_account)
+                return owner == _vtid
             return pair_key in real_pairkeys or _vtid in owner_map.get(pair_key, [])
 
+        canon = canonical_names or {}
+        if canon:
+            ground_truth = {_canon_pair(k, canon): v for k, v in ground_truth.items()}
+        gt_labels = {"|".join(_canon_pair(tuple(k.split("|")), canon)): v
+                     for k, v in _load_ground_truth_labels(gt_path).items()}
+
         daily = daily_counts if daily_counts is not None else [{} for _ in traffic_series]
-        kept_idx = [i for i, s in enumerate(traffic_series) if _owned(s.identity_key().pair_key())]
+        kept_idx = [i for i, s in enumerate(traffic_series)
+                    if _owned(s.identity_key().pair_key(), service_account=getattr(s, "source_service_account", None))]
         trial_traffic = [traffic_series[i] for i in kept_idx]
         trial_daily = [daily[i] for i in kept_idx]
         trial_config = [c for c in config_evidence if _owned(c.pair_key())]
@@ -288,7 +322,8 @@ def split_shared_collection(
             "series_daily_counts": trial_daily,
             "config_evidence": _to_jsonable(trial_config),
             "ground_truth": {"|".join(k): v for k, v in ground_truth.items()},
-            "ground_truth_labels": _load_ground_truth_labels(gt_path),
+            "ground_truth_labels": gt_labels,
+            "canonical_names": {k: v for k, v in canon.items() if k != v},
             "scrape_gap": _to_jsonable(scrape_gap),
         }
         out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False))
@@ -317,6 +352,7 @@ def export_shared_trials(
     monitoring_services: tuple = ("istio-system/prometheus",),
     end_time=None,
     source_owner: dict[str, str] | None = None,
+    canonical_names: dict[str, str] | None = None,
 ) -> list[Path]:
     """Chế độ "hạ tầng dùng chung" (05_deploy_shared.sh) — 1 namespace K8s DUY NHẤT chứa
     1 Online Boutique thật + N virtual trial. CHỈ thu thập traffic/config MỘT LẦN từ
@@ -361,6 +397,7 @@ def export_shared_trials(
         out_dir=out_dir,
         daily_counts=collection.daily_counts,
         source_owner=source_owner,
+        canonical_names=canonical_names,
     )
 
 
@@ -438,11 +475,17 @@ def main() -> None:
         if not args.owner_map and source_owner is None:
             raise SystemExit("LỖI: --shared cần --owner-map <path> (đợt cũ) hoặc --synth-manifest <path> (đợt mới).")
         owner_map = _load_owner_map(Path(args.owner_map)) if args.owner_map else {}
+        canonical = _load_canonical_names(Path(args.synth_manifest)) if args.synth_manifest else None
+        if canonical:
+            renamed = {k: v for k, v in canonical.items() if k != v}
+            print(f"Tên canonical Istio khác tên workload: {len(renamed)} service "
+                  f"({sorted(set(renamed.values()))}); gán trial theo service account, GT đổi theo tên Istio.")
         export_shared_trials(
             shared_namespace=args.shared_namespace,
             virtual_trial_ids=trial_ids,
             owner_map=owner_map,
             source_owner=source_owner,
+            canonical_names=canonical,
             prometheus_url=args.prometheus_url,
             ground_truth_dir=ground_truth_dir,
             out_dir=out_dir,

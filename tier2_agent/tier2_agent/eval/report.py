@@ -16,6 +16,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Callable, Optional
 
 from .metrics import MISSING, GTEdge, by_group, cluster_bootstrap, compute
 
@@ -29,11 +30,14 @@ def load_gt_file(path: str | Path) -> list[GTEdge]:
             for e in data["edges"]]
 
 
-def load_gt_dir(path: str | Path) -> list[GTEdge]:
+def load_gt_dir(path: str | Path, canonical: Optional[Callable[[str], str]] = None) -> list[GTEdge]:
+    """Ground truth D1. `canonical` đổi tên workload sang tên Istio thấy (vd scraper N2 -> vmagent),
+    lấy từ manifest đã render (`--manifests synth.yaml`)."""
+    c = canonical or (lambda n: n)
     out = []
     for f in sorted(Path(path).glob("*.json")):
         for g in json.loads(f.read_text(encoding="utf-8")):
-            out.append(GTEdge(g["source"], g["destination"], g["protocol"], g["label"], g.get("archetype", ""),
+            out.append(GTEdge(c(g["source"]), c(g["destination"]), g["protocol"], g["label"], g.get("archetype", ""),
                               g.get("trial_id", f.stem)))
     return out
 
@@ -80,9 +84,17 @@ def main(argv=None) -> int:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--gt-file")
     g.add_argument("--gt-dir")
+    ap.add_argument("--manifests", nargs="*", default=[],
+                    help="manifest đã render (vd synth.yaml) để đổi tên GT sang tên canonical của Istio")
     ap.add_argument("--bootstrap", type=int, default=2000)
     args = ap.parse_args(argv)
-    gt = load_gt_file(args.gt_file) if args.gt_file else load_gt_dir(args.gt_dir)
+    canon = None
+    if args.manifests:
+        from ..static.k8s_targets import load_cluster
+
+        cluster = load_cluster(args.manifests)
+        canon = cluster.canonical_of
+    gt = load_gt_file(args.gt_file) if args.gt_file else load_gt_dir(args.gt_dir, canon)
     run_dir = Path(args.run_dir)
     report = score(run_dir, gt, args.bootstrap)
     if not report:
