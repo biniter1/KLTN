@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duyệt phụ thuộc Zero Trust</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Điều hướng">
+    <div class="mark">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="6" cy="8" r="3.2" fill="none" stroke="#d7e5e9" stroke-width="1.6"/>
+        <circle cx="24" cy="8" r="3.2" fill="none" stroke="#d7e5e9" stroke-width="1.6"/>
+        <circle cx="15" cy="23" r="3.2" fill="none" stroke="#d7e5e9" stroke-width="1.6"/>
+        <path d="M9.2 8H20.8" stroke="#7fd1b0" stroke-width="2"/>
+        <path d="M7.8 10.8L13.3 20" stroke="#f3c06b" stroke-width="2" stroke-dasharray="3 2.4"/>
+        <path d="M22.2 10.8L16.7 20" stroke="#ff9c92" stroke-width="2" stroke-dasharray="0.1 3.2" stroke-linecap="round"/>
+      </svg>
+      <div><b>Duyệt phụ thuộc</b><span>Zero Trust cho Kubernetes</span></div>
+    </div>
+    <nav id="nav">
+      <div class="group"><span>Theo dõi</span>
+        <a href="#/overview" data-route="overview">Tổng quan</a>
+        <a href="#/tier1" data-route="tier1">Cạnh</a>
+        <a href="#/traffic" data-route="traffic">Lưu lượng</a>
+        <a href="#/config" data-route="config">Config</a>
+        <a href="#/tier2" data-route="tier2">Tầng 2</a>
+      </div>
+      <div class="group"><span>Chờ bạn quyết</span>
+        <a href="#/review" data-route="review">Hàng đợi duyệt <span class="n" data-count="review"></span></a>
+        <a href="#/alerts" data-route="alerts">Cảnh báo vận hành <span class="n" data-count="alerts"></span></a>
+      </div>
+      <div class="group"><span>Sau khi áp dụng</span>
+        <a href="#/exceptions" data-route="exceptions">Ngoại lệ khẩn cấp <span class="n" data-count="exceptions"></span></a>
+        <a href="#/changes" data-route="changes">Thay đổi chính sách <span class="n" data-count="changes"></span></a>
+        <a href="#/blocked" data-route="blocked">Kết nối bị chặn <span class="n" data-count="blocked"></span></a>
+      </div>
+      <div class="group"><span>Vận hành</span>
+        <a href="#/run" data-route="run">Chạy</a>
+        <a href="#/jobs" data-route="jobs">Job <span class="n" data-count="jobs"></span></a>
+        <a href="#/snapshots" data-route="snapshots">Snapshot</a>
+        <a href="#/settings" data-route="settings">Cấu hình</a>
+        <a href="#/gatekeeper" data-route="gatekeeper">Nhật ký gatekeeper</a>
+      </div>
+    </nav>
+    <div class="rail-foot">
+      <span id="sync"><span class="sync-dot off"></span>Đang kết nối</span>
+      <label class="field"><span style="color:inherit">Bạn là</span><input id="reviewer" autocomplete="name" placeholder="tên người duyệt"></label>
+      <button type="button" id="theme">Nền tối / sáng</button>
+    </div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+<div id="layer"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

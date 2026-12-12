@@ -33,11 +33,25 @@ class FinalStatus(str, Enum):
     NEEDS_MONITORING = "NEEDS_MONITORING"
     INSUFFICIENT_BASIS = "INSUFFICIENT_BASIS"
     CONFLICTING_EVIDENCE = "CONFLICTING_EVIDENCE"
+    # 05/11: chỉ hypothesis `con` được ủng hộ (có bằng chứng cạnh KHÔNG phải dependency),
+    # không có `pro` nào được ủng hộ. Tách khỏi INSUFFICIENT_BASIS ("không tìm được gì")
+    # — trong mục tiêu ưu tiên giảm FN, chỉ trạng thái này mới được ĐỀ XUẤT LOẠI (admin vẫn duyệt).
+    REJECTED_WITH_EVIDENCE = "REJECTED_WITH_EVIDENCE"
 
 
 class Stance(str, Enum):
     SUPPORT = "support"
     CONTRADICT = "contradict"
+
+
+class Polarity(str, Enum):
+    """Chiều của hypothesis (sửa 05/11, F1): `pro` = khẳng định cạnh LÀ dependency thật,
+    `con` = khẳng định cạnh KHÔNG phải dependency (traffic test/nhất thời, chỉ có stub sinh
+    từ proto...). Trước đây hypothesis không có chiều nên 1 hypothesis phản bác được ủng
+    hộ cũng bị tính là xác nhận cạnh (benchmark 04/11: cả 4 FP CONFIDENT do lỗi này)."""
+
+    PRO = "pro"
+    CON = "con"
 
 
 class ToolRowStatus(str, Enum):
@@ -67,6 +81,12 @@ class ToolName(str, Enum):
 # Tool duy nhất trả về bằng chứng "cấu trúc" (số liệu traffic của Tier 1),
 # 3 tool còn lại trả text phi cấu trúc. Dùng cho corroboration rule (mục 7.4).
 STRUCTURED_TOOLS = frozenset({ToolName.READ_EXTENDED_TRAFFIC_WINDOW.value})
+# Nguồn TĨNH (code/tài liệu/PR) — corroboration hai nguồn độc lập (sửa 05/11, F2).
+STATIC_TOOLS = frozenset({
+    ToolName.READ_SOURCE_CODE.value,
+    ToolName.READ_INTERNAL_DOCS.value,
+    ToolName.READ_PR_DESCRIPTIONS.value,
+})
 
 # Thứ hạng độ tin cậy ORDINAL (mục 7.5) — số nhỏ hơn = đáng tin hơn.
 EVIDENCE_RELIABILITY_RANK = {
@@ -98,6 +118,7 @@ class Hypothesis:
     id: str
     statement: str
     status: HypothesisStatus = HypothesisStatus.PROPOSED
+    polarity: str = Polarity.PRO.value
 
 
 @dataclass
@@ -119,6 +140,7 @@ class EvidenceRow:
     sanitized_flagged: bool = False
     truncated: bool = False
     pr_number: Optional[str] = None
+    no_match: bool = False  # 05/11: kết quả "không tìm thấy" — stance của nó bị bỏ qua
 
 
 @dataclass
@@ -129,14 +151,22 @@ class HypothesisView:
     statement: str
     status: HypothesisStatus
     evidence: list = field(default_factory=list)  # list[EvidenceRow]
+    polarity: str = Polarity.PRO.value
+
+    def _has_support_from(self, tools) -> bool:
+        return any(
+            e.tool_name in tools and e.stance == Stance.SUPPORT.value
+            for e in self.evidence
+            if e.status == ToolRowStatus.OK.value and not e.no_match
+        )
 
     @property
     def has_structured_support(self) -> bool:
-        return any(
-            e.tool_name in STRUCTURED_TOOLS and e.stance == Stance.SUPPORT.value
-            for e in self.evidence
-            if e.status == ToolRowStatus.OK.value
-        )
+        return self._has_support_from(STRUCTURED_TOOLS)
+
+    @property
+    def has_static_support(self) -> bool:
+        return self._has_support_from(STATIC_TOOLS)
 
 
 # ---------------------------------------------------------------------------
@@ -154,6 +184,7 @@ class StanceUpdate:
 class NewHypothesis:
     id: str
     statement: str
+    polarity: str = Polarity.PRO.value
 
 
 @dataclass

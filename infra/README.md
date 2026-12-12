@@ -1,3 +1,26 @@
+# Hạ tầng thí nghiệm
+
+## Đợt dữ liệu mới trên Oracle ARM (02/12/2026) — thứ tự chạy
+
+Thiết kế: `docs/design/DOT_DU_LIEU_MOI.md`. VM Ampere A1 4 OCPU / 24 GB, Ubuntu 22.04 arm64.
+
+```bash
+sudo sysctl fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=512
+sudo apt-get install -y docker.io python3-yaml && sudo usermod -aG docker $USER   # đăng nhập lại
+./scripts/01_install_tools.sh            # kubectl/kind/istioctl theo kiến trúc máy, Istio ghim 1.27.1
+./scripts/02_create_cluster.sh           # kind 3 node + thư mục Prometheus bền
+./scripts/03_install_istio.sh
+./scripts/03b_prometheus_persist.sh --install-cron   # hostPath + retention 30d + cron sao lưu
+./scripts/04_apply_telemetry_customization.sh
+./scripts/05_deploy_synth.sh 2026-12-08  # OB v0.10.2 + 90 service cấy + Redis/Postgres
+# ~15 phút sau:
+./scripts/07b_verify_day0.sh             # phải ĐẠT trước khi tính cửa sổ 7 ngày
+```
+
+Image OB không có arm64: tự build rồi `OB_IMAGE_PREFIX=<tiền tố>/ ./scripts/05_deploy_synth.sh ...`.
+
+---
+
 # infra/ — Hạ tầng thu dữ liệu thật cho R=15 trial (PROPOSAL.md mục 7)
 
 Thư mục này dựng 1 cluster Kubernetes cục bộ (laptop, Windows+WSL2+Docker Desktop),

@@ -206,3 +206,47 @@ def test_split_skips_trial_with_no_ground_truth_file(tmp_path, capsys):
     )
     assert len(out_paths) == 1
     assert "trial-02" in capsys.readouterr().err
+
+
+def test_parse_end_time_utc():
+    from datetime import datetime, timezone
+
+    assert export_mod.parse_end_time(None) is None
+    assert export_mod.parse_end_time("2026-10-26T23:59:59Z") == datetime(2026, 10, 26, 23, 59, 59, tzinfo=timezone.utc)
+    assert export_mod.parse_end_time("2026-10-27T06:59:59+07:00") == datetime(2026, 10, 26, 23, 59, 59,
+                                                                            tzinfo=timezone.utc)
+
+
+def test_synth_mode_splits_by_source_and_keeps_three_labels(tmp_path):
+    """Đợt dữ liệu mới: chia theo SERVICE NGUỒN; cạnh thật OB không bị nhân vào trial;
+    cặp lạ từ nguồn của trial vẫn được giữ; GT 3 nhãn: ALLOW_NONDEP không vào GT bool."""
+    ns = "shared-eval"
+    gt_dir = tmp_path / "gt"
+    gt_dir.mkdir()
+    rows = [
+        {"pair_key": f"{ns}|otter-api|{ns}|cartservice", "label": "DEP", "archetype": "A1_STRONG"},
+        {"pair_key": f"{ns}|otter-api|{ns}|lynx-svc", "label": "NONE", "archetype": "A6_STALE"},
+        {"pair_key": f"{ns}|heron-core|{ns}|otter-api", "label": "ALLOW_NONDEP", "archetype": "N1_NOISE_HEALTH"},
+    ]
+    (gt_dir / "trial-01.json").write_text(json.dumps(rows))
+    (gt_dir / "trial-02.json").write_text(json.dumps([]))
+    series = [_series("otter-api", "cartservice"), _series("otter-api", "kube-dns"),
+              _series("heron-core", "otter-api"), _series("frontend", "cartservice"), _series("ibis-hub", "adservice")]
+    owner = {"otter-api": "trial-01", "heron-core": "trial-01", "ibis-hub": "trial-02"}
+    out = export_mod.split_shared_collection(
+        shared_namespace=ns, virtual_trial_ids=["trial-01", "trial-02"], owner_map={}, traffic_series=series,
+        config_evidence=[_config("otter-api", "lynx-svc")], scrape_gap=None, ground_truth_dir=gt_dir,
+        out_dir=tmp_path / "td", source_owner=owner)
+    t1, t2 = (json.loads(p.read_text()) for p in out)
+    assert sorted((s["source_canonical_service"], s["destination_canonical_service"]) for s in t1["traffic_series"]) == [
+        ("heron-core", "otter-api"), ("otter-api", "cartservice"), ("otter-api", "kube-dns")]
+    assert [s["source_canonical_service"] for s in t2["traffic_series"]] == ["ibis-hub"]
+    assert t1["ground_truth"] == {f"{ns}|otter-api|{ns}|cartservice": True, f"{ns}|otter-api|{ns}|lynx-svc": False}
+    assert t1["ground_truth_labels"][f"{ns}|heron-core|{ns}|otter-api"]["label"] == "ALLOW_NONDEP"
+    assert len(t1["config_evidence"]) == 1 and t2["config_evidence"] == []
+
+
+def test_load_source_owner(tmp_path):
+    p = tmp_path / "manifest.json"
+    p.write_text(json.dumps([{"trial_id": "trial-03", "services": [{"name": "a"}, {"name": "b"}]}]))
+    assert export_mod._load_source_owner(p) == {"a": "trial-03", "b": "trial-03"}

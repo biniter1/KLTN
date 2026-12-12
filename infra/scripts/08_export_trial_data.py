@@ -41,6 +41,7 @@ import dataclasses
 import json
 import sys
 from pathlib import Path
+from datetime import datetime, timezone
 
 
 def _add_tier1_to_path(tier1_path: str) -> None:
@@ -56,6 +57,9 @@ def _add_tier1_to_path(tier1_path: str) -> None:
 
 def _load_ground_truth(path: Path) -> dict[tuple, bool]:
     raw = json.loads(path.read_text())
+    if isinstance(raw, list):  # đợt dữ liệu mới (synthetic/synth_pool.py): danh sách cạnh 3 nhãn
+        return {tuple(r["pair_key"].split("|")): r["label"] == "DEP"
+                for r in raw if r["label"] in ("DEP", "NONE")}
     gt = {}
     for key_str, value in raw.items():
         parts = tuple(key_str.split("|"))
@@ -63,6 +67,20 @@ def _load_ground_truth(path: Path) -> dict[tuple, bool]:
             raise ValueError(f"Ground truth key không đúng định dạng 'ns|src|ns|dst': {key_str!r}")
         gt[parts] = bool(value)
     return gt
+
+
+def _load_ground_truth_labels(path: Path) -> dict[str, dict]:
+    """Đợt mới: pair_key -> {label, archetype} (kể cả ALLOW_NONDEP). Đợt cũ: rỗng."""
+    raw = json.loads(path.read_text())
+    if not isinstance(raw, list):
+        return {}
+    return {r["pair_key"]: {"label": r["label"], "archetype": r["archetype"]} for r in raw}
+
+
+def _load_source_owner(manifest_path: Path) -> dict[str, str]:
+    """Đợt mới: tên service nguồn -> trial sở hữu (mỗi service cấy thuộc đúng 1 trial)."""
+    manifest = json.loads(manifest_path.read_text())
+    return {svc["name"]: t["trial_id"] for t in manifest for svc in t["services"]}
 
 
 def _load_owner_map(path: Path) -> dict[tuple, list[str]]:
@@ -104,14 +122,24 @@ def _make_clients(prometheus_url: str, metrics_backend: str | None, logs_url: st
 
 
 def _collect_traffic_with_context(k8s_reader, prometheus_url, metrics_backend, logs_url, allow_partial,
-                                  window_days, namespaces, monitoring_services):
+                                  window_days, namespaces, monitoring_services, end_time=None):
     from tier1.cluster_context import build_cluster_context
     from tier1.traffic_collector import collect_traffic
 
     metrics, logs = _make_clients(prometheus_url, metrics_backend, logs_url, allow_partial)
     context = build_cluster_context(k8s_reader, monitoring_services)
     return collect_traffic(metrics, window_days=window_days, namespaces=namespaces, injected=None,
-                           context=context, log_client=logs)
+                           now=end_time, context=context, log_client=logs)
+
+
+def parse_end_time(value):
+    """`--end-time` ISO-8601 (vd 2026-10-26T23:59:59Z) -> datetime UTC; None/"" -> None (giờ hiện tại)."""
+    if not value:
+        return None
+    dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
 
 
 def _port_source_summary(series) -> dict:
@@ -133,6 +161,7 @@ def export_one_trial(
     logs_url: str | None = None,
     allow_partial: bool = False,
     monitoring_services: tuple = ("istio-system/prometheus",),
+    end_time=None,
 ) -> Path:
     from tier1.config_collector import KubernetesReader, collect_config_evidence
 
@@ -162,7 +191,7 @@ def export_one_trial(
           f"{', logs: ' + logs_url if logs_url else ''})...")
     collection = _collect_traffic_with_context(
         k8s_reader, prometheus_url, metrics_backend, logs_url, allow_partial,
-        window_days, [trial_id], monitoring_services,
+        window_days, [trial_id], monitoring_services, end_time,
     )
     if collection.scrape_gap.has_gap:
         print(
@@ -207,6 +236,7 @@ def split_shared_collection(
     ground_truth_dir: Path,
     out_dir: Path,
     daily_counts: list | None = None,
+    source_owner: dict[str, str] | None = None,
 ) -> list[Path]:
     """Phần THUẦN (không đụng K8s/Prometheus thật) của `export_shared_trials` — tách 1
     lần thu thập traffic/config CHUNG thành N `TrialInput` riêng, bằng cách so khớp
@@ -223,7 +253,11 @@ def split_shared_collection(
           nhiều X cùng sở hữu 1 cạnh, xem SharedEdge.owners).
     Series/evidence không khớp (a) lẫn (b) (vd cạnh cấy CHỈ thuộc virtual trial khác) bị
     LOẠI khỏi TrialInput của X -- nếu không loại, Tier 1 sẽ thấy traffic không nằm trong
-    ground_truth của X, bị tính nhầm thành false positive."""
+    ground_truth của X, bị tính nhầm thành false positive.
+
+    Đợt dữ liệu mới (`source_owner` != None): thuộc về X khi và chỉ khi SERVICE NGUỒN là
+    service cấy của X — không cộng cạnh thật OB (đánh giá riêng 1 lần), và cặp lạ từ nguồn
+    của X (vd tới kube-dns) VẪN được giữ để chấm/gán nhãn tay, không bị giấu đi."""
     real_pairkeys = _real_pairkeys(shared_namespace)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -236,6 +270,8 @@ def split_shared_collection(
         ground_truth = _load_ground_truth(gt_path)
 
         def _owned(pair_key: tuple, _vtid: str = vtid) -> bool:
+            if source_owner is not None:
+                return source_owner.get(pair_key[1]) == _vtid
             return pair_key in real_pairkeys or _vtid in owner_map.get(pair_key, [])
 
         daily = daily_counts if daily_counts is not None else [{} for _ in traffic_series]
@@ -252,6 +288,7 @@ def split_shared_collection(
             "series_daily_counts": trial_daily,
             "config_evidence": _to_jsonable(trial_config),
             "ground_truth": {"|".join(k): v for k, v in ground_truth.items()},
+            "ground_truth_labels": _load_ground_truth_labels(gt_path),
             "scrape_gap": _to_jsonable(scrape_gap),
         }
         out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False))
@@ -278,6 +315,8 @@ def export_shared_trials(
     logs_url: str | None = None,
     allow_partial: bool = False,
     monitoring_services: tuple = ("istio-system/prometheus",),
+    end_time=None,
+    source_owner: dict[str, str] | None = None,
 ) -> list[Path]:
     """Chế độ "hạ tầng dùng chung" (05_deploy_shared.sh) — 1 namespace K8s DUY NHẤT chứa
     1 Online Boutique thật + N virtual trial. CHỈ thu thập traffic/config MỘT LẦN từ
@@ -300,7 +339,7 @@ def export_shared_trials(
           f"{prometheus_url}{', logs: ' + logs_url if logs_url else ''})...")
     collection = _collect_traffic_with_context(
         k8s_reader, prometheus_url, metrics_backend, logs_url, allow_partial,
-        window_days, [shared_namespace], monitoring_services,
+        window_days, [shared_namespace], monitoring_services, end_time,
     )
     if collection.scrape_gap.has_gap:
         print(
@@ -321,6 +360,7 @@ def export_shared_trials(
         ground_truth_dir=ground_truth_dir,
         out_dir=out_dir,
         daily_counts=collection.daily_counts,
+        source_owner=source_owner,
     )
 
 
@@ -339,6 +379,9 @@ def main() -> None:
     parser.add_argument("--monitoring-service", action="append", default=None,
                         help="ns/tên-service Prometheus/vmagent (lặp lại được; mặc định istio-system/prometheus)")
     parser.add_argument("--window-days", type=int, default=7)
+    parser.add_argument("--end-time", default=None,
+                        help="Mốc CUỐI cửa sổ traffic (ISO-8601 UTC, vd 2026-10-26T23:59:59Z). Mặc định: giờ hiện tại. "
+                             "Dùng để chạy lại trên cửa sổ quá khứ còn trong retention của Prometheus.")
     parser.add_argument("--kubeconfig", default=None, help="Mặc định: dùng kubeconfig đang active (~/.kube/config)")
     parser.add_argument(
         "--tier1-path",
@@ -364,6 +407,9 @@ def main() -> None:
     )
     parser.add_argument("--shared-namespace", default="shared-eval", help="[--shared] Tên namespace K8s dùng chung.")
     parser.add_argument("--owner-map", default=None, help="[--shared] Đường dẫn owner_map.json (do 05_deploy_shared.sh sinh, xem thông báo cuối script đó).")
+    parser.add_argument("--synth-manifest", default=None,
+                        help="[--shared] Đợt dữ liệu mới: manifest.json của infra/synthetic -- chia trial theo "
+                             "SERVICE NGUỒN thay vì owner_map; ground truth 3 nhãn (DOT_DU_LIEU_MOI.md).")
     args = parser.parse_args()
 
     _add_tier1_to_path(args.tier1_path)
@@ -382,16 +428,21 @@ def main() -> None:
     traffic_kwargs = dict(
         metrics_backend=args.metrics_backend, logs_url=args.logs_url, allow_partial=args.allow_partial,
         monitoring_services=tuple(args.monitoring_service or ("istio-system/prometheus",)),
+        end_time=parse_end_time(args.end_time),
     )
+    if traffic_kwargs["end_time"] is not None:
+        print(f"Cửa sổ traffic: {args.window_days} ngày kết thúc tại {traffic_kwargs['end_time'].isoformat()}")
 
     if args.shared:
-        if not args.owner_map:
-            raise SystemExit("LỖI: --shared cần truyền --owner-map <path> (do 05_deploy_shared.sh sinh).")
-        owner_map = _load_owner_map(Path(args.owner_map))
+        source_owner = _load_source_owner(Path(args.synth_manifest)) if args.synth_manifest else None
+        if not args.owner_map and source_owner is None:
+            raise SystemExit("LỖI: --shared cần --owner-map <path> (đợt cũ) hoặc --synth-manifest <path> (đợt mới).")
+        owner_map = _load_owner_map(Path(args.owner_map)) if args.owner_map else {}
         export_shared_trials(
             shared_namespace=args.shared_namespace,
             virtual_trial_ids=trial_ids,
             owner_map=owner_map,
+            source_owner=source_owner,
             prometheus_url=args.prometheus_url,
             ground_truth_dir=ground_truth_dir,
             out_dir=out_dir,

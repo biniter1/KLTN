@@ -1,0 +1,6 @@
+# Copy thành terraform.tfvars rồi điền (terraform.tfvars đã bị .gitignore).
+tenancy_ocid = "ocid1.tenancy.oc1..xxxxxxxx"
+region       = "ap-singapore-1"
+# ssh_source_cidr = "203.0.113.7/32"   # IP nhà bạn: curl -s ifconfig.me
+# Kế hoạch B (x86, TÍNH PHÍ / trừ credit dùng thử): bỏ dấu # dòng dưới
+# shape = "VM.Standard.E5.Flex"

@@ -10,12 +10,21 @@
     config_evidence,           |                             |
     llm_extraction_cache       |                             |
     collection_quality_log     | Batch Orchestrator          | append
+    traffic_series             | Batch Orchestrator          | append (traffic_store.py)
     pipeline_run_log           | Batch Orchestrator          | append (RUNNING -> SUCCESS/FAILED)
     agent_sessions/agent_rounds| Batch Orchestrator (Tier 2  | Tier 2 tự quản; API Server
       /trace_log               |  Brain)                     |  chỉ bật manual_abort_flag
     human_decisions            | API Server                  | APPEND-ONLY (trigger chặn
                                |                             |  UPDATE/DELETE)
     agent_tool_call_log        | API Server (gatekeeper)     | APPEND-ONLY (trigger)
+    emergency_exceptions       | API Server (exceptions_store| APPEND-ONLY (trigger) — khai
+                               |  .py)                       |  báo; trạng thái suy từ quyết
+                               |                             |  định + thời gian (không sửa dòng)
+    config_change_log,         | Continuity Monitor          | APPEND-ONLY (trigger), khử
+    blocked_connection_log     |  (continuity/store.py)      |  trùng theo auditID / event_key
+    orchestration_settings,    | API Server (ops_store.py)   | APPEND-ONLY (trigger) — điều
+    run_jobs, run_control,     |                             |  khiển vận hành (DASHBOARD_DESIGN
+    data_snapshots             |                             |  mục 2b, 3.D); trạng thái suy ra
 
 `ensure_schema()` chỉ chạy DDL (CREATE ... IF NOT EXISTS / ALTER ADD COLUMN) — không ghi
 dữ liệu — nên cả 2 tiến trình đều gọi được lúc khởi động mà không vi phạm luật trên.
@@ -33,19 +42,23 @@ from . import _paths  # noqa: F401
 PIPELINE_STEPS = ("trial", "scenario_check", "traffic_collector", "config_collector", "tier1", "tier2")
 RUN_STATUSES = ("RUNNING", "SUCCESS", "FAILED")
 
-# DASHBOARD_DESIGN.md mục 2 — 11 reason_code.
+# DASHBOARD_DESIGN.md mục 2 — 11 reason_code + AGENT_REJECTED (05/11).
 REASON_CODES = (
     "CLEAN_CONFIG_MATCH",
     "NEEDS_MANUAL_SELECTOR",
     "HIGH_BLAST_RADIUS",
     "CONFLICTING_EVIDENCE",
     "AGENT_INSUFFICIENT_BASIS",
+    "AGENT_REJECTED",
     "TOOL_ADMIN_ATTENTION",
     "POLICY_WOULD_BREAK",
     "POLICY_UNSUPPORTED_BY_EVIDENCE",
     "UNATTRIBUTED_CONFIG_CHANGE",
     "EMERGENCY_EXCEPTION_EXPIRED",
     "STALE_PERMISSION",
+    # 19/11 (báo cáo mục 3.10.4): kết nối bị chặn sau khi áp dụng -> người quản trị quyết:
+    # hợp lệ (APPROVE + exception_id đã mở) hay sự cố bảo mật (REJECT + incident_note).
+    "BLOCKED_CONNECTION",
 )
 
 ACTIONS = (
@@ -169,7 +182,223 @@ LEFT JOIN human_decisions d ON d.decision_id = (
     ORDER BY d2.decided_at DESC, d2.rowid DESC
     LIMIT 1
 );
+
+-- DASHBOARD_DESIGN.md mục 3.A / 7.3 (10/12): series lưu lượng ở mức series, 1 dòng / series /
+-- attempt, ghi CẢ series bị loại khi tách trial (kept_for_trial = 0) để truy vết. Số theo
+-- ngày để thẳng ở cột JSON `daily_counts` (ngày -> số request) thay cho bảng
+-- traffic_daily_counts riêng — đọc luôn đi kèm series nên không cần JOIN. Người ghi: Batch
+-- (traffic_store.py). `data_source`: live | snapshot_file.
+CREATE TABLE IF NOT EXISTS traffic_series (
+    id                            INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id                        TEXT NOT NULL,
+    attempt_id                    TEXT NOT NULL,
+    identity_key                  TEXT NOT NULL,
+    source_namespace              TEXT NOT NULL,
+    source_canonical_service      TEXT NOT NULL,
+    source_service_account        TEXT,
+    destination_namespace         TEXT,
+    destination_canonical_service TEXT,
+    destination_service_account   TEXT,
+    protocol                      TEXT NOT NULL,
+    port                          INTEGER,
+    port_source                   TEXT,
+    path                          TEXT,
+    count                         INTEGER NOT NULL,
+    error_count                   INTEGER NOT NULL DEFAULT 0,
+    distinct_days                 INTEGER NOT NULL,
+    last_seen_days_ago            REAL,
+    traffic_class                 TEXT,
+    evidence_source               TEXT,
+    flags                         TEXT,          -- JSON list
+    daily_counts                  TEXT,          -- JSON ngày -> số request
+    kept_for_trial                INTEGER NOT NULL DEFAULT 1,
+    data_source                   TEXT NOT NULL,
+    created_at                    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_traffic_series_attempt ON traffic_series (attempt_id, identity_key);
 """
+
+
+# MIGRATION_PLANNER_DESIGN.md mục 2.2-2.4 + báo cáo mục 3.10.4-3.10.5 (chốt 19/11).
+CONTINUITY_SCHEMA = """
+-- Sổ đăng ký ngoại lệ khẩn cấp (Bảng 3.9). APPEND-ONLY: chỉ ghi lời khai báo. Trạng thái
+-- (ACTIVE / EXPIRED / REVOKED / MADE_PERMANENT) và hạn hiện hành SUY RA lúc đọc từ
+-- expires_at + quyết định của người (human_decisions, target_resource =
+-- 'emergency_exception/<id>') + thời điểm hiện tại -> không cần tiến trình nào UPDATE.
+CREATE TABLE IF NOT EXISTS emergency_exceptions (
+    exception_id             TEXT PRIMARY KEY,
+    requested_by             TEXT NOT NULL,
+    reason                   TEXT NOT NULL,
+    ticket                   TEXT NOT NULL,
+    source_namespace         TEXT NOT NULL,
+    source_service           TEXT NOT NULL,
+    source_service_account   TEXT,
+    destination_namespace    TEXT NOT NULL,
+    destination_service      TEXT NOT NULL,
+    protocol                 TEXT NOT NULL,
+    port                     INTEGER NOT NULL CHECK (port BETWEEN 1 AND 65535),
+    source_pod_selector      TEXT NOT NULL,       -- JSON matchLabels
+    destination_pod_selector TEXT NOT NULL,       -- JSON matchLabels
+    resource_kind            TEXT NOT NULL,       -- 'NetworkPolicy'
+    resource_name            TEXT NOT NULL,       -- tên policy ngoại lệ (ở ns nguồn + ns đích)
+    blocked_flow_key         TEXT,                -- kết nối bị chặn đã dẫn tới ngoại lệ này
+    created_at               TEXT NOT NULL,
+    expires_at               TEXT NOT NULL
+);
+
+CREATE TRIGGER IF NOT EXISTS emergency_exceptions_no_update
+BEFORE UPDATE ON emergency_exceptions
+BEGIN SELECT RAISE(ABORT, 'emergency_exceptions là append-only: gia hạn/đóng = ghi quyết định MỚI'); END;
+
+CREATE TRIGGER IF NOT EXISTS emergency_exceptions_no_delete
+BEFORE DELETE ON emergency_exceptions
+BEGIN SELECT RAISE(ABORT, 'emergency_exceptions là append-only'); END;
+
+-- Mọi thay đổi chính sách mạng thật, đọc từ Kubernetes Audit Log (mục 2.3-2.4).
+CREATE TABLE IF NOT EXISTS config_change_log (
+    change_id          TEXT PRIMARY KEY,
+    audit_id           TEXT NOT NULL UNIQUE,      -- auditID của sự kiện -> nạp lại không trùng
+    resource_kind      TEXT NOT NULL,
+    resource_namespace TEXT NOT NULL,
+    resource_name      TEXT NOT NULL,
+    change_type        TEXT NOT NULL CHECK (change_type IN ('CREATE', 'UPDATE', 'DELETE')),
+    source             TEXT NOT NULL CHECK (source IN ('GITOPS', 'IMPERATIVE')),
+    actor              TEXT NOT NULL,
+    exception_label    TEXT,                      -- nhãn kltn.zt/exception-id trong requestObject
+    git_commit_sha     TEXT,
+    changed_at         TEXT NOT NULL,
+    detected_at        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_config_change_resource
+    ON config_change_log (resource_kind, resource_namespace, resource_name);
+
+CREATE TRIGGER IF NOT EXISTS config_change_log_no_update
+BEFORE UPDATE ON config_change_log
+BEGIN SELECT RAISE(ABORT, 'config_change_log là append-only'); END;
+
+CREATE TRIGGER IF NOT EXISTS config_change_log_no_delete
+BEFORE DELETE ON config_change_log
+BEGIN SELECT RAISE(ABORT, 'config_change_log là append-only'); END;
+
+-- Kết nối bị chặn sau khi áp dụng chính sách (mục 3.10.4) — flow log của CNI hoặc log ztunnel.
+CREATE TABLE IF NOT EXISTS blocked_connection_log (
+    id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_key              TEXT NOT NULL UNIQUE,  -- băm nội dung sự kiện -> nạp lại không trùng
+    flow_key               TEXT NOT NULL,         -- 'ns|workload|ns|workload|proto|port'
+    observed_at            TEXT NOT NULL,
+    source_namespace       TEXT,
+    source_workload        TEXT,
+    source_service_account TEXT,
+    source_ip              TEXT,
+    destination_namespace  TEXT,
+    destination_workload   TEXT,
+    destination_ip         TEXT,
+    protocol               TEXT,
+    port                   INTEGER,
+    reporter               TEXT NOT NULL,         -- cilium | calico | ztunnel | generic
+    detail                 TEXT,                  -- JSON: lý do chặn, policy, ...
+    ingested_at            TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_blocked_flow ON blocked_connection_log (flow_key, observed_at);
+
+CREATE TRIGGER IF NOT EXISTS blocked_connection_log_no_update
+BEFORE UPDATE ON blocked_connection_log
+BEGIN SELECT RAISE(ABORT, 'blocked_connection_log là append-only'); END;
+
+CREATE TRIGGER IF NOT EXISTS blocked_connection_log_no_delete
+BEFORE DELETE ON blocked_connection_log
+BEGIN SELECT RAISE(ABORT, 'blocked_connection_log là append-only'); END;
+"""
+
+
+# DASHBOARD_DESIGN.md mục 2b + 3.D (giai đoạn 2, 10/12): điều khiển vận hành. Mọi bảng append-only;
+# trạng thái hiện tại của 1 job = sự kiện mới nhất của job đó, cấu hình hiện hành = phiên bản lớn nhất.
+OPERATIONS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS orchestration_settings (
+    version    INTEGER PRIMARY KEY AUTOINCREMENT,
+    settings   TEXT NOT NULL,               -- JSON đã kiểm (api/settings.py)
+    saved_by   TEXT NOT NULL,
+    note       TEXT,
+    saved_at   TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS run_jobs (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id            TEXT NOT NULL,
+    event             TEXT NOT NULL CHECK (event IN ('QUEUED', 'RUNNING', 'EXITED', 'KILLED',
+                                                     'CANCELLED_BEFORE_START', 'LOST')),
+    kind              TEXT NOT NULL CHECK (kind IN ('batch', 'replay', 'export')),
+    run_id            TEXT,                 -- trial (batch) / trial trong snapshot (replay)
+    params            TEXT NOT NULL,        -- JSON: snapshot_id, ...
+    settings_version  INTEGER,              -- cấu hình CHỐT lúc xếp hàng
+    pid               INTEGER,
+    exit_code         INTEGER,
+    requested_by      TEXT NOT NULL,
+    message           TEXT,
+    at                TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_run_jobs_job ON run_jobs (job_id, id);
+
+CREATE TABLE IF NOT EXISTS run_control (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id        TEXT NOT NULL,
+    action        TEXT NOT NULL CHECK (action IN ('cancel', 'stop', 'kill')),
+    requested_by  TEXT NOT NULL,
+    reason        TEXT,
+    at            TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS data_snapshots (
+    snapshot_id    TEXT PRIMARY KEY,
+    origin         TEXT NOT NULL CHECK (origin IN ('SYSTEM_CAPTURED', 'USER_UPLOADED')),
+    trial_id       TEXT NOT NULL,
+    file_path      TEXT NOT NULL,
+    sha256         TEXT NOT NULL,
+    size_bytes     INTEGER NOT NULL,
+    series_count   INTEGER NOT NULL,
+    config_count   INTEGER NOT NULL,
+    labelled_pairs INTEGER NOT NULL DEFAULT 0,
+    export_format  INTEGER,
+    created_by     TEXT NOT NULL,
+    note           TEXT,
+    job_id         TEXT,                    -- job export đã chụp (SYSTEM_CAPTURED)
+    created_at     TEXT NOT NULL
+);
+"""
+_OPERATIONS_TABLES = ("orchestration_settings", "run_jobs", "run_control", "data_snapshots")
+OPERATIONS_SCHEMA += "".join(
+    f"""
+CREATE TRIGGER IF NOT EXISTS {t}_no_update BEFORE UPDATE ON {t}
+BEGIN SELECT RAISE(ABORT, '{t} là append-only'); END;
+CREATE TRIGGER IF NOT EXISTS {t}_no_delete BEFORE DELETE ON {t}
+BEGIN SELECT RAISE(ABORT, '{t} là append-only'); END;
+""" for t in _OPERATIONS_TABLES)
+
+
+def _migrate_human_decisions_check(conn: sqlite3.Connection) -> None:
+    """File DB cũ có CHECK(reason_code IN ...) thiếu reason_code mới -> dựng lại bảng, chép
+    nguyên dữ liệu (không mất, không sửa quyết định nào), dựng lại trigger append-only.
+    SQLite không ALTER được CHECK nên đây là cách duy nhất."""
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='human_decisions'").fetchone()
+    if row is None or all(f"'{c}'" in row[0] for c in REASON_CODES):
+        return
+    new_sql = ORCHESTRATION_SCHEMA.split("CREATE TABLE IF NOT EXISTS human_decisions (", 1)[1].split(");", 1)[0]
+    conn.execute("BEGIN")
+    try:
+        # RENAME viết lại tham chiếu trong view -> bỏ view trước, ORCHESTRATION_SCHEMA dựng lại ngay sau
+        conn.execute("DROP VIEW IF EXISTS dependency_current_state")
+        conn.execute("DROP TRIGGER IF EXISTS human_decisions_no_update")
+        conn.execute("DROP TRIGGER IF EXISTS human_decisions_no_delete")
+        conn.execute("ALTER TABLE human_decisions RENAME TO human_decisions_pre_migration")
+        conn.execute(f"CREATE TABLE human_decisions ({new_sql})")
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(human_decisions_pre_migration)")]
+        col_list = ", ".join(cols)
+        conn.execute(f"INSERT INTO human_decisions ({col_list}) SELECT {col_list} FROM human_decisions_pre_migration")
+        conn.execute("DROP TABLE human_decisions_pre_migration")
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
 
 
 def connect(db_path: str | Path) -> sqlite3.Connection:
@@ -203,7 +432,10 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     collector_store.ensure_quality_log_table(conn)
     conn.executescript(tier2_storage._SCHEMA)
     tier2_storage.migrate(conn)
+    _migrate_human_decisions_check(conn)
     conn.executescript(ORCHESTRATION_SCHEMA)
+    conn.executescript(CONTINUITY_SCHEMA)
+    conn.executescript(OPERATIONS_SCHEMA)
 
 
 def open_db(db_path: str | Path) -> sqlite3.Connection:

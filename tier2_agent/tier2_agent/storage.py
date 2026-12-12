@@ -44,9 +44,22 @@ CREATE TABLE IF NOT EXISTS trace_log (
     injection_flagged INTEGER NOT NULL DEFAULT 0,
     sanitized_flagged INTEGER NOT NULL DEFAULT 0,
     truncated INTEGER NOT NULL DEFAULT 0,
-    pr_number TEXT
+    pr_number TEXT,
+    no_match INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_trace_log_run ON trace_log(run_id);
+
+CREATE TABLE IF NOT EXISTS llm_usage (
+    run_id TEXT NOT NULL,
+    call_index INTEGER NOT NULL,
+    model TEXT,
+    input_tokens INTEGER NOT NULL DEFAULT 0,
+    output_tokens INTEGER NOT NULL DEFAULT 0,
+    cache_creation_input_tokens INTEGER NOT NULL DEFAULT 0,
+    cache_read_input_tokens INTEGER NOT NULL DEFAULT 0,
+    created_at REAL NOT NULL,
+    PRIMARY KEY (run_id, call_index)
+);
 
 CREATE TABLE IF NOT EXISTS agent_rounds (
     run_id TEXT NOT NULL,
@@ -74,12 +87,19 @@ _ADDED_AGENT_ROUNDS_COLUMNS = (
 )
 
 
+_ADDED_TRACE_LOG_COLUMNS = (
+    ("no_match", "INTEGER NOT NULL DEFAULT 0"),  # 05/11
+)
+
+
 def migrate(conn: sqlite3.Connection) -> None:
     """Idempotent — chỉ THÊM cột thiếu, không đổi/xoá cột cũ."""
-    existing = {row[1] for row in conn.execute("PRAGMA table_info(agent_rounds)")}
-    for name, col_type in _ADDED_AGENT_ROUNDS_COLUMNS:
-        if name not in existing:
-            conn.execute(f"ALTER TABLE agent_rounds ADD COLUMN {name} {col_type}")
+    for table, columns in (("agent_rounds", _ADDED_AGENT_ROUNDS_COLUMNS),
+                           ("trace_log", _ADDED_TRACE_LOG_COLUMNS)):
+        existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        for name, col_type in columns:
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {col_type}")
 
 
 class Storage:
@@ -139,14 +159,40 @@ class Storage:
         )
         self._conn.commit()
 
+    # --- llm_usage (02/11/2026): token của từng lần gọi Model, để báo chi phí Tier 2 ---
+
+    def append_llm_usage(self, run_id: str, call_index: int, usage: dict) -> None:
+        """Chỉ GHI LẠI số token API trả về (`message.usage`), không ảnh hưởng logic Brain."""
+        self._conn.execute(
+            "INSERT OR REPLACE INTO llm_usage (run_id, call_index, model, input_tokens, output_tokens, "
+            "cache_creation_input_tokens, cache_read_input_tokens, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                run_id,
+                call_index,
+                usage.get("model"),
+                int(usage.get("input_tokens") or 0),
+                int(usage.get("output_tokens") or 0),
+                int(usage.get("cache_creation_input_tokens") or 0),
+                int(usage.get("cache_read_input_tokens") or 0),
+                time.time(),
+            ),
+        )
+        self._conn.commit()
+
+    def get_llm_usage(self, run_id: str) -> List[dict]:
+        rows = self._conn.execute(
+            "SELECT * FROM llm_usage WHERE run_id = ? ORDER BY call_index ASC", (run_id,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+
     # --- trace_log (mục 11.1) ---
 
     def append_trace_row(self, row: EvidenceRow) -> None:
         self._conn.execute(
             "INSERT INTO trace_log (evidence_id, run_id, iteration, hypothesis_id, "
             "tool_name, tool_input, tool_output, stance, stale, status, error_message, "
-            "injection_flagged, sanitized_flagged, truncated, pr_number) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "injection_flagged, sanitized_flagged, truncated, pr_number, no_match) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 row.evidence_id,
                 row.run_id,
@@ -163,6 +209,7 @@ class Storage:
                 int(row.sanitized_flagged),
                 int(row.truncated),
                 row.pr_number,
+                int(row.no_match),
             ),
         )
         self._conn.commit()
@@ -201,6 +248,7 @@ class Storage:
                 sanitized_flagged=bool(r["sanitized_flagged"]),
                 truncated=bool(r["truncated"]),
                 pr_number=r["pr_number"],
+                no_match=bool(r["no_match"]),
             )
             for r in rows
         ]

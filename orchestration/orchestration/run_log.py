@@ -28,6 +28,21 @@ class StepFailed(RuntimeError):
         self.message = message
 
 
+class StopRequested(Exception):
+    """Người vận hành bấm Dừng (job runner gửi SIGTERM). Bước đang chạy + trial ghi FAILED kèm lý
+    do rõ ràng -> attempt dở không bao giờ vào kết quả chính thức."""
+
+
+def install_stop_handler() -> None:
+    """Gọi ở đầu CLI (tiến trình con của job runner): SIGTERM -> StopRequested."""
+    import signal
+
+    def _handler(signum, frame):  # noqa: ARG001
+        raise StopRequested("dừng theo yêu cầu của người vận hành (SIGTERM)")
+
+    signal.signal(signal.SIGTERM, _handler)
+
+
 class StepContext:
     """Bước đang chạy có thể đính kèm `detail` (JSON) vào dòng SUCCESS của mình."""
 
@@ -63,6 +78,9 @@ class PipelineRunLog:
         except StepFailed as exc:
             self.record(step, "FAILED", error_message=exc.message, detail=ctx.detail or None)
             raise
+        except StopRequested as exc:
+            self.record(step, "FAILED", error_message=str(exc), detail={**ctx.detail, "stopped": True})
+            raise StepFailed(step, str(exc)) from exc
         except Exception as exc:  # noqa: BLE001 — mọi lỗi đều phải thành FAILED có ghi lại
             message = f"{type(exc).__name__}: {exc}"
             detail = dict(ctx.detail)

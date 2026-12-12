@@ -302,6 +302,38 @@ def test_collect_traffic_includes_tcp_series():
     assert s.last_seen_days_ago == 0.0
 
 
+def test_long_lived_tcp_connection_detected_from_bytes():
+    """02/12: kết nối mở trước cửa sổ -> connections_opened = 0 nhưng vẫn có byte mỗi ngày."""
+    from tier1.traffic_collector import TCP_BYTES_METRIC, build_tcp_bytes_query
+
+    window_days = 3
+    redis = _result("0", request_protocol="tcp", destination_canonical_service="redis-cart",
+                    source_canonical_service="cartservice")
+    redis_bytes = _result("52000", request_protocol="tcp", destination_canonical_service="redis-cart",
+                          source_canonical_service="cartservice")
+    responses = {build_tcp_query(window_days): [redis], build_tcp_bytes_query(window_days): [redis_bytes]}
+    for day_offset in range(window_days):
+        bq, _ = build_daily_bucket_query(day_offset, NOW, metric=TCP_BYTES_METRIC)
+        responses[bq] = [redis_bytes] if day_offset < 2 else []
+    result = collect_traffic(FakePrometheusClient(responses=responses), window_days=window_days, now=NOW,
+                             check_gaps=False)
+    (s,) = result.series
+    assert (s.protocol, s.destination_canonical_service, s.count, s.distinct_days) == ("TCP", "redis-cart", 2, 2)
+    assert "tcp_long_lived" in s.flags and result.daily_counts == [{"2026-09-19": 1.0, "2026-09-20": 1.0}]
+
+
+def test_bytes_do_not_duplicate_series_with_opened_connections():
+    from tier1.traffic_collector import build_tcp_bytes_query
+
+    m = _result("40", request_protocol="tcp", destination_canonical_service="redis-store")
+    client = FakePrometheusClient(responses={build_tcp_query(1): [m], build_tcp_bytes_query(1): [m]})
+    result = collect_traffic(client, window_days=1, now=NOW, check_gaps=False)
+    assert len(result.series) == 1 and "tcp_long_lived" not in result.series[0].flags
+    off = collect_traffic(FakePrometheusClient(responses={build_tcp_bytes_query(1): [m]}), window_days=1, now=NOW,
+                          check_gaps=False, tcp_bytes=False)
+    assert off.series == []
+
+
 def test_collect_traffic_filters_zero_count_series():
     window_days = 1
     responses = {
@@ -375,3 +407,29 @@ def test_make_metrics_client_selects_backend(monkeypatch):
     assert isinstance(make_metrics_client("http://x"), VictoriaMetricsClient)
     with pytest.raises(ValueError):
         make_metrics_client("http://x", "influx")
+
+
+# ---------------------------------------------------------------------------
+# Cửa sổ quá khứ: `now` truyền vào = mốc cuối cửa sổ cho MỌI query
+# ---------------------------------------------------------------------------
+
+
+def test_collect_traffic_past_window_passes_eval_time_to_window_and_gap_queries():
+    from datetime import datetime, timezone
+
+    seen = []
+    client = FakePrometheusClient(matcher=lambda promql, time: seen.append((promql, time)) or [])
+    end = datetime(2026, 10, 26, 23, 59, 59, tzinfo=timezone.utc)
+    collect_traffic(client, window_days=7, namespaces=["shared-eval"], now=end)
+    no_at = [(q, t) for q, t in seen if " @ " not in q]   # tổng cửa sổ + scrape gap
+    assert len(no_at) == 6   # + byte TCP (02/12)
+    assert all(t == f"{end.timestamp():.0f}" for _, t in no_at)
+    days = sorted(q.rsplit("@ ", 1)[1].rstrip(")") for q, _ in seen if " @ " in q)
+    assert days[-1] == f"{end.timestamp():.0f}"   # bucket ngày 0 kết thúc đúng mốc cuối cửa sổ
+
+
+def test_collect_traffic_without_now_queries_current_time():
+    seen = []
+    client = FakePrometheusClient(matcher=lambda promql, time: seen.append(time) or [])
+    collect_traffic(client, window_days=2, namespaces=["shared-eval"])
+    assert seen and all(t is None for t in seen[:5])

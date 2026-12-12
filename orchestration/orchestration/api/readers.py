@@ -8,13 +8,17 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime, timezone
 from typing import Optional
 
+from .exceptions import covers_change, effective_state, parse_time, render_policies
 from .review import REASONS, URGENCY_ORDER, edge_review_reasons, max_consecutive_errors
 
 _JSON_COLUMNS = {"detail", "payload", "decision_payload", "target_ref", "flags", "evidence_refs",
                  "items_dropped_by_funnel", "scrape_gap_targets", "system_notices", "stance_updates",
-                 "new_hypotheses", "tool_input"}
+                 "new_hypotheses", "tool_input", "source_pod_selector", "destination_pod_selector",
+                 "daily_counts", "series_port_source", "traffic_days", "candidates_by_method",
+                 "evidence_only_by_method"}
 
 
 def _row(r: sqlite3.Row) -> dict:
@@ -182,7 +186,8 @@ def _resolving_decision(conn, reason_code: str, identity_key: str, run_id: str) 
 
 
 def review_queue(conn, *, sensitive_namespaces: frozenset, reason_code: Optional[str] = None,
-                 run_id: Optional[str] = None, include_resolved: bool = False) -> list[dict]:
+                 run_id: Optional[str] = None, include_resolved: bool = False,
+                 now: Optional[datetime] = None) -> list[dict]:
     """Hàng đợi `PENDING_HUMAN_REVIEW` — suy ra lúc query từ `dependency_current_state`
     (không có bảng hàng đợi riêng phải đồng bộ). Mỗi cạnh xử lý độc lập; 1 cạnh chờ người
     KHÔNG chặn cạnh khác (ORCHESTRATION_DESIGN.md mục 4). Đã có quyết định cùng reason_code
@@ -223,7 +228,12 @@ def review_queue(conn, *, sensitive_namespaces: frozenset, reason_code: Optional
                     for c in config_evidence_for(conn, dep)
                 ]
             items.append(item)
-    items.sort(key=lambda i: (URGENCY_ORDER[i["urgency"]], i["run_id"], i["evidence_id"]))
+    if run_id is None:   # việc của Continuity Monitor không thuộc trial nào
+        items += [i for i in continuity_review_items(conn, now=now or datetime.now(timezone.utc),
+                                                     include_resolved=include_resolved)
+                  if not reason_code or i["reason_code"] == reason_code]
+    items.sort(key=lambda i: (URGENCY_ORDER[i["urgency"]], i.get("run_id") or "", i.get("evidence_id") or 0,
+                              i["queue_item_id"]))
     return items
 
 
@@ -262,3 +272,378 @@ def ops_alerts(conn, *, error_streak_threshold: int, include_resolved: bool = Fa
 
 def list_tool_call_log(conn, limit: int = 200) -> list[dict]:
     return _rows(conn.execute("SELECT * FROM agent_tool_call_log ORDER BY id DESC LIMIT ?", (limit,)))
+
+
+# ---------------------------------------------------------------------------
+# Continuity Monitor — ngoại lệ khẩn cấp, thay đổi chính sách, kết nối bị chặn (19/11)
+# Mọi trạng thái SUY RA lúc đọc; không bảng nào bị UPDATE.
+# ---------------------------------------------------------------------------
+
+
+def _resource_decisions(conn, resource: str, reason_code: Optional[str] = None) -> list[dict]:
+    sql = "SELECT * FROM human_decisions WHERE target_resource = ?"
+    params: list = [resource]
+    if reason_code:
+        sql += " AND reason_code = ?"
+        params.append(reason_code)
+    return _rows(conn.execute(sql + " ORDER BY decided_at, rowid", params))
+
+
+def _with_state(conn, exc: dict, now: datetime) -> dict:
+    decisions = _resource_decisions(conn, f"emergency_exception/{exc['exception_id']}")
+    state = effective_state(exc, decisions, now)
+    out = dict(exc)
+    out.update(status=state.status, effective_expires_at=state.effective_expires_at, decisions=decisions)
+    return out
+
+
+def list_exceptions(conn, *, now: datetime, status: Optional[str] = None) -> list[dict]:
+    rows = _rows(conn.execute("SELECT * FROM emergency_exceptions ORDER BY created_at, rowid"))
+    out = [_with_state(conn, r, now) for r in rows]
+    return [r for r in out if not status or r["status"] == status]
+
+
+def get_exception(conn, exception_id: str, *, now: datetime) -> Optional[dict]:
+    row = conn.execute("SELECT * FROM emergency_exceptions WHERE exception_id = ?", (exception_id,)).fetchone()
+    if row is None:
+        return None
+    exc = _with_state(conn, _row(row), now)
+    exc["policies"] = render_policies(exc)
+    exc["traffic_support"] = traffic_supported(conn, exc)
+    return exc
+
+
+def traffic_supported(conn, exc: dict) -> bool:
+    """MIGRATION_PLANNER_DESIGN.md mục 2.5b bước 3: ngoại lệ còn lưu lượng thật (Tầng 1 kết luận
+    OBSERVED_STRONG cho đúng cạnh) -> có vẻ đang dùng thật, ưu tiên thấp; không còn -> cao."""
+    row = conn.execute(
+        "SELECT 1 FROM dependency_current_state WHERE source_namespace = ? AND source_canonical_service = ? "
+        "AND destination_namespace = ? AND destination_canonical_service = ? AND (port IS NULL OR port = ?) "
+        "AND dependency_status = 'OBSERVED_STRONG' LIMIT 1",
+        (exc["source_namespace"], exc["source_service"], exc["destination_namespace"],
+         exc["destination_service"], exc["port"]),
+    ).fetchone()
+    return row is not None
+
+
+def list_config_changes(conn, *, now: datetime, unattributed_only: bool = False) -> list[dict]:
+    """Mỗi thay đổi kèm `attributed_to`: 'gitops', 'exception:<id>', hoặc None (chưa quy được)."""
+    exceptions = list_exceptions(conn, now=now)
+    out = []
+    for ch in _rows(conn.execute("SELECT * FROM config_change_log ORDER BY changed_at, rowid")):
+        attributed = None
+        if ch["source"] == "GITOPS":
+            attributed = "gitops"
+        else:
+            for exc in exceptions:
+                state = effective_state(exc, exc["decisions"], now)
+                if covers_change(exc, state, ch):
+                    attributed = f"exception:{exc['exception_id']}"
+                    break
+        ch["attributed_to"] = attributed
+        if not unattributed_only or attributed is None:
+            out.append(ch)
+    return out
+
+
+def list_blocked_flows(conn) -> list[dict]:
+    """Gộp các lần chặn theo `flow_key` — 1 kết nối = 1 việc, kèm số lần và lần đầu/cuối."""
+    return _rows(conn.execute(
+        "SELECT flow_key, COUNT(*) AS block_count, MIN(observed_at) AS first_seen, MAX(observed_at) AS last_seen, "
+        "MAX(source_namespace) AS source_namespace, MAX(source_workload) AS source_workload, "
+        "MAX(source_service_account) AS source_service_account, MAX(destination_namespace) AS destination_namespace, "
+        "MAX(destination_workload) AS destination_workload, MAX(protocol) AS protocol, MAX(port) AS port, "
+        "GROUP_CONCAT(DISTINCT reporter) AS reporters "
+        "FROM blocked_connection_log GROUP BY flow_key ORDER BY last_seen DESC"))
+
+
+def blocked_flow_events(conn, flow_key: str) -> list[dict]:
+    return _rows(conn.execute("SELECT * FROM blocked_connection_log WHERE flow_key = ? ORDER BY observed_at, id",
+                              (flow_key,)))
+
+
+def _after(decision: Optional[dict], moment: str) -> bool:
+    if decision is None:
+        return False
+    try:
+        return parse_time(decision["decided_at"]) >= parse_time(moment)
+    except ValueError:
+        return True
+
+
+def continuity_review_items(conn, *, now: datetime, include_resolved: bool = False) -> list[dict]:
+    items: list[dict] = []
+
+    # 1. Ngoại lệ quá hạn (mục 2.2 + 2.5b) — nằm trong hàng đợi tới khi người quyết
+    for exc in list_exceptions(conn, now=now, status="EXPIRED"):
+        support = traffic_supported(conn, exc)
+        items.append({
+            "queue_item_id": f"EMERGENCY_EXCEPTION_EXPIRED:{exc['exception_id']}:{exc['effective_expires_at']}",
+            "reason_code": "EMERGENCY_EXCEPTION_EXPIRED",
+            "urgency": "low" if support else "high",
+            "source": REASONS["EMERGENCY_EXCEPTION_EXPIRED"].source,
+            "allowed_actions": sorted(REASONS["EMERGENCY_EXCEPTION_EXPIRED"].actions),
+            "target_ref": {"exception_id": exc["exception_id"]},
+            "exception": {k: exc[k] for k in ("requested_by", "reason", "ticket", "source_namespace", "source_service",
+                                              "destination_namespace", "destination_service", "protocol", "port",
+                                              "resource_name", "created_at", "effective_expires_at")},
+            "traffic_support": support,
+            "resolved_by": None,
+        })
+
+    # 2. Thay đổi chính sách không quy được trách nhiệm (mục 2.5) — 1 việc / resource
+    latest: dict[str, dict] = {}
+    for ch in list_config_changes(conn, now=now, unattributed_only=True):
+        latest[f"{ch['resource_kind']}/{ch['resource_namespace']}/{ch['resource_name']}"] = ch
+    for resource, ch in latest.items():
+        decisions = _resource_decisions(conn, resource, "UNATTRIBUTED_CONFIG_CHANGE")
+        decision = decisions[-1] if decisions else None
+        resolved = _after(decision, ch["changed_at"])
+        if resolved and not include_resolved:
+            continue
+        items.append({
+            "queue_item_id": f"UNATTRIBUTED_CONFIG_CHANGE:{resource}:{ch['audit_id']}",
+            "reason_code": "UNATTRIBUTED_CONFIG_CHANGE",
+            "urgency": REASONS["UNATTRIBUTED_CONFIG_CHANGE"].urgency,
+            "source": REASONS["UNATTRIBUTED_CONFIG_CHANGE"].source,
+            "allowed_actions": sorted(REASONS["UNATTRIBUTED_CONFIG_CHANGE"].actions),
+            "target_ref": {"resource_kind": ch["resource_kind"], "namespace": ch["resource_namespace"],
+                           "name": ch["resource_name"]},
+            "change": {k: ch[k] for k in ("change_id", "change_type", "source", "actor", "changed_at", "audit_id")},
+            "resolved_by": decision if resolved else None,
+        })
+
+    # 3. Kết nối bị chặn chưa ai xử lý (báo cáo 3.10.4) — chặn lại sau quyết định thì mở lại
+    for flow in list_blocked_flows(conn):
+        resource = f"blocked_flow/{flow['flow_key']}"
+        decisions = _resource_decisions(conn, resource, "BLOCKED_CONNECTION")
+        decision = decisions[-1] if decisions else None
+        resolved = _after(decision, flow["last_seen"])
+        if resolved and not include_resolved:
+            continue
+        items.append({
+            "queue_item_id": f"BLOCKED_CONNECTION:{flow['flow_key']}",
+            "reason_code": "BLOCKED_CONNECTION",
+            "urgency": REASONS["BLOCKED_CONNECTION"].urgency,
+            "source": REASONS["BLOCKED_CONNECTION"].source,
+            "allowed_actions": sorted(REASONS["BLOCKED_CONNECTION"].actions),
+            "target_ref": {"flow_key": flow["flow_key"]},
+            "blocked": flow,
+            "resolved_by": decision if resolved else None,
+        })
+    return items
+
+
+# ---------------------------------------------------------------------------
+# Dashboard (10/12) — tổng quan, phiên Tầng 2, truy vết config, series lưu lượng
+# ---------------------------------------------------------------------------
+
+
+def _official_attempt(conn, run_id: str) -> Optional[str]:
+    row = conn.execute("SELECT attempt_id FROM latest_successful_attempt WHERE run_id = ?", (run_id,)).fetchone()
+    return row[0] if row else None
+
+
+def overview(conn, *, now: datetime, sensitive_namespaces: frozenset, error_streak_threshold: int) -> dict:
+    """1 lần gọi cho màn hình Tổng quan: từng trial (attempt mới nhất + kết quả chính thức) và
+    số việc đang chờ người theo từng loại."""
+    runs = list_pipeline_runs(conn)
+    latest: dict[str, dict] = {}
+    attempts_per_run: dict[str, int] = {}
+    for a in runs:
+        latest[a["run_id"]] = a                    # list đã sắp theo started_at
+        attempts_per_run[a["run_id"]] = attempts_per_run.get(a["run_id"], 0) + 1
+    status_counts: dict[str, dict] = {}
+    tier2_counts: dict[str, dict] = {}
+    for r in conn.execute("SELECT run_id, dependency_status, tier2_status, COUNT(*) AS n FROM dependency_current_state "
+                          "GROUP BY run_id, dependency_status, tier2_status"):
+        sc = status_counts.setdefault(r["run_id"], {})
+        sc[r["dependency_status"]] = sc.get(r["dependency_status"], 0) + r["n"]
+        if r["tier2_status"]:
+            tc = tier2_counts.setdefault(r["run_id"], {})
+            tc[r["tier2_status"]] = tc.get(r["tier2_status"], 0) + r["n"]
+    queue = review_queue(conn, sensitive_namespaces=sensitive_namespaces, now=now)
+    by_reason: dict[str, int] = {}
+    by_urgency: dict[str, int] = {}
+    pending_per_run: dict[str, int] = {}
+    for item in queue:
+        by_reason[item["reason_code"]] = by_reason.get(item["reason_code"], 0) + 1
+        by_urgency[item["urgency"]] = by_urgency.get(item["urgency"], 0) + 1
+        if item.get("run_id"):
+            pending_per_run[item["run_id"]] = pending_per_run.get(item["run_id"], 0) + 1
+    trials = []
+    for run_id, a in sorted(latest.items()):
+        official = _official_attempt(conn, run_id)
+        trials.append({
+            "run_id": run_id, "latest_attempt": a, "attempts": attempts_per_run[run_id],
+            "official_attempt_id": official, "dependency_status_counts": status_counts.get(run_id, {}),
+            "tier2_status_counts": tier2_counts.get(run_id, {}), "pending_review": pending_per_run.get(run_id, 0),
+        })
+    exceptions = list_exceptions(conn, now=now)
+    exc_counts: dict[str, int] = {}
+    for e in exceptions:
+        exc_counts[e["status"]] = exc_counts.get(e["status"], 0) + 1
+    jobs = list_jobs(conn)
+    job_counts = {"queued": sum(j["state"] == "QUEUED" for j in jobs), "running": sum(j["state"] == "RUNNING" for j in jobs)}
+    # attempt còn RUNNING nhưng không có job nào đang chạy -> tiến trình đã chết (SIGKILL, mất điện...).
+    # Không có job runner (chạy CLI tay) thì không suy ra được -> vẫn coi là đang chạy.
+    live_runs = {j["run_id"] for j in jobs if j["state"] == "RUNNING"} if jobs else {a["run_id"] for a in latest.values()}
+    for j in jobs:
+        if j["state"] == "RUNNING" and j["kind"] != "batch":
+            live_runs |= {a["run_id"] for a in latest.values()}
+    totals: dict[str, int] = {}
+    for sc in status_counts.values():
+        for k, v in sc.items():
+            totals[k] = totals.get(k, 0) + v
+    return {
+        "generated_at": now.isoformat(),
+        "trials": trials,
+        "dependency_status_totals": totals,
+        "review": {"total": len(queue), "by_reason": by_reason, "by_urgency": by_urgency},
+        "ops_alerts": len(ops_alerts(conn, error_streak_threshold=error_streak_threshold)),
+        "exceptions": exc_counts,
+        "blocked_flows": len(list_blocked_flows(conn)),
+        "unattributed_changes": len(list_config_changes(conn, now=now, unattributed_only=True)),
+        "running": [a for a in latest.values() if a["status"] == "RUNNING" and a["run_id"] in live_runs],
+        "interrupted": [a for a in latest.values() if a["status"] == "RUNNING" and a["run_id"] not in live_runs],
+        "jobs": job_counts,
+    }
+
+
+def list_agent_sessions(conn, run_id: Optional[str] = None) -> list[dict]:
+    """Danh sách phiên Tầng 2 kèm số vòng, lý do dừng của vòng cuối và cạnh tương ứng."""
+    sessions = _rows(conn.execute("SELECT * FROM agent_sessions ORDER BY session_started_at DESC"))
+    out = []
+    for s in sessions:
+        if run_id and not s["run_id"].startswith(f"{run_id}."):
+            continue
+        last = conn.execute("SELECT iteration, stopped_by, stop_reason FROM agent_rounds WHERE run_id = ? "
+                            "ORDER BY iteration DESC LIMIT 1", (s["run_id"],)).fetchone()
+        n_calls = conn.execute("SELECT COUNT(*), SUM(injection_flagged), SUM(status != 'OK') FROM trace_log "
+                               "WHERE run_id = ?", (s["run_id"],)).fetchone()
+        dep = conn.execute("SELECT id, run_id, dependency_status, tier2_status FROM dependency_evidence "
+                           "WHERE tier2_session_id = ? ORDER BY id DESC LIMIT 1", (s["run_id"],)).fetchone()
+        s.update(rounds=(last["iteration"] if last else 0), stopped_by=last["stopped_by"] if last else None,
+                 stop_reason=last["stop_reason"] if last else None, tool_calls=n_calls[0] or 0,
+                 injection_flags=n_calls[1] or 0, tool_errors=n_calls[2] or 0,
+                 evidence_id=dep["id"] if dep else None, trial_run_id=dep["run_id"] if dep else None,
+                 dependency_status=dep["dependency_status"] if dep else None,
+                 tier2_status=dep["tier2_status"] if dep else None)
+        out.append(s)
+    return out
+
+
+def config_trace(conn, evidence_id: int) -> Optional[dict]:
+    """Truy vết 1 cạnh: config_evidence -> từng evidence_ref -> item config nguyên văn (đã
+    redact) + candidate đã sinh ra từ item đó (DASHBOARD_DESIGN.md mục 7.1 tab "Truy vết cạnh")."""
+    row = conn.execute("SELECT * FROM dependency_evidence WHERE id = ?", (evidence_id,)).fetchone()
+    if row is None:
+        return None
+    dep = _row(row)
+    evidence = config_evidence_for(conn, dep)
+    for ev in evidence:
+        ids = [ref.get("item_id") for ref in (ev.get("evidence_refs") or []) if ref.get("item_id")]
+        marks = ", ".join("?" for _ in ids)
+        ev["raw_items"] = _rows(conn.execute(
+            f"SELECT * FROM config_raw_items WHERE run_id = ? AND item_id IN ({marks}) ORDER BY id",
+            [dep["attempt_id"], *ids])) if ids else []
+        ev["extractions"] = _rows(conn.execute(
+            f"SELECT * FROM config_extractions WHERE run_id = ? AND item_id IN ({marks}) ORDER BY id",
+            [dep["attempt_id"], *ids])) if ids else []
+    return {"dependency": dep, "config_evidence": evidence}
+
+
+def list_config_items(conn, attempt_id: str, funnel_status: Optional[str] = None) -> list[dict]:
+    sql = "SELECT * FROM config_raw_items WHERE run_id = ?"
+    params: list = [attempt_id]
+    if funnel_status:
+        sql += " AND funnel_status = ?"
+        params.append(funnel_status)
+    return _rows(conn.execute(sql + " ORDER BY id", params))
+
+
+def list_config_extractions(conn, attempt_id: str, validation_status: Optional[str] = None) -> list[dict]:
+    sql = "SELECT * FROM config_extractions WHERE run_id = ?"
+    params: list = [attempt_id]
+    if validation_status:
+        sql += " AND validation_status = ?"
+        params.append(validation_status)
+    return _rows(conn.execute(sql + " ORDER BY id", params))
+
+
+def list_traffic_series(conn, *, run_id: Optional[str] = None, attempt_id: Optional[str] = None,
+                        identity_key: Optional[str] = None, include_dropped: bool = False) -> dict:
+    """Series của 1 attempt (mặc định: attempt chính thức của trial). Trả kèm attempt đã dùng."""
+    if not attempt_id:
+        if not run_id:
+            return {"attempt_id": None, "series": []}
+        attempt_id = _official_attempt(conn, run_id)
+        if attempt_id is None:
+            return {"attempt_id": None, "series": []}
+    sql = "SELECT * FROM traffic_series WHERE attempt_id = ?"
+    params: list = [attempt_id]
+    if identity_key:
+        sql += " AND identity_key = ?"
+        params.append(identity_key)
+    if not include_dropped:
+        sql += " AND kept_for_trial = 1"
+    return {"attempt_id": attempt_id, "series": _rows(conn.execute(sql + " ORDER BY count DESC, id", params))}
+
+
+# ---------------------------------------------------------------------------
+# Điều khiển vận hành (giai đoạn 2) — job, cấu hình, snapshot
+# ---------------------------------------------------------------------------
+
+
+def list_jobs(conn, limit: int = 200) -> list[dict]:
+    """1 phần tử / job: trạng thái = sự kiện mới nhất; kèm thời điểm xếp hàng/bắt đầu/kết thúc và
+    các yêu cầu điều khiển (run_control)."""
+    events = _rows(conn.execute("SELECT * FROM run_jobs ORDER BY id"))
+    jobs: dict[str, dict] = {}
+    for e in events:
+        j = jobs.setdefault(e["job_id"], {"job_id": e["job_id"], "kind": e["kind"], "run_id": e["run_id"],
+                                          "params": e["params"], "requested_by": e["requested_by"],
+                                          "settings_version": e["settings_version"], "queued_at": e["at"],
+                                          "started_at": None, "finished_at": None, "pid": None, "exit_code": None,
+                                          "message": None, "events": []})
+        j["events"].append({"event": e["event"], "at": e["at"], "message": e["message"]})
+        j["state"] = e["event"]
+        if e["event"] == "RUNNING":
+            j["started_at"], j["pid"], j["command"] = e["at"], e["pid"], e["message"]
+        elif e["event"] != "QUEUED":
+            j["finished_at"], j["exit_code"], j["message"] = e["at"], e["exit_code"], e["message"]
+    for c in _rows(conn.execute("SELECT * FROM run_control ORDER BY id")):
+        if c["job_id"] in jobs:
+            jobs[c["job_id"]].setdefault("controls", []).append(c)
+    out = sorted(jobs.values(), key=lambda j: j["queued_at"], reverse=True)
+    for j in out:
+        j["result"] = ("SUCCESS" if j["state"] == "EXITED" and j["exit_code"] == 0 else
+                       "FAILED" if j["state"] == "EXITED" else j["state"])
+        if j["state"] == "EXITED" and (j.get("message") or "").startswith("dừng theo yêu cầu"):
+            j["result"] = "STOPPED"
+    return out[:limit]
+
+
+def current_settings(conn) -> Optional[dict]:
+    row = conn.execute("SELECT * FROM orchestration_settings ORDER BY version DESC LIMIT 1").fetchone()
+    if row is None:
+        return None
+    out = dict(row)
+    out["settings"] = json.loads(out["settings"])
+    return out
+
+
+def settings_history(conn) -> list[dict]:
+    rows = [dict(r) for r in conn.execute("SELECT * FROM orchestration_settings ORDER BY version DESC")]
+    for r in rows:
+        r["settings"] = json.loads(r["settings"])
+    return rows
+
+
+def list_snapshots(conn) -> list[dict]:
+    return _rows(conn.execute("SELECT * FROM data_snapshots ORDER BY created_at DESC"))
+
+
+def get_snapshot(conn, snapshot_id: str) -> Optional[dict]:
+    row = conn.execute("SELECT * FROM data_snapshots WHERE snapshot_id = ?", (snapshot_id,)).fetchone()
+    return _row(row) if row else None
