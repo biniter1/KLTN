@@ -1,0 +1,265 @@
+{
+ "config": "B0",
+ "groups": {
+  "R": 2,
+  "Q": 7,
+  "X": 0
+ },
+ "candidates": [
+  {
+   "source": "civet-worker",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "civet-worker",
+   "source_namespace": "shared-eval",
+   "destination": "shippingservice",
+   "destination_namespace": "shared-eval",
+   "port": 50051,
+   "protocol": "TCP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  },
+  {
+   "source": "gecko-worker",
+   "source_namespace": "shared-eval",
+   "destination": "currencyservice",
+   "destination_namespace": "shared-eval",
+   "port": 7000,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "gecko-worker",
+   "source_namespace": "shared-eval",
+   "destination": "urial-svc",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "lemur-svc",
+   "source_namespace": "shared-eval",
+   "destination": "serval-core",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "serval-core",
+   "source_namespace": "shared-eval",
+   "destination": "productcatalogservice",
+   "destination_namespace": "shared-eval",
+   "port": 3550,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "serval-core",
+   "source_namespace": "shared-eval",
+   "destination": "redis-store",
+   "destination_namespace": "shared-eval",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "urial-svc",
+   "source_namespace": "shared-eval",
+   "destination": "paymentservice",
+   "destination_namespace": "shared-eval",
+   "port": 50051,
+   "protocol": "TCP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "civet-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "civet-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "egret-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "gecko-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lemur-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "serval-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "urial-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 """Chỉ số đánh giá Tầng 2 v2 (TIER2_AGENT_V2.md mục 9.2) và khoảng tin cậy bootstrap theo cụm.
 
-Khớp cạnh theo (nguồn, đích, giao thức). Nhãn: DEP / ALLOW_NONDEP / NONE.
+Khớp cạnh theo cặp (nguồn, đích), như pair_key của Tầng 1. Nhãn: DEP / ALLOW_NONDEP / NONE.
 Ứng viên không có trong ground truth được đếm riêng (`outside_gt`), không bị bỏ đi âm thầm.
 """
 
@@ -27,7 +27,8 @@ class GTEdge:
 
     @property
     def key(self) -> tuple:
-        return (self.source, self.destination, self.protocol)
+        # theo cặp như pair_key của Tầng 1; giao thức chỉ để mô tả
+        return (self.source, self.destination)
 
 
 def assign(results: Iterable[PipelineResult], gt: list[GTEdge]) -> tuple[dict[tuple, str], list[tuple]]:
@@ -35,7 +36,7 @@ def assign(results: Iterable[PipelineResult], gt: list[GTEdge]) -> tuple[dict[tu
     groups: dict[tuple, str] = {}
     for res in results:
         for c in res.candidates:
-            groups[(c.source, c.destination, c.protocol)] = c.decision.group
+            groups[(c.source, c.destination)] = c.decision.group
     gt_keys = {g.key for g in gt}
     outside = [(k, v) for k, v in groups.items() if k not in gt_keys]
     return {g.key: groups.get(g.key, MISSING) for g in gt}, outside

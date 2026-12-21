@@ -1,0 +1,265 @@
+{
+ "config": "B0",
+ "groups": {
+  "R": 2,
+  "Q": 7,
+  "X": 0
+ },
+ "candidates": [
+  {
+   "source": "egret-agent",
+   "source_namespace": "shared-eval",
+   "destination": "tamarin-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  },
+  {
+   "source": "egret-agent",
+   "source_namespace": "shared-eval",
+   "destination": "yak-core",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "heron-api",
+   "source_namespace": "shared-eval",
+   "destination": "yak-core",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "magpie-hub",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "magpie-hub",
+   "source_namespace": "shared-eval",
+   "destination": "redis-store",
+   "destination_namespace": "shared-eval",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "tamarin-hub",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "TCP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  },
+  {
+   "source": "tamarin-hub",
+   "source_namespace": "shared-eval",
+   "destination": "currencyservice",
+   "destination_namespace": "shared-eval",
+   "port": 7000,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "magpie-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "yak-core",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "egret-agent",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "heron-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "magpie-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "ocelot-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tamarin-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "yak-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

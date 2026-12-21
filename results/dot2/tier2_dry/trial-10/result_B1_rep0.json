@@ -1,0 +1,634 @@
+{
+ "config": "B1",
+ "groups": {
+  "R": 8,
+  "Q": 1,
+  "X": 1
+ },
+ "candidates": [
+  {
+   "source": "lynx-api",
+   "source_namespace": "shared-eval",
+   "destination": "otter-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:16",
+     "E3: hàm `run_check_profiles` được đăng ký bằng decorator `@job('c5')`",
+     "E4: Service `otter-worker.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "otter-worker",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lynx-api:main.py:16"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:16"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_check_profiles` được đăng ký bằng decorator `@job('c5')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `otter-worker.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lynx-api",
+   "source_namespace": "shared-eval",
+   "destination": "walrus-agent",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "X",
+    "reasons": [
+     "code chết: module `legacy.old_walrus_agent` không được import từ điểm vào (main)",
+     "không có traffic trong cửa sổ"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "walrus-agent",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lynx-api:legacy/old_walrus_agent.py:10"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở legacy/old_walrus_agent.py:10"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_walrus_agent` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `walrus-agent.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lynx-core",
+   "source_namespace": "shared-eval",
+   "destination": "walrus-agent",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n1')`",
+     "E4: Service `walrus-agent.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "walrus-agent",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lynx-core:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `walrus-agent.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "otter-worker",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:22",
+     "E3: hàm `load_ledger` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`",
+     "E4: Service `cartservice.shared-eval` có cổng 7070"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "cartservice",
+      7070,
+      "GRPC"
+     ],
+     "site_ids": [
+      "otter-worker:main.py:22"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:22"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `load_ledger` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `cartservice.shared-eval` có cổng 7070"
+     }
+    }
+   ]
+  },
+  {
+   "source": "otter-worker",
+   "source_namespace": "shared-eval",
+   "destination": "recommendationservice",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:27",
+     "E3: hàm `fetch_inventory` được đăng ký bằng decorator `@job('c8')`",
+     "E4: Service `recommendationservice.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "recommendationservice",
+      8080,
+      "GRPC"
+     ],
+     "site_ids": [
+      "otter-worker:main.py:27"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:27"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `fetch_inventory` được đăng ký bằng decorator `@job('c8')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `recommendationservice.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "serval-api",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:24",
+     "E3: hàm `run_load_quotes` được đăng ký bằng decorator `@job('c3', schedule='quarterly')`",
+     "E4: Service `adservice.shared-eval` có cổng 9555"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "adservice",
+      9555,
+      "GRPC"
+     ],
+     "site_ids": [
+      "serval-api:main.py:24"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:24"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_load_quotes` được đăng ký bằng decorator `@job('c3', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `adservice.shared-eval` có cổng 9555"
+     }
+    }
+   ]
+  },
+  {
+   "source": "serval-api",
+   "source_namespace": "shared-eval",
+   "destination": "shippingservice",
+   "destination_namespace": "shared-eval",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:28",
+     "E3: hàm `run_push_profiles` được đăng ký bằng decorator `@job('c4')`",
+     "E4: Service `shippingservice.shared-eval` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "shippingservice",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "serval-api:main.py:28"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:28"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_push_profiles` được đăng ký bằng decorator `@job('c4')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `shippingservice.shared-eval` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "lynx-api",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n2')`",
+     "E4: Service `lynx-api.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "lynx-api",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "serval-hub:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `lynx-api.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "walrus-agent",
+   "source_namespace": "shared-eval",
+   "destination": "emailservice",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "mâu thuẫn: có traffic nhưng đồ thị tĩnh báo code chết (module `legacy.old_emailservice` không được import từ điểm vào (main))"
+    ],
+    "flags": [
+     "traffic_contradicts_code"
+    ]
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "emailservice",
+      5000,
+      "GRPC"
+     ],
+     "site_ids": [
+      "walrus-agent:legacy/old_emailservice.py:17"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở legacy/old_emailservice.py:17"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_emailservice` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `emailservice.shared-eval` có cổng 5000"
+     }
+    }
+   ]
+  },
+  {
+   "source": "walrus-agent",
+   "source_namespace": "shared-eval",
+   "destination": "postgres-store",
+   "destination_namespace": "shared-eval",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `psycopg.connect` ở main.py:16",
+     "E3: hàm `run_export_catalog` được đăng ký bằng decorator `@job('c1')`",
+     "E4: Service `postgres-store.shared-eval` có cổng 5432"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "postgres-store",
+      5432,
+      "TCP"
+     ],
+     "site_ids": [
+      "walrus-agent:main.py:16"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`psycopg.connect` ở main.py:16"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_export_catalog` được đăng ký bằng decorator `@job('c1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `postgres-store.shared-eval` có cổng 5432"
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "lynx-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lynx-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "otter-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "serval-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "serval-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "walrus-agent",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

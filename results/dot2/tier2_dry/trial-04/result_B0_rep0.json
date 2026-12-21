@@ -1,0 +1,265 @@
+{
+ "config": "B0",
+ "groups": {
+  "R": 2,
+  "Q": 7,
+  "X": 0
+ },
+ "candidates": [
+  {
+   "source": "lemur-api",
+   "source_namespace": "shared-eval",
+   "destination": "quokka-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "lynx-worker",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "lynx-worker",
+   "source_namespace": "shared-eval",
+   "destination": "vole-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "quokka-worker",
+   "source_namespace": "shared-eval",
+   "destination": "postgres-store",
+   "destination_namespace": "shared-eval",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "quokka-worker",
+   "source_namespace": "shared-eval",
+   "destination": "vole-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "tapir-worker",
+   "source_namespace": "shared-eval",
+   "destination": "lynx-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "tapir-worker",
+   "source_namespace": "shared-eval",
+   "destination": "recommendationservice",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "TCP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "vole-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "vole-hub",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "TCP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "lemur-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lynx-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "quokka-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tapir-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tapir-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "vole-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

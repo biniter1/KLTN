@@ -367,3 +367,14 @@ def test_istio_canonical_name_used_as_source(tmp_path):
     r = run_pipeline("B1", [sc], t1, cluster)
     assert [(c.source, c.destination, sorted(c.origins)) for c in r.candidates] == [
         ("vmagent", "pay", ["static", "traffic"])]
+
+
+def test_config_only_tier1_candidate_merges_with_static_edge_of_other_protocol(world):
+    """21/12 (dữ liệu thật): config evidence không biết giao thức -> Tầng 1 ghi TCP; cạnh code là
+    GRPC. Phải là 1 ứng viên (khoá theo cặp), giao thức lấy theo code, không câu hỏi EDGE_CHECK thừa."""
+    sc, cluster = world
+    t1 = [Tier1Candidate("svc-a", NS, "cart", NS, 7070, "TCP", "NOT_OBSERVED", traffic_seen=False, has_config=True)]
+    r = run_pipeline("B1", [sc], t1, cluster)
+    cart = [c for c in r.candidates if c.destination == "cart"]
+    assert len(cart) == 1 and cart[0].protocol == "HTTP" and cart[0].origins == {"config", "static"}
+    assert not any(q.kind == Q_EDGE_CHECK for q in r.questions)

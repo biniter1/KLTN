@@ -1,0 +1,527 @@
+{
+  "trial_id": "trial-15",
+  "export_format": 2,
+  "traffic_series": [
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "tamarin-svc",
+      "source_service_account": "tamarin-svc",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "adservice",
+      "destination_service_account": "adservice",
+      "destination_service_ref": {
+        "service_name": "adservice",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "GRPC",
+      "port": 9555,
+      "path": "/hipstershop.AdService/GetAds",
+      "count": 192,
+      "distinct_days": 1,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-17"
+      ],
+      "flags": [],
+      "destination_service_host": "adservice.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "urial-agent",
+      "source_service_account": "urial-agent",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "cartservice",
+      "destination_service_account": "cartservice",
+      "destination_service_ref": {
+        "service_name": "cartservice",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "GRPC",
+      "port": 7070,
+      "path": "/hipstershop.CartService/GetCart",
+      "count": 150,
+      "distinct_days": 2,
+      "last_seen_days_ago": 3.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-14"
+      ],
+      "flags": [],
+      "destination_service_host": "cartservice.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "yak-hub",
+      "source_service_account": "yak-hub",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "frontend",
+      "destination_service_account": "frontend",
+      "destination_service_ref": {
+        "service_name": "frontend",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/product/OLJCESPC7Z",
+      "count": 5,
+      "distinct_days": 1,
+      "last_seen_days_ago": 5.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-12"
+      ],
+      "flags": [],
+      "destination_service_host": "frontend.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "marten-hub",
+      "source_service_account": "marten-hub",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "lynx-hub",
+      "destination_service_account": "lynx-hub",
+      "destination_service_ref": {
+        "service_name": "lynx-hub",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/healthz",
+      "count": 60479,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [
+        "probe_path"
+      ],
+      "destination_service_host": "lynx-hub.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "urial-agent",
+      "source_service_account": "urial-agent",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "tamarin-svc",
+      "destination_service_account": "tamarin-svc",
+      "destination_service_ref": {
+        "service_name": "tamarin-svc",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/api/v1/items",
+      "count": 524122,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [],
+      "destination_service_host": "tamarin-svc.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "vmagent",
+      "source_service_account": "ibis-worker",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "urial-agent",
+      "destination_service_account": "urial-agent",
+      "destination_service_ref": {
+        "service_name": "urial-agent",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/metrics",
+      "count": 60479,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [
+        "verified_monitoring"
+      ],
+      "destination_service_host": "urial-agent.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "tamarin-svc",
+      "source_service_account": "tamarin-svc",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "redis-store",
+      "destination_service_account": "redis-store",
+      "destination_service_ref": {
+        "service_name": "redis-store",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "TCP",
+      "port": 6379,
+      "path": null,
+      "count": 70559,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [],
+      "destination_service_host": "redis-store.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    }
+  ],
+  "series_daily_counts": [
+    {
+      "2026-12-17": 192.03333912137523
+    },
+    {
+      "2026-12-11": 75.0130230942872,
+      "2026-12-14": 75.0130230942872
+    },
+    {
+      "2026-12-12": 5.0021880087353585
+    },
+    {
+      "2026-12-11": 8640.500086820628,
+      "2026-12-12": 8640.500086820628,
+      "2026-12-13": 8640.500086820628,
+      "2026-12-14": 8640.500086820628,
+      "2026-12-15": 8640.500086820628,
+      "2026-12-16": 8639.499913179372,
+      "2026-12-17": 8639.499913179372
+    },
+    {
+      "2026-12-11": 74873.99895815246,
+      "2026-12-12": 74874.99913179371,
+      "2026-12-13": 74874.99913179371,
+      "2026-12-14": 74874.99913179371,
+      "2026-12-15": 74873.99895815246,
+      "2026-12-16": 74874.99913179371,
+      "2026-12-17": 74874.99913179371
+    },
+    {
+      "2026-12-11": 8640.500086820628,
+      "2026-12-12": 8640.500086820628,
+      "2026-12-13": 8640.500086820628,
+      "2026-12-14": 8640.500086820628,
+      "2026-12-15": 8639.499913179372,
+      "2026-12-16": 8639.499913179372,
+      "2026-12-17": 8639.499913179372
+    },
+    {
+      "2026-12-11": 10080.750130230943,
+      "2026-12-12": 10079.749956589685,
+      "2026-12-13": 10079.749956589685,
+      "2026-12-14": 10079.749956589685,
+      "2026-12-15": 10079.749956589685,
+      "2026-12-16": 10079.749956589685,
+      "2026-12-17": 10079.749956589685
+    }
+  ],
+  "config_evidence": [
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "lynx-hub",
+      "source_service_account": "lynx-hub",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "cartservice",
+      "destination_service_account": "cartservice",
+      "protocol": "TCP",
+      "port": 7070,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "cartservice",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "cartservice.shared-eval.svc.cluster.local",
+      "service_port": 7070,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i0663",
+          "source_kind": "env",
+          "container": "app",
+          "key": "CARTSERVICE_ENDPOINT",
+          "quote": "cartservice.shared-eval.svc.cluster.local:7070"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "tamarin-svc",
+      "source_service_account": "tamarin-svc",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "redis-store",
+      "destination_service_account": "redis-store",
+      "protocol": "tcp",
+      "port": 6379,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "redis-store",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "redis-store",
+      "service_port": 6379,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i1211",
+          "source_kind": "env",
+          "container": "app",
+          "key": "REDIS_STORE_ENDPOINT",
+          "quote": "redis://redis-store:6379/0"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "urial-agent",
+      "source_service_account": "urial-agent",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "tamarin-svc",
+      "destination_service_account": "tamarin-svc",
+      "protocol": "http",
+      "port": 8080,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "tamarin-svc",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "tamarin-svc",
+      "service_port": 8080,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i1302",
+          "source_kind": "env",
+          "container": "app",
+          "key": "TAMARIN_SVC_ENDPOINT",
+          "quote": "http://tamarin-svc:8080"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "yak-hub",
+      "source_service_account": "yak-hub",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "urial-agent",
+      "destination_service_account": "urial-agent",
+      "protocol": "http",
+      "port": 8080,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "urial-agent",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "urial-agent.shared-eval",
+      "service_port": 8080,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i1478",
+          "source_kind": "env",
+          "container": "app",
+          "key": "URIAL_AGENT_ADDR",
+          "quote": "http://urial-agent.shared-eval:8080"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    }
+  ],
+  "ground_truth": {
+    "shared-eval|lynx-hub|shared-eval|cartservice": false,
+    "shared-eval|lynx-hub|shared-eval|yak-hub": true,
+    "shared-eval|yak-hub|shared-eval|urial-agent": true,
+    "shared-eval|yak-hub|shared-eval|frontend": false,
+    "shared-eval|tamarin-svc|shared-eval|redis-store": true,
+    "shared-eval|tamarin-svc|shared-eval|adservice": true,
+    "shared-eval|urial-agent|shared-eval|cartservice": true,
+    "shared-eval|urial-agent|shared-eval|tamarin-svc": true
+  },
+  "ground_truth_labels": {
+    "shared-eval|lynx-hub|shared-eval|cartservice": {
+      "label": "NONE",
+      "archetype": "A6_STALE"
+    },
+    "shared-eval|lynx-hub|shared-eval|yak-hub": {
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE"
+    },
+    "shared-eval|yak-hub|shared-eval|urial-agent": {
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG"
+    },
+    "shared-eval|yak-hub|shared-eval|frontend": {
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS"
+    },
+    "shared-eval|tamarin-svc|shared-eval|redis-store": {
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP"
+    },
+    "shared-eval|tamarin-svc|shared-eval|adservice": {
+      "label": "DEP",
+      "archetype": "A3_SPARSE"
+    },
+    "shared-eval|urial-agent|shared-eval|cartservice": {
+      "label": "DEP",
+      "archetype": "A3_SPARSE"
+    },
+    "shared-eval|urial-agent|shared-eval|tamarin-svc": {
+      "label": "DEP",
+      "archetype": "A1_STRONG"
+    },
+    "shared-eval|marten-hub|shared-eval|lynx-hub": {
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH"
+    },
+    "shared-eval|vmagent|shared-eval|urial-agent": {
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR"
+    }
+  },
+  "canonical_names": {
+    "narwhal-core": "vmagent",
+    "civet-agent": "vmagent",
+    "otter-hub": "vmagent",
+    "tapir-hub": "vmagent",
+    "ocelot-svc": "vmagent",
+    "kiwi-worker": "vmagent",
+    "egret-worker": "vmagent",
+    "urial-worker": "vmagent",
+    "tamarin-agent": "vmagent",
+    "serval-hub": "vmagent",
+    "magpie-core": "vmagent",
+    "gibbon-svc": "vmagent",
+    "marten-api": "vmagent",
+    "urial-core": "vmagent",
+    "ibis-worker": "vmagent"
+  },
+  "scrape_gap": {
+    "has_gap": false,
+    "affected_targets": []
+  }
+}

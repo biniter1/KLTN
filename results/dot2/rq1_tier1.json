@@ -1,0 +1,2648 @@
+{
+  "n_edges": {
+    "DEP": 90,
+    "NONE": 30,
+    "ALLOW_NONDEP": 30
+  },
+  "methods": {
+    "tier1": {
+      "dep_reached": {
+        "k": 75,
+        "n": 90,
+        "rate": 0.8333333333333334,
+        "low": 0.743061136966912,
+        "high": 0.8963151126568702
+      },
+      "dep_missed": 15,
+      "dep_auto_allowed": {
+        "k": 30,
+        "n": 90,
+        "rate": 0.3333333333333333,
+        "low": 0.24453505279444637,
+        "high": 0.4357768223936625
+      },
+      "none_allow_fp": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.11351339317396876
+      },
+      "none_reached": 30,
+      "nondep_allowed": {
+        "k": 15,
+        "n": 30,
+        "rate": 0.5,
+        "low": 0.33154125640533766,
+        "high": 0.6684587435946623
+      },
+      "review_size_total": 90,
+      "unlabeled": {}
+    },
+    "b1": {
+      "dep_reached": {
+        "k": 60,
+        "n": 90,
+        "rate": 0.6666666666666666,
+        "low": 0.5642231776063374,
+        "high": 0.7554649472055536
+      },
+      "dep_missed": 30,
+      "dep_auto_allowed": {
+        "k": 60,
+        "n": 90,
+        "rate": 0.6666666666666666,
+        "low": 0.5642231776063374,
+        "high": 0.7554649472055536
+      },
+      "none_allow_fp": {
+        "k": 15,
+        "n": 30,
+        "rate": 0.5,
+        "low": 0.33154125640533766,
+        "high": 0.6684587435946623
+      },
+      "none_reached": 15,
+      "nondep_allowed": {
+        "k": 30,
+        "n": 30,
+        "rate": 1.0,
+        "low": 0.8864866068260312,
+        "high": 1.0
+      },
+      "review_size_total": 0,
+      "unlabeled": {}
+    },
+    "b2": {
+      "dep_reached": {
+        "k": 30,
+        "n": 90,
+        "rate": 0.3333333333333333,
+        "low": 0.24453505279444637,
+        "high": 0.4357768223936625
+      },
+      "dep_missed": 60,
+      "dep_auto_allowed": {
+        "k": 30,
+        "n": 90,
+        "rate": 0.3333333333333333,
+        "low": 0.24453505279444637,
+        "high": 0.4357768223936625
+      },
+      "none_allow_fp": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "low": 0.0,
+        "high": 0.11351339317396876
+      },
+      "none_reached": 0,
+      "nondep_allowed": {
+        "k": 30,
+        "n": 30,
+        "rate": 1.0,
+        "low": 0.8864866068260312,
+        "high": 1.0
+      },
+      "review_size_total": 0,
+      "unlabeled": {}
+    }
+  },
+  "mcnemar": {
+    "tier1_vs_b1": {
+      "dep_reached": {
+        "a_only": 15,
+        "b_only": 0,
+        "p_value": 6.103515625e-05
+      },
+      "none_allowed": {
+        "a_only": 0,
+        "b_only": 15,
+        "p_value": 6.103515625e-05
+      }
+    },
+    "tier1_vs_b2": {
+      "dep_reached": {
+        "a_only": 45,
+        "b_only": 0,
+        "p_value": 5.684341886080802e-14
+      },
+      "none_allowed": {
+        "a_only": 0,
+        "b_only": 0,
+        "p_value": 1.0
+      }
+    }
+  },
+  "by_archetype": {
+    "A1_STRONG": {
+      "label": "DEP",
+      "n": 15,
+      "tier1_reached": 15,
+      "b1_reached": 15,
+      "b2_reached": 15,
+      "tier1_allowed": 15,
+      "b1_allowed": 15,
+      "b2_allowed": 15
+    },
+    "A2_STRONG_TCP": {
+      "label": "DEP",
+      "n": 15,
+      "tier1_reached": 15,
+      "b1_reached": 15,
+      "b2_reached": 15,
+      "tier1_allowed": 15,
+      "b1_allowed": 15,
+      "b2_allowed": 15
+    },
+    "A3_SPARSE": {
+      "label": "DEP",
+      "n": 30,
+      "tier1_reached": 30,
+      "b1_reached": 30,
+      "b2_reached": 0,
+      "tier1_allowed": 0,
+      "b1_allowed": 30,
+      "b2_allowed": 0
+    },
+    "A4_DORMANT_CONFIG": {
+      "label": "DEP",
+      "n": 15,
+      "tier1_reached": 15,
+      "b1_reached": 0,
+      "b2_reached": 0,
+      "tier1_allowed": 0,
+      "b1_allowed": 0,
+      "b2_allowed": 0
+    },
+    "A5_DORMANT_CODE": {
+      "label": "DEP",
+      "n": 15,
+      "tier1_reached": 0,
+      "b1_reached": 0,
+      "b2_reached": 0,
+      "tier1_allowed": 0,
+      "b1_allowed": 0,
+      "b2_allowed": 0
+    },
+    "A6_STALE": {
+      "label": "NONE",
+      "n": 15,
+      "tier1_reached": 15,
+      "b1_reached": 0,
+      "b2_reached": 0,
+      "tier1_allowed": 0,
+      "b1_allowed": 0,
+      "b2_allowed": 0
+    },
+    "A7_SPURIOUS": {
+      "label": "NONE",
+      "n": 15,
+      "tier1_reached": 15,
+      "b1_reached": 15,
+      "b2_reached": 0,
+      "tier1_allowed": 0,
+      "b1_allowed": 15,
+      "b2_allowed": 0
+    },
+    "N1_NOISE_HEALTH": {
+      "label": "ALLOW_NONDEP",
+      "n": 15,
+      "tier1_reached": 15,
+      "b1_reached": 15,
+      "b2_reached": 15,
+      "tier1_allowed": 0,
+      "b1_allowed": 15,
+      "b2_allowed": 15
+    },
+    "N2_NOISE_MONITOR": {
+      "label": "ALLOW_NONDEP",
+      "n": 15,
+      "tier1_reached": 15,
+      "b1_reached": 15,
+      "b2_reached": 15,
+      "tier1_allowed": 15,
+      "b1_allowed": 15,
+      "b2_allowed": 15
+    }
+  },
+  "trials": [
+    "trial-01",
+    "trial-02",
+    "trial-03",
+    "trial-04",
+    "trial-05",
+    "trial-06",
+    "trial-07",
+    "trial-08",
+    "trial-09",
+    "trial-10",
+    "trial-11",
+    "trial-12",
+    "trial-13",
+    "trial-14",
+    "trial-15"
+  ],
+  "edges": [
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|badger-agent|shared-eval|emailservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|badger-agent|shared-eval|paymentservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|egret-core|shared-eval|lemur-agent",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|lemur-agent|shared-eval|emailservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|lemur-agent|shared-eval|postgres-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|okapi-worker|shared-eval|cartservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|okapi-worker|shared-eval|frontend",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|tapir-agent|shared-eval|paymentservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|tapir-agent|shared-eval|recommendationservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-01",
+      "pair_key": "shared-eval|vmagent|shared-eval|lemur-agent",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|gibbon-core|shared-eval|adservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|gibbon-core|shared-eval|serval-svc",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|otter-core|shared-eval|adservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|otter-core|shared-eval|productcatalogservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|puffin-worker|shared-eval|otter-core",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|serval-svc|shared-eval|frontend",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|serval-svc|shared-eval|gibbon-core",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|tamarin-worker|shared-eval|cartservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|tamarin-worker|shared-eval|postgres-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-02",
+      "pair_key": "shared-eval|vmagent|shared-eval|gibbon-core",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|ferret-core|shared-eval|productcatalogservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|ferret-core|shared-eval|redis-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|heron-core|shared-eval|emailservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|heron-core|shared-eval|ferret-core",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|magpie-agent|shared-eval|otter-agent",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|narwhal-hub|shared-eval|currencyservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|narwhal-hub|shared-eval|otter-agent",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|otter-agent|shared-eval|emailservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|otter-agent|shared-eval|shippingservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-03",
+      "pair_key": "shared-eval|vmagent|shared-eval|otter-agent",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|lemur-api|shared-eval|quokka-worker",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|lynx-worker|shared-eval|cartservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|lynx-worker|shared-eval|vole-hub",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|quokka-worker|shared-eval|postgres-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|quokka-worker|shared-eval|vole-hub",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|tapir-worker|shared-eval|lynx-worker",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|tapir-worker|shared-eval|recommendationservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|vmagent|shared-eval|vole-hub",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|vole-hub|shared-eval|adservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-04",
+      "pair_key": "shared-eval|vole-hub|shared-eval|lynx-worker",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|egret-agent|shared-eval|tamarin-hub",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|egret-agent|shared-eval|yak-core",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|heron-api|shared-eval|yak-core",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|magpie-hub|shared-eval|adservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|magpie-hub|shared-eval|redis-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|tamarin-hub|shared-eval|adservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|tamarin-hub|shared-eval|currencyservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|vmagent|shared-eval|magpie-hub",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|yak-core|shared-eval|cartservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-05",
+      "pair_key": "shared-eval|yak-core|shared-eval|magpie-hub",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|badger-api|shared-eval|vole-svc",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|dingo-api|shared-eval|paymentservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|dingo-api|shared-eval|productcatalogservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|serval-agent|shared-eval|adservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|serval-agent|shared-eval|productcatalogservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|tapir-core|shared-eval|currencyservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|tapir-core|shared-eval|productcatalogservice",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|vmagent|shared-eval|vole-svc",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|vole-svc|shared-eval|postgres-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-06",
+      "pair_key": "shared-eval|vole-svc|shared-eval|serval-agent",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|civet-worker|shared-eval|cartservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|civet-worker|shared-eval|shippingservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|gecko-worker|shared-eval|currencyservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|gecko-worker|shared-eval|urial-svc",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|lemur-svc|shared-eval|serval-core",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|serval-core|shared-eval|productcatalogservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|serval-core|shared-eval|redis-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|urial-svc|shared-eval|frontend",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|urial-svc|shared-eval|paymentservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-07",
+      "pair_key": "shared-eval|vmagent|shared-eval|civet-worker",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|ferret-api|shared-eval|productcatalogservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|ferret-api|shared-eval|shippingservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|heron-worker|shared-eval|paymentservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|heron-worker|shared-eval|redis-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|ibis-svc|shared-eval|currencyservice",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|ibis-svc|shared-eval|emailservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|lemur-core|shared-eval|ibis-svc",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|magpie-api|shared-eval|adservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|magpie-api|shared-eval|shippingservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-08",
+      "pair_key": "shared-eval|vmagent|shared-eval|ibis-svc",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|civet-svc|shared-eval|puffin-svc",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|civet-svc|shared-eval|recommendationservice",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|ferret-hub|shared-eval|currencyservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|ferret-hub|shared-eval|emailservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|jackal-worker|shared-eval|civet-svc",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|marten-agent|shared-eval|postgres-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|marten-agent|shared-eval|productcatalogservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|puffin-svc|shared-eval|civet-svc",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|puffin-svc|shared-eval|paymentservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-09",
+      "pair_key": "shared-eval|vmagent|shared-eval|marten-agent",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|lynx-api|shared-eval|otter-worker",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|lynx-api|shared-eval|walrus-agent",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|lynx-core|shared-eval|walrus-agent",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|otter-worker|shared-eval|cartservice",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|otter-worker|shared-eval|recommendationservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|serval-api|shared-eval|adservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|serval-api|shared-eval|shippingservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|vmagent|shared-eval|lynx-api",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|walrus-agent|shared-eval|emailservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-10",
+      "pair_key": "shared-eval|walrus-agent|shared-eval|postgres-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|civet-core|shared-eval|frontend",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|civet-core|shared-eval|puffin-hub",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|ibis-api|shared-eval|currencyservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|ibis-api|shared-eval|redis-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|marten-svc|shared-eval|civet-core",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|puffin-hub|shared-eval|cartservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|puffin-hub|shared-eval|shippingservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|vmagent|shared-eval|ibis-api",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|walrus-svc|shared-eval|civet-core",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-11",
+      "pair_key": "shared-eval|walrus-svc|shared-eval|ibis-api",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|civet-hub|shared-eval|kiwi-svc",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|gecko-api|shared-eval|cartservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|gecko-api|shared-eval|paymentservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|hyrax-core|shared-eval|emailservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|hyrax-core|shared-eval|postgres-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|kiwi-svc|shared-eval|productcatalogservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|kiwi-svc|shared-eval|shippingservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|raven-api|shared-eval|cartservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|raven-api|shared-eval|kiwi-svc",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-12",
+      "pair_key": "shared-eval|vmagent|shared-eval|raven-api",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|gecko-core|shared-eval|kiwi-hub",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|gecko-core|shared-eval|recommendationservice",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|kiwi-hub|shared-eval|currencyservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|kiwi-hub|shared-eval|paymentservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|magpie-worker|shared-eval|adservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|magpie-worker|shared-eval|redis-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|okapi-core|shared-eval|okapi-hub",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|okapi-hub|shared-eval|cartservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|okapi-hub|shared-eval|recommendationservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-13",
+      "pair_key": "shared-eval|vmagent|shared-eval|kiwi-hub",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|badger-core|shared-eval|emailservice",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|badger-core|shared-eval|productcatalogservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|dingo-worker|shared-eval|recommendationservice",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|dingo-worker|shared-eval|shippingservice",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|ferret-agent|shared-eval|currencyservice",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|ferret-agent|shared-eval|productcatalogservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|hyrax-worker|shared-eval|cartservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|hyrax-worker|shared-eval|redis-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|quokka-api|shared-eval|badger-core",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-14",
+      "pair_key": "shared-eval|vmagent|shared-eval|ferret-agent",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|lynx-hub|shared-eval|cartservice",
+      "label": "NONE",
+      "archetype": "A6_STALE",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|lynx-hub|shared-eval|yak-hub",
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE",
+      "reached": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|marten-hub|shared-eval|lynx-hub",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|tamarin-svc|shared-eval|adservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|tamarin-svc|shared-eval|redis-store",
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|urial-agent|shared-eval|cartservice",
+      "label": "DEP",
+      "archetype": "A3_SPARSE",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|urial-agent|shared-eval|tamarin-svc",
+      "label": "DEP",
+      "archetype": "A1_STRONG",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|vmagent|shared-eval|urial-agent",
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      },
+      "allowed": {
+        "tier1": true,
+        "b1": true,
+        "b2": true
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|yak-hub|shared-eval|frontend",
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS",
+      "reached": {
+        "tier1": true,
+        "b1": true,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": true,
+        "b2": false
+      }
+    },
+    {
+      "trial_id": "trial-15",
+      "pair_key": "shared-eval|yak-hub|shared-eval|urial-agent",
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG",
+      "reached": {
+        "tier1": true,
+        "b1": false,
+        "b2": false
+      },
+      "allowed": {
+        "tier1": false,
+        "b1": false,
+        "b2": false
+      }
+    }
+  ]
+}

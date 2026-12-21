@@ -53,7 +53,7 @@ def collect(run_dir: Path) -> dict[tuple[str, int], dict]:
         data = json.loads(f.read_text(encoding="utf-8"))
         slot = out.setdefault((cfg, rep), {"groups": {}, "open": 0})
         for c in data["candidates"]:
-            slot["groups"][(c["source"], c["destination"], c["protocol"])] = c["decision"]["group"]
+            slot["groups"][(c["source"], c["destination"])] = c["decision"]["group"]
         slot["open"] += len(data.get("open_questions", []))
     return out
 

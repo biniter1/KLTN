@@ -1,0 +1,634 @@
+{
+ "config": "B1",
+ "groups": {
+  "R": 8,
+  "Q": 1,
+  "X": 1
+ },
+ "candidates": [
+  {
+   "source": "civet-core",
+   "source_namespace": "shared-eval",
+   "destination": "frontend",
+   "destination_namespace": "shared-eval",
+   "port": 80,
+   "protocol": "HTTP",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "X",
+    "reasons": [
+     "code chết: module `legacy.old_frontend` không được import từ điểm vào (main)",
+     "không có traffic trong cửa sổ"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "frontend",
+      80,
+      "HTTP"
+     ],
+     "site_ids": [
+      "civet-core:legacy/old_frontend.py:10"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở legacy/old_frontend.py:10"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_frontend` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `frontend.shared-eval` có cổng 80"
+     }
+    }
+   ]
+  },
+  {
+   "source": "civet-core",
+   "source_namespace": "shared-eval",
+   "destination": "puffin-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:16",
+     "E3: hàm `run_push_quotes` được đăng ký bằng decorator `@job('c6')`",
+     "E4: Service `puffin-hub.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "puffin-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "civet-core:main.py:16"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:16"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_push_quotes` được đăng ký bằng decorator `@job('c6')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `puffin-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "ibis-api",
+   "source_namespace": "shared-eval",
+   "destination": "currencyservice",
+   "destination_namespace": "shared-eval",
+   "port": 7000,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:25",
+     "E3: hàm `run_check_ledger` được đăng ký bằng decorator `@job('c1')`",
+     "E4: Service `currencyservice.shared-eval` có cổng 7000"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "currencyservice",
+      7000,
+      "GRPC"
+     ],
+     "site_ids": [
+      "ibis-api:main.py:25"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:25"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_check_ledger` được đăng ký bằng decorator `@job('c1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `currencyservice.shared-eval` có cổng 7000"
+     }
+    }
+   ]
+  },
+  {
+   "source": "ibis-api",
+   "source_namespace": "shared-eval",
+   "destination": "redis-store",
+   "destination_namespace": "shared-eval",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `redis.Redis.from_url` ở main.py:29",
+     "E3: hàm `run_refresh_profiles` được đăng ký bằng decorator `@job('c2')`",
+     "E4: Service `redis-store.shared-eval` có cổng 6379"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "redis-store",
+      6379,
+      "TCP"
+     ],
+     "site_ids": [
+      "ibis-api:main.py:29"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`redis.Redis.from_url` ở main.py:29"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_refresh_profiles` được đăng ký bằng decorator `@job('c2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `redis-store.shared-eval` có cổng 6379"
+     }
+    }
+   ]
+  },
+  {
+   "source": "marten-svc",
+   "source_namespace": "shared-eval",
+   "destination": "civet-core",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n1')`",
+     "E4: Service `civet-core.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "civet-core",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "marten-svc:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `civet-core.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "puffin-hub",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "mâu thuẫn: có traffic nhưng đồ thị tĩnh báo code chết (module `legacy.old_cartservice` không được import từ điểm vào (main))"
+    ],
+    "flags": [
+     "traffic_contradicts_code"
+    ]
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "cartservice",
+      7070,
+      "GRPC"
+     ],
+     "site_ids": [
+      "puffin-hub:legacy/old_cartservice.py:17"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở legacy/old_cartservice.py:17"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_cartservice` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `cartservice.shared-eval` có cổng 7070"
+     }
+    }
+   ]
+  },
+  {
+   "source": "puffin-hub",
+   "source_namespace": "shared-eval",
+   "destination": "shippingservice",
+   "destination_namespace": "shared-eval",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:24",
+     "E3: hàm `check_rates` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`",
+     "E4: Service `shippingservice.shared-eval` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "shippingservice",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "puffin-hub:main.py:24"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:24"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `check_rates` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `shippingservice.shared-eval` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "ibis-api",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n2')`",
+     "E4: Service `ibis-api.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "ibis-api",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "magpie-core:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `ibis-api.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "walrus-svc",
+   "source_namespace": "shared-eval",
+   "destination": "civet-core",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:21",
+     "E3: hàm `run_sync_items` được đăng ký bằng decorator `@job('c4')`",
+     "E4: Service `civet-core.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "civet-core",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "walrus-svc:main.py:21"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:21"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_sync_items` được đăng ký bằng decorator `@job('c4')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `civet-core.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "walrus-svc",
+   "source_namespace": "shared-eval",
+   "destination": "ibis-api",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:17",
+     "E3: hàm `run_fetch_profiles` được đăng ký bằng decorator `@job('c3', schedule='quarterly')`",
+     "E4: Service `ibis-api.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "ibis-api",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "walrus-svc:main.py:17"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:17"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_fetch_profiles` được đăng ký bằng decorator `@job('c3', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `ibis-api.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "civet-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "ibis-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "magpie-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "marten-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "puffin-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "walrus-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

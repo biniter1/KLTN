@@ -1,0 +1,48 @@
+nohup: ignoring input
+/usr/lib/python3/dist-packages/requests/__init__.py:87: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (4.0.0) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({}) doesn't match a supported "
+Prometheus Server is Ready.
+
+/usr/lib/python3/dist-packages/requests/__init__.py:87: RequestsDependencyWarning: urllib3 (2.8.1) or chardet (4.0.0) doesn't match a supported version!
+  warnings.warn("urllib3 ({}) or chardet ({}) doesn't match a supported "
+/home/ubuntu/.local/lib/python3.10/site-packages/urllib3/poolmanager.py:342: FutureWarning: The 'strict' parameter is no longer needed on Python 3+. This will raise an error in urllib3 v3.0.
+  warnings.warn(
+Cửa sổ traffic: 7 ngày kết thúc tại 2026-12-17T23:59:59+00:00
+Tên canonical Istio khác tên workload: 15 service (['vmagent']); gán trial theo service account, GT đổi theo tên Istio.
+[shared-eval] Đọc config evidence từ cluster thật (1 LẦN, dùng chung cho 15 virtual trial)...
+[shared-eval]   -> 79 config evidence record (TRƯỚC khi tách theo virtual trial)
+[shared-eval] Đọc traffic 7 ngày (1 LẦN, prometheus: http://localhost:9090)...
+[shared-eval]   -> 138 traffic series (TRƯỚC khi tách theo virtual trial), port: {'inferred_single_port': 138}, cạnh chỉ thấy qua log: 0
+[trial-01]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-01.json
+[trial-02]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-02.json
+[trial-03]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-03.json
+[trial-04]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-04.json
+[trial-05]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-05.json
+[trial-06]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-06.json
+[trial-07]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-07.json
+[trial-08]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-08.json
+[trial-09]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-09.json
+[trial-10]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-10.json
+[trial-11]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-11.json
+[trial-12]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-12.json
+[trial-13]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-13.json
+[trial-14]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-14.json
+[trial-15]   -> 7 traffic series, 4 config evidence (SAU khi tách). Đã ghi: /home/ubuntu/kltn/infra/trial_data_dot2/trial-15.json
+=== BẢNG KIỂM ===
+trial-01.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-02.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-03.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-04.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-05.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-06.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-07.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-08.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-09.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-10.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-11.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-12.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-13.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-14.json 7 series | 1 vmagent | 4 config | 10 nhãn
+trial-15.json 7 series | 1 vmagent | 4 config | 10 nhãn
+-rw-rw-r-- 1 ubuntu ubuntu 101K Dec 21 07:30 /home/ubuntu/dot2_data.tgz
+=== XONG ===

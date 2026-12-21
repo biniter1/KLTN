@@ -1,0 +1,527 @@
+{
+  "trial_id": "trial-09",
+  "export_format": 2,
+  "traffic_series": [
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "puffin-svc",
+      "source_service_account": "puffin-svc",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "civet-svc",
+      "destination_service_account": "civet-svc",
+      "destination_service_ref": {
+        "service_name": "civet-svc",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/api/v1/catalog",
+      "count": 216,
+      "distinct_days": 2,
+      "last_seen_days_ago": 1.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-13",
+        "2026-12-16"
+      ],
+      "flags": [],
+      "destination_service_host": "civet-svc.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "jackal-worker",
+      "source_service_account": "jackal-worker",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "civet-svc",
+      "destination_service_account": "civet-svc",
+      "destination_service_ref": {
+        "service_name": "civet-svc",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/healthz",
+      "count": 60479,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [
+        "probe_path"
+      ],
+      "destination_service_host": "civet-svc.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "ferret-hub",
+      "source_service_account": "ferret-hub",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "currencyservice",
+      "destination_service_account": "currencyservice",
+      "destination_service_ref": {
+        "service_name": "currencyservice",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "GRPC",
+      "port": 7000,
+      "path": "/hipstershop.CurrencyService/GetSupportedCurrencies",
+      "count": 423116,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 18,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [],
+      "destination_service_host": "currencyservice.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "ferret-hub",
+      "source_service_account": "ferret-hub",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "emailservice",
+      "destination_service_account": "emailservice",
+      "destination_service_ref": {
+        "service_name": "emailservice",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "GRPC",
+      "port": 8080,
+      "path": "/hipstershop.EmailService/SendOrderConfirmation",
+      "count": 9,
+      "distinct_days": 1,
+      "last_seen_days_ago": 5.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-12"
+      ],
+      "flags": [],
+      "destination_service_host": "emailservice.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "vmagent",
+      "source_service_account": "tamarin-agent",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "marten-agent",
+      "destination_service_account": "marten-agent",
+      "destination_service_ref": {
+        "service_name": "marten-agent",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/metrics",
+      "count": 60479,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [
+        "verified_monitoring"
+      ],
+      "destination_service_host": "marten-agent.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "marten-agent",
+      "source_service_account": "marten-agent",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "productcatalogservice",
+      "destination_service_account": "productcatalogservice",
+      "destination_service_ref": {
+        "service_name": "productcatalogservice",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "GRPC",
+      "port": 3550,
+      "path": "/hipstershop.ProductCatalogService/ListProducts",
+      "count": 160,
+      "distinct_days": 1,
+      "last_seen_days_ago": 4.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-13"
+      ],
+      "flags": [],
+      "destination_service_host": "productcatalogservice.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "marten-agent",
+      "source_service_account": "marten-agent",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "postgres-store",
+      "destination_service_account": "postgres-store",
+      "destination_service_ref": {
+        "service_name": "postgres-store",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "TCP",
+      "port": 5432,
+      "path": null,
+      "count": 181435,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [],
+      "destination_service_host": "postgres-store.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    }
+  ],
+  "series_daily_counts": [
+    {
+      "2026-12-13": 108.01875325577358,
+      "2026-12-16": 108.01875325577358
+    },
+    {
+      "2026-12-11": 8640.500086820628,
+      "2026-12-12": 8640.500086820628,
+      "2026-12-13": 8640.500086820628,
+      "2026-12-14": 8640.500086820628,
+      "2026-12-15": 8640.500086820628,
+      "2026-12-16": 8640.500086820628,
+      "2026-12-17": 8639.499913179372
+    },
+    {
+      "2026-12-11": 60440.4933306793,
+      "2026-12-12": 60454.49557214794,
+      "2026-12-13": 60449.49470394166,
+      "2026-12-14": 60457.49609307171,
+      "2026-12-15": 60432.49175204028,
+      "2026-12-16": 60434.4920993228,
+      "2026-12-17": 60446.49418301789
+    },
+    {
+      "2026-12-12": 9.003939588918676
+    },
+    {
+      "2026-12-11": 8640.500086820628,
+      "2026-12-12": 8640.500086820628,
+      "2026-12-13": 8640.500086820628,
+      "2026-12-14": 8640.500086820628,
+      "2026-12-15": 8640.500086820628,
+      "2026-12-16": 8639.499913179372,
+      "2026-12-17": 8639.499913179372
+    },
+    {
+      "2026-12-13": 160.02778260114604
+    },
+    {
+      "2026-12-11": 25919.49991317937,
+      "2026-12-12": 25919.49991317937,
+      "2026-12-13": 25919.49991317937,
+      "2026-12-14": 25919.49991317937,
+      "2026-12-15": 25918.499739538114,
+      "2026-12-16": 25919.49991317937,
+      "2026-12-17": 25919.49991317937
+    }
+  ],
+  "config_evidence": [
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "civet-svc",
+      "source_service_account": "civet-svc",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "puffin-svc",
+      "destination_service_account": "puffin-svc",
+      "protocol": "http",
+      "port": 8080,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "puffin-svc",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "puffin-svc",
+      "service_port": 8080,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i0116",
+          "source_kind": "env",
+          "container": "app",
+          "key": "PUFFIN_SVC_ADDR",
+          "quote": "http://puffin-svc:8080"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "ferret-hub",
+      "source_service_account": "ferret-hub",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "currencyservice",
+      "destination_service_account": "currencyservice",
+      "protocol": "TCP",
+      "port": 7000,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "currencyservice",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "currencyservice",
+      "service_port": 7000,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i0282",
+          "source_kind": "env",
+          "container": "app",
+          "key": "CURRENCYSERVICE_ENDPOINT",
+          "quote": "currencyservice:7000"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "marten-agent",
+      "source_service_account": "marten-agent",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "postgres-store",
+      "destination_service_account": "postgres-store",
+      "protocol": "tcp",
+      "port": 5432,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "postgres-store",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "postgres-store.shared-eval",
+      "service_port": 5432,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i0765",
+          "source_kind": "env",
+          "container": "app",
+          "key": "POSTGRES_STORE_ENDPOINT",
+          "quote": "postgresql://app@postgres-store.shared-eval:5432/app"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "puffin-svc",
+      "source_service_account": "puffin-svc",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "paymentservice",
+      "destination_service_account": "paymentservice",
+      "protocol": "TCP",
+      "port": 50051,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "paymentservice",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "paymentservice",
+      "service_port": 50051,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i1005",
+          "source_kind": "env",
+          "container": "app",
+          "key": "PAYMENTSERVICE_URL",
+          "quote": "paymentservice:50051"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    }
+  ],
+  "ground_truth": {
+    "shared-eval|ferret-hub|shared-eval|emailservice": false,
+    "shared-eval|ferret-hub|shared-eval|currencyservice": true,
+    "shared-eval|marten-agent|shared-eval|productcatalogservice": true,
+    "shared-eval|marten-agent|shared-eval|postgres-store": true,
+    "shared-eval|puffin-svc|shared-eval|paymentservice": false,
+    "shared-eval|puffin-svc|shared-eval|civet-svc": true,
+    "shared-eval|civet-svc|shared-eval|recommendationservice": true,
+    "shared-eval|civet-svc|shared-eval|puffin-svc": true
+  },
+  "ground_truth_labels": {
+    "shared-eval|ferret-hub|shared-eval|emailservice": {
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS"
+    },
+    "shared-eval|ferret-hub|shared-eval|currencyservice": {
+      "label": "DEP",
+      "archetype": "A1_STRONG"
+    },
+    "shared-eval|marten-agent|shared-eval|productcatalogservice": {
+      "label": "DEP",
+      "archetype": "A3_SPARSE"
+    },
+    "shared-eval|marten-agent|shared-eval|postgres-store": {
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP"
+    },
+    "shared-eval|puffin-svc|shared-eval|paymentservice": {
+      "label": "NONE",
+      "archetype": "A6_STALE"
+    },
+    "shared-eval|puffin-svc|shared-eval|civet-svc": {
+      "label": "DEP",
+      "archetype": "A3_SPARSE"
+    },
+    "shared-eval|civet-svc|shared-eval|recommendationservice": {
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE"
+    },
+    "shared-eval|civet-svc|shared-eval|puffin-svc": {
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG"
+    },
+    "shared-eval|jackal-worker|shared-eval|civet-svc": {
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH"
+    },
+    "shared-eval|vmagent|shared-eval|marten-agent": {
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR"
+    }
+  },
+  "canonical_names": {
+    "narwhal-core": "vmagent",
+    "civet-agent": "vmagent",
+    "otter-hub": "vmagent",
+    "tapir-hub": "vmagent",
+    "ocelot-svc": "vmagent",
+    "kiwi-worker": "vmagent",
+    "egret-worker": "vmagent",
+    "urial-worker": "vmagent",
+    "tamarin-agent": "vmagent",
+    "serval-hub": "vmagent",
+    "magpie-core": "vmagent",
+    "gibbon-svc": "vmagent",
+    "marten-api": "vmagent",
+    "urial-core": "vmagent",
+    "ibis-worker": "vmagent"
+  },
+  "scrape_gap": {
+    "has_gap": false,
+    "affected_targets": []
+  }
+}

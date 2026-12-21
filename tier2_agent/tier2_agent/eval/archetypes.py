@@ -29,11 +29,11 @@ def load_gt(gt_dir: str | Path, canonical=None) -> list[dict]:
 
 def match(result: PipelineResult, gt: list[dict]) -> tuple[dict[str, str], list]:
     """(edge_id -> nhóm R/Q/X hoặc MISSING, danh sách ứng viên ngoài GT)."""
-    by_key = {(c.source, c.destination, c.protocol): c for c in result.candidates}
+    by_key = {(c.source, c.destination): c for c in result.candidates}
     groups = {}
     gt_keys = set()
     for g in gt:
-        key = (g["source"], g["destination"], g["protocol"])
+        key = (g["source"], g["destination"])
         gt_keys.add(key)
         c = by_key.get(key)
         groups[f'{g.get("trial_id", "")}/{g["edge_id"]}'] = c.decision.group if c else "MISSING"

@@ -1,0 +1,242 @@
+{
+ "B0_rep0": {
+  "metrics": {
+   "n_dep": 90,
+   "n_none": 30,
+   "n_allow": 120,
+   "candidate_recall": 0.8333333333333334,
+   "retained_recall": 0.8333333333333334,
+   "recall_R": 0.3333333333333333,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 1.0,
+   "precision_R_allow": 1.0,
+   "none_in_R": 0,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.875,
+   "admin_workload_Q": 105,
+   "open_questions": 0,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "R": 30,
+    "Q": 105,
+    "MISSING": 15
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.8333333333333334,
+    0.8333333333333334
+   ],
+   "retained_recall": [
+    0.8333333333333334,
+    0.8333333333333334
+   ],
+   "recall_R": [
+    0.3333333333333333,
+    0.3333333333333333
+   ],
+   "precision_R": [
+    1.0,
+    1.0
+   ]
+  },
+  "by_group": [
+   [
+    "A1_STRONG",
+    "DEP",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "A2_STRONG_TCP",
+    "DEP",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "A3_SPARSE",
+    "DEP",
+    0,
+    30,
+    0,
+    0
+   ],
+   [
+    "A4_DORMANT_CONFIG",
+    "DEP",
+    0,
+    15,
+    0,
+    0
+   ],
+   [
+    "A5_DORMANT_CODE",
+    "DEP",
+    0,
+    0,
+    0,
+    15
+   ],
+   [
+    "A6_STALE",
+    "NONE",
+    0,
+    15,
+    0,
+    0
+   ],
+   [
+    "A7_SPURIOUS",
+    "NONE",
+    0,
+    15,
+    0,
+    0
+   ],
+   [
+    "N1_NOISE_HEALTH",
+    "ALLOW_NONDEP",
+    0,
+    15,
+    0,
+    0
+   ],
+   [
+    "N2_NOISE_MONITOR",
+    "ALLOW_NONDEP",
+    0,
+    15,
+    0,
+    0
+   ]
+  ]
+ },
+ "B1_rep0": {
+  "metrics": {
+   "n_dep": 90,
+   "n_none": 30,
+   "n_allow": 120,
+   "candidate_recall": 1.0,
+   "retained_recall": 1.0,
+   "recall_R": 1.0,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.75,
+   "precision_R_allow": 1.0,
+   "none_in_R": 0,
+   "none_in_X": 15,
+   "allow_retained_recall": 1.0,
+   "admin_workload_Q": 15,
+   "open_questions": 0,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "R": 120,
+    "X": 15,
+    "Q": 15
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    1.0,
+    1.0
+   ],
+   "retained_recall": [
+    1.0,
+    1.0
+   ],
+   "recall_R": [
+    1.0,
+    1.0
+   ],
+   "precision_R": [
+    0.75,
+    0.75
+   ]
+  },
+  "by_group": [
+   [
+    "A1_STRONG",
+    "DEP",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "A2_STRONG_TCP",
+    "DEP",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "A3_SPARSE",
+    "DEP",
+    30,
+    0,
+    0,
+    0
+   ],
+   [
+    "A4_DORMANT_CONFIG",
+    "DEP",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "A5_DORMANT_CODE",
+    "DEP",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "A6_STALE",
+    "NONE",
+    0,
+    0,
+    15,
+    0
+   ],
+   [
+    "A7_SPURIOUS",
+    "NONE",
+    0,
+    15,
+    0,
+    0
+   ],
+   [
+    "N1_NOISE_HEALTH",
+    "ALLOW_NONDEP",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "N2_NOISE_MONITOR",
+    "ALLOW_NONDEP",
+    15,
+    0,
+    0,
+    0
+   ]
+  ]
+ }
+}

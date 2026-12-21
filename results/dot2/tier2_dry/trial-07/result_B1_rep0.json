@@ -1,0 +1,634 @@
+{
+ "config": "B1",
+ "groups": {
+  "R": 8,
+  "Q": 1,
+  "X": 1
+ },
+ "candidates": [
+  {
+   "source": "civet-worker",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "mâu thuẫn: có traffic nhưng đồ thị tĩnh báo code chết (module `legacy.old_cartservice` không được import từ điểm vào (main))"
+    ],
+    "flags": [
+     "traffic_contradicts_code"
+    ]
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "cartservice",
+      7070,
+      "GRPC"
+     ],
+     "site_ids": [
+      "civet-worker:legacy/old_cartservice.py:17"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở legacy/old_cartservice.py:17"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_cartservice` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `cartservice.shared-eval` có cổng 7070"
+     }
+    }
+   ]
+  },
+  {
+   "source": "civet-worker",
+   "source_namespace": "shared-eval",
+   "destination": "shippingservice",
+   "destination_namespace": "shared-eval",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "X",
+    "reasons": [
+     "code chết: module `legacy.old_shippingservice` không được import từ điểm vào (main)",
+     "không có traffic trong cửa sổ"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "shippingservice",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "civet-worker:legacy/old_shippingservice.py:17"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở legacy/old_shippingservice.py:17"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_shippingservice` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `shippingservice.shared-eval` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "gecko-worker",
+   "source_namespace": "shared-eval",
+   "destination": "currencyservice",
+   "destination_namespace": "shared-eval",
+   "port": 7000,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:30",
+     "E3: hàm `export_profiles` được đăng ký bằng decorator `@job('c4')`",
+     "E4: Service `currencyservice.shared-eval` có cổng 7000"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "currencyservice",
+      7000,
+      "GRPC"
+     ],
+     "site_ids": [
+      "gecko-worker:main.py:30"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:30"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `export_profiles` được đăng ký bằng decorator `@job('c4')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `currencyservice.shared-eval` có cổng 7000"
+     }
+    }
+   ]
+  },
+  {
+   "source": "gecko-worker",
+   "source_namespace": "shared-eval",
+   "destination": "urial-svc",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:25",
+     "E3: hàm `check_ledger` được đăng ký bằng decorator `@job('c3')`",
+     "E4: Service `urial-svc.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "urial-svc",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "gecko-worker:main.py:25"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:25"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `check_ledger` được đăng ký bằng decorator `@job('c3')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `urial-svc.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lemur-svc",
+   "source_namespace": "shared-eval",
+   "destination": "serval-core",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n1')`",
+     "E4: Service `serval-core.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "serval-core",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lemur-svc:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `serval-core.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "serval-core",
+   "source_namespace": "shared-eval",
+   "destination": "productcatalogservice",
+   "destination_namespace": "shared-eval",
+   "port": 3550,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:32",
+     "E3: hàm `run_sync_ledger` được đăng ký bằng decorator `@job('c2')`",
+     "E4: Service `productcatalogservice.shared-eval` có cổng 3550"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "productcatalogservice",
+      3550,
+      "GRPC"
+     ],
+     "site_ids": [
+      "serval-core:main.py:32"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:32"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_sync_ledger` được đăng ký bằng decorator `@job('c2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `productcatalogservice.shared-eval` có cổng 3550"
+     }
+    }
+   ]
+  },
+  {
+   "source": "serval-core",
+   "source_namespace": "shared-eval",
+   "destination": "redis-store",
+   "destination_namespace": "shared-eval",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `redis.Redis.from_url` ở main.py:25",
+     "E3: hàm `run_refresh_items` được đăng ký bằng decorator `@job('c1')`",
+     "E4: Service `redis-store.shared-eval` có cổng 6379"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "redis-store",
+      6379,
+      "TCP"
+     ],
+     "site_ids": [
+      "serval-core:main.py:25"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`redis.Redis.from_url` ở main.py:25"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_refresh_items` được đăng ký bằng decorator `@job('c1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `redis-store.shared-eval` có cổng 6379"
+     }
+    }
+   ]
+  },
+  {
+   "source": "urial-svc",
+   "source_namespace": "shared-eval",
+   "destination": "frontend",
+   "destination_namespace": "shared-eval",
+   "port": 80,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:25",
+     "E3: hàm `run_reconcile_inventory` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`",
+     "E4: Service `frontend.shared-eval` có cổng 80"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "frontend",
+      80,
+      "HTTP"
+     ],
+     "site_ids": [
+      "urial-svc:main.py:25"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:25"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_reconcile_inventory` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `frontend.shared-eval` có cổng 80"
+     }
+    }
+   ]
+  },
+  {
+   "source": "urial-svc",
+   "source_namespace": "shared-eval",
+   "destination": "paymentservice",
+   "destination_namespace": "shared-eval",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:29",
+     "E3: hàm `run_pull_events` được đăng ký bằng decorator `@job('c8', schedule='quarterly')`",
+     "E4: Service `paymentservice.shared-eval` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "paymentservice",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "urial-svc:main.py:29"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:29"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_pull_events` được đăng ký bằng decorator `@job('c8', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `paymentservice.shared-eval` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "civet-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n2')`",
+     "E4: Service `civet-worker.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "civet-worker",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "egret-worker:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `civet-worker.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "civet-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "egret-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "gecko-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lemur-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "serval-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "urial-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

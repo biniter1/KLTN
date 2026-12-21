@@ -1,0 +1,265 @@
+{
+ "config": "B0",
+ "groups": {
+  "R": 2,
+  "Q": 7,
+  "X": 0
+ },
+ "candidates": [
+  {
+   "source": "lynx-api",
+   "source_namespace": "shared-eval",
+   "destination": "otter-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "lynx-api",
+   "source_namespace": "shared-eval",
+   "destination": "walrus-agent",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  },
+  {
+   "source": "lynx-core",
+   "source_namespace": "shared-eval",
+   "destination": "walrus-agent",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "otter-worker",
+   "source_namespace": "shared-eval",
+   "destination": "recommendationservice",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "serval-api",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "TCP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  },
+  {
+   "source": "serval-api",
+   "source_namespace": "shared-eval",
+   "destination": "shippingservice",
+   "destination_namespace": "shared-eval",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "lynx-api",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "walrus-agent",
+   "source_namespace": "shared-eval",
+   "destination": "emailservice",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "walrus-agent",
+   "source_namespace": "shared-eval",
+   "destination": "postgres-store",
+   "destination_namespace": "shared-eval",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "lynx-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lynx-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "otter-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "serval-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "serval-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "walrus-agent",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

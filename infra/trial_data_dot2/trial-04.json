@@ -1,0 +1,529 @@
+{
+  "trial_id": "trial-04",
+  "export_format": 2,
+  "traffic_series": [
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "lynx-worker",
+      "source_service_account": "lynx-worker",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "cartservice",
+      "destination_service_account": "cartservice",
+      "destination_service_ref": {
+        "service_name": "cartservice",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "GRPC",
+      "port": 7070,
+      "path": "/hipstershop.CartService/GetCart",
+      "count": 124,
+      "distinct_days": 2,
+      "last_seen_days_ago": 2.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-15"
+      ],
+      "flags": [],
+      "destination_service_host": "cartservice.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "tapir-worker",
+      "source_service_account": "tapir-worker",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "lynx-worker",
+      "destination_service_account": "lynx-worker",
+      "destination_service_ref": {
+        "service_name": "lynx-worker",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/api/v1/profiles",
+      "count": 9,
+      "distinct_days": 1,
+      "last_seen_days_ago": 6.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11"
+      ],
+      "flags": [],
+      "destination_service_host": "lynx-worker.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "lemur-api",
+      "source_service_account": "lemur-api",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "quokka-worker",
+      "destination_service_account": "quokka-worker",
+      "destination_service_ref": {
+        "service_name": "quokka-worker",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/healthz",
+      "count": 60479,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [
+        "probe_path"
+      ],
+      "destination_service_host": "quokka-worker.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "quokka-worker",
+      "source_service_account": "quokka-worker",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "vole-hub",
+      "destination_service_account": "vole-hub",
+      "destination_service_ref": {
+        "service_name": "vole-hub",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/api/v1/catalog",
+      "count": 524123,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [],
+      "destination_service_host": "vole-hub.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "lynx-worker",
+      "source_service_account": "lynx-worker",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "vole-hub",
+      "destination_service_account": "vole-hub",
+      "destination_service_ref": {
+        "service_name": "vole-hub",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/api/v1/events",
+      "count": 468,
+      "distinct_days": 2,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-15",
+        "2026-12-17"
+      ],
+      "flags": [],
+      "destination_service_host": "vole-hub.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "vmagent",
+      "source_service_account": "tapir-hub",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "vole-hub",
+      "destination_service_account": "vole-hub",
+      "destination_service_ref": {
+        "service_name": "vole-hub",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "HTTP",
+      "port": 8080,
+      "path": "/metrics",
+      "count": 60479,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [
+        "verified_monitoring"
+      ],
+      "destination_service_host": "vole-hub.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "quokka-worker",
+      "source_service_account": "quokka-worker",
+      "source_workload_namespace": "shared-eval",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "postgres-store",
+      "destination_service_account": "postgres-store",
+      "destination_service_ref": {
+        "service_name": "postgres-store",
+        "service_namespace": "shared-eval"
+      },
+      "protocol": "TCP",
+      "port": 5432,
+      "path": null,
+      "count": 80640,
+      "distinct_days": 7,
+      "last_seen_days_ago": 0.0,
+      "error_count": 0,
+      "is_injected": false,
+      "injection_id": null,
+      "workload_revision": "latest",
+      "traffic_class": null,
+      "port_source": "inferred_single_port",
+      "traffic_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
+      "flags": [],
+      "destination_service_host": "postgres-store.shared-eval.svc.cluster.local",
+      "evidence_source": "metrics"
+    }
+  ],
+  "series_daily_counts": [
+    {
+      "2026-12-11": 62.010765757944085,
+      "2026-12-15": 62.010765757944085
+    },
+    {
+      "2026-12-11": 9.003938415723646
+    },
+    {
+      "2026-12-11": 8640.500086820628,
+      "2026-12-12": 8640.500086820628,
+      "2026-12-13": 8640.500086820628,
+      "2026-12-14": 8640.500086820628,
+      "2026-12-15": 8640.500086820628,
+      "2026-12-16": 8639.499913179372,
+      "2026-12-17": 8639.499913179372
+    },
+    {
+      "2026-12-11": 74874.99913179371,
+      "2026-12-12": 74874.99913179371,
+      "2026-12-13": 74873.99895815246,
+      "2026-12-14": 74874.99913179371,
+      "2026-12-15": 74874.99913179371,
+      "2026-12-16": 74874.99913179371,
+      "2026-12-17": 74874.99913179371
+    },
+    {
+      "2026-12-15": 234.04063205417606,
+      "2026-12-17": 234.04063205417606
+    },
+    {
+      "2026-12-11": 8640.500086820628,
+      "2026-12-12": 8640.500086820628,
+      "2026-12-13": 8640.500086820628,
+      "2026-12-14": 8640.500086820628,
+      "2026-12-15": 8639.499913179372,
+      "2026-12-16": 8639.499913179372,
+      "2026-12-17": 8639.499913179372
+    },
+    {
+      "2026-12-11": 11520.0,
+      "2026-12-12": 11520.0,
+      "2026-12-13": 11520.0,
+      "2026-12-14": 11520.0,
+      "2026-12-15": 11520.0,
+      "2026-12-16": 11520.0,
+      "2026-12-17": 11520.0
+    }
+  ],
+  "config_evidence": [
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "quokka-worker",
+      "source_service_account": "quokka-worker",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "vole-hub",
+      "destination_service_account": "vole-hub",
+      "protocol": "http",
+      "port": 8080,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "vole-hub",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "vole-hub.shared-eval.svc.cluster.local",
+      "service_port": 8080,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i1050",
+          "source_kind": "env",
+          "container": "app",
+          "key": "UPSTREAM_3_URL",
+          "quote": "http://vole-hub.shared-eval.svc.cluster.local:8080"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "quokka-worker",
+      "source_service_account": "quokka-worker",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "postgres-store",
+      "destination_service_account": "postgres-store",
+      "protocol": "tcp",
+      "port": 5432,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "postgres-store",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "postgres-store",
+      "service_port": 5432,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i1051",
+          "source_kind": "env",
+          "container": "app",
+          "key": "UPSTREAM_4_URL",
+          "quote": "postgresql://app@postgres-store:5432/app"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "tapir-worker",
+      "source_service_account": "tapir-worker",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "recommendationservice",
+      "destination_service_account": "recommendationservice",
+      "protocol": "TCP",
+      "port": 8080,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "recommendationservice",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "recommendationservice.shared-eval.svc.cluster.local",
+      "service_port": 8080,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i1285",
+          "source_kind": "env",
+          "container": "app",
+          "key": "RECOMMENDATIONSERVICE_ENDPOINT",
+          "quote": "recommendationservice.shared-eval.svc.cluster.local:8080"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    },
+    {
+      "source_namespace": "shared-eval",
+      "source_canonical_service": "vole-hub",
+      "source_service_account": "vole-hub",
+      "destination_namespace": "shared-eval",
+      "destination_canonical_service": "adservice",
+      "destination_service_account": "adservice",
+      "protocol": "TCP",
+      "port": 9555,
+      "port_unknown": false,
+      "config_finding": "FOUND_STRUCTURAL",
+      "evidence_source": "env",
+      "scope": "IN_CLUSTER",
+      "snapshot_id": "shared-eval-snapshot",
+      "collected_at": "2026-12-21T07:27:36.729200+00:00",
+      "destination_service_ref": {
+        "service_name": "adservice",
+        "service_namespace": "shared-eval"
+      },
+      "raw_host": "adservice.shared-eval",
+      "service_port": 9555,
+      "unresolved_reason": null,
+      "external_kind": null,
+      "flags": [],
+      "evidence_refs": [
+        {
+          "item_id": "i1358",
+          "source_kind": "env",
+          "container": "app",
+          "key": "ADSERVICE_URL",
+          "quote": "adservice.shared-eval:9555"
+        }
+      ],
+      "extraction_method": "llm",
+      "prompt_version": "v1",
+      "model_id": "gpt-4o-mini",
+      "run_id": "shared-eval-snapshot"
+    }
+  ],
+  "ground_truth": {
+    "shared-eval|tapir-worker|shared-eval|lynx-worker": false,
+    "shared-eval|tapir-worker|shared-eval|recommendationservice": false,
+    "shared-eval|quokka-worker|shared-eval|vole-hub": true,
+    "shared-eval|quokka-worker|shared-eval|postgres-store": true,
+    "shared-eval|lynx-worker|shared-eval|cartservice": true,
+    "shared-eval|lynx-worker|shared-eval|vole-hub": true,
+    "shared-eval|vole-hub|shared-eval|adservice": true,
+    "shared-eval|vole-hub|shared-eval|lynx-worker": true
+  },
+  "ground_truth_labels": {
+    "shared-eval|tapir-worker|shared-eval|lynx-worker": {
+      "label": "NONE",
+      "archetype": "A7_SPURIOUS"
+    },
+    "shared-eval|tapir-worker|shared-eval|recommendationservice": {
+      "label": "NONE",
+      "archetype": "A6_STALE"
+    },
+    "shared-eval|quokka-worker|shared-eval|vole-hub": {
+      "label": "DEP",
+      "archetype": "A1_STRONG"
+    },
+    "shared-eval|quokka-worker|shared-eval|postgres-store": {
+      "label": "DEP",
+      "archetype": "A2_STRONG_TCP"
+    },
+    "shared-eval|lynx-worker|shared-eval|cartservice": {
+      "label": "DEP",
+      "archetype": "A3_SPARSE"
+    },
+    "shared-eval|lynx-worker|shared-eval|vole-hub": {
+      "label": "DEP",
+      "archetype": "A3_SPARSE"
+    },
+    "shared-eval|vole-hub|shared-eval|adservice": {
+      "label": "DEP",
+      "archetype": "A4_DORMANT_CONFIG"
+    },
+    "shared-eval|vole-hub|shared-eval|lynx-worker": {
+      "label": "DEP",
+      "archetype": "A5_DORMANT_CODE"
+    },
+    "shared-eval|lemur-api|shared-eval|quokka-worker": {
+      "label": "ALLOW_NONDEP",
+      "archetype": "N1_NOISE_HEALTH"
+    },
+    "shared-eval|vmagent|shared-eval|vole-hub": {
+      "label": "ALLOW_NONDEP",
+      "archetype": "N2_NOISE_MONITOR"
+    }
+  },
+  "canonical_names": {
+    "narwhal-core": "vmagent",
+    "civet-agent": "vmagent",
+    "otter-hub": "vmagent",
+    "tapir-hub": "vmagent",
+    "ocelot-svc": "vmagent",
+    "kiwi-worker": "vmagent",
+    "egret-worker": "vmagent",
+    "urial-worker": "vmagent",
+    "tamarin-agent": "vmagent",
+    "serval-hub": "vmagent",
+    "magpie-core": "vmagent",
+    "gibbon-svc": "vmagent",
+    "marten-api": "vmagent",
+    "urial-core": "vmagent",
+    "ibis-worker": "vmagent"
+  },
+  "scrape_gap": {
+    "has_gap": false,
+    "affected_targets": []
+  }
+}

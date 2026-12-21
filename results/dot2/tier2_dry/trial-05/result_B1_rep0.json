@@ -1,0 +1,634 @@
+{
+ "config": "B1",
+ "groups": {
+  "R": 8,
+  "Q": 1,
+  "X": 1
+ },
+ "candidates": [
+  {
+   "source": "egret-agent",
+   "source_namespace": "shared-eval",
+   "destination": "tamarin-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "X",
+    "reasons": [
+     "code chết: module `legacy.old_tamarin_hub` không được import từ điểm vào (main)",
+     "không có traffic trong cửa sổ"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "tamarin-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "egret-agent:legacy/old_tamarin_hub.py:10"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở legacy/old_tamarin_hub.py:10"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_tamarin_hub` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `tamarin-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "egret-agent",
+   "source_namespace": "shared-eval",
+   "destination": "yak-core",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "mâu thuẫn: có traffic nhưng đồ thị tĩnh báo code chết (module `legacy.old_yak_core` không được import từ điểm vào (main))"
+    ],
+    "flags": [
+     "traffic_contradicts_code"
+    ]
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "yak-core",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "egret-agent:legacy/old_yak_core.py:10"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở legacy/old_yak_core.py:10"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_yak_core` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `yak-core.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "heron-api",
+   "source_namespace": "shared-eval",
+   "destination": "yak-core",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n1')`",
+     "E4: Service `yak-core.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "yak-core",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "heron-api:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `yak-core.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "magpie-hub",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:30",
+     "E3: hàm `check_batches` được đăng ký bằng decorator `@job('c2')`",
+     "E4: Service `adservice.shared-eval` có cổng 9555"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "adservice",
+      9555,
+      "GRPC"
+     ],
+     "site_ids": [
+      "magpie-hub:main.py:30"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:30"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `check_batches` được đăng ký bằng decorator `@job('c2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `adservice.shared-eval` có cổng 9555"
+     }
+    }
+   ]
+  },
+  {
+   "source": "magpie-hub",
+   "source_namespace": "shared-eval",
+   "destination": "redis-store",
+   "destination_namespace": "shared-eval",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `redis.Redis.from_url` ở main.py:22",
+     "E3: hàm `export_batches` được đăng ký bằng decorator `@job('c1')`",
+     "E4: Service `redis-store.shared-eval` có cổng 6379"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "redis-store",
+      6379,
+      "TCP"
+     ],
+     "site_ids": [
+      "magpie-hub:main.py:22"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`redis.Redis.from_url` ở main.py:22"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `export_batches` được đăng ký bằng decorator `@job('c1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `redis-store.shared-eval` có cổng 6379"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tamarin-hub",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:27",
+     "E3: hàm `push_ledger` được đăng ký bằng decorator `@job('c4', schedule='quarterly')`",
+     "E4: Service `adservice.shared-eval` có cổng 9555"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "adservice",
+      9555,
+      "GRPC"
+     ],
+     "site_ids": [
+      "tamarin-hub:main.py:27"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:27"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `push_ledger` được đăng ký bằng decorator `@job('c4', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `adservice.shared-eval` có cổng 9555"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tamarin-hub",
+   "source_namespace": "shared-eval",
+   "destination": "currencyservice",
+   "destination_namespace": "shared-eval",
+   "port": 7000,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:21",
+     "E3: hàm `reconcile_batches` được đăng ký bằng decorator `@job('c3')`",
+     "E4: Service `currencyservice.shared-eval` có cổng 7000"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "currencyservice",
+      7000,
+      "GRPC"
+     ],
+     "site_ids": [
+      "tamarin-hub:main.py:21"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:21"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `reconcile_batches` được đăng ký bằng decorator `@job('c3')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `currencyservice.shared-eval` có cổng 7000"
+     }
+    }
+   ]
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "magpie-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n2')`",
+     "E4: Service `magpie-hub.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "magpie-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "ocelot-svc:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `magpie-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "yak-core",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:28",
+     "E3: hàm `push_rates` được đăng ký bằng decorator `@job('c8')`",
+     "E4: Service `cartservice.shared-eval` có cổng 7070"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "cartservice",
+      7070,
+      "GRPC"
+     ],
+     "site_ids": [
+      "yak-core:main.py:28"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:28"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `push_rates` được đăng ký bằng decorator `@job('c8')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `cartservice.shared-eval` có cổng 7070"
+     }
+    }
+   ]
+  },
+  {
+   "source": "yak-core",
+   "source_namespace": "shared-eval",
+   "destination": "magpie-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:23",
+     "E3: hàm `check_rates` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`",
+     "E4: Service `magpie-hub.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "magpie-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "yak-core:main.py:23"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:23"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `check_rates` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `magpie-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "egret-agent",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "heron-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "magpie-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "ocelot-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tamarin-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "yak-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

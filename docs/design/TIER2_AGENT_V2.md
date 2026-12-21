@@ -351,4 +351,9 @@ Theo mẫu: máy quét bắt đủ env_direct / pg_env / grpc_const (13/13 vào 
 - Bin chọn **PA1, không đụng cụm**: export gán trial theo service account khi tên canonical không thuộc trial nào; ground truth trong file trial đổi sang tên Istio thấy (`vmagent -> <đích>`; mỗi trial 1 scraper nên không trùng); file GT gốc giữ nguyên. Tầng 2 lấy tên nguồn theo cùng quy tắc (`Workload.canonical`), chấm điểm D1 đổi tên GT qua `--manifests synth.yaml`.
 - Manifest render lại giống hệt (đã `cmp`).
 
-**Chưa làm:** chạy agent với LLM thật (cần Bin đặt khoá); nối B2; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration.
+### 21/12/2026: chạy trên dữ liệu thật đợt 2
+
+Kết quả và cách đọc: `results/dot2/KET_QUA_DOT2.md`. B1 trên D1: Candidate Recall 1,0; Recall_R 1,0; Unsafe Exclusion 0; A6 -> X 15/15; A7 -> Q 15/15; Q admin 15 (B0: 105); 0 câu hỏi cho agent.
+Sửa: ứng viên và chấm điểm khoá theo cặp (nguồn, đích) thay vì (nguồn, đích, giao thức), vì config evidence không biết giao thức.
+
+**Chưa làm:** chạy agent với LLM thật trên D2; nối B2; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration.

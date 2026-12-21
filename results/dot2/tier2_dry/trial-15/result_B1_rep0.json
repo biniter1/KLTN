@@ -1,0 +1,634 @@
+{
+ "config": "B1",
+ "groups": {
+  "R": 8,
+  "Q": 1,
+  "X": 1
+ },
+ "candidates": [
+  {
+   "source": "lynx-hub",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "X",
+    "reasons": [
+     "code chết: module `legacy.old_cartservice` không được import từ điểm vào (main)",
+     "không có traffic trong cửa sổ"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "cartservice",
+      7070,
+      "GRPC"
+     ],
+     "site_ids": [
+      "lynx-hub:legacy/old_cartservice.py:17"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở legacy/old_cartservice.py:17"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_cartservice` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `cartservice.shared-eval` có cổng 7070"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lynx-hub",
+   "source_namespace": "shared-eval",
+   "destination": "yak-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:14",
+     "E3: hàm `check_ledger` được đăng ký bằng decorator `@job('c2', schedule='quarterly')`",
+     "E4: Service `yak-hub.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "yak-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lynx-hub:main.py:14"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:14"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `check_ledger` được đăng ký bằng decorator `@job('c2', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `yak-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "marten-hub",
+   "source_namespace": "shared-eval",
+   "destination": "lynx-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n1')`",
+     "E4: Service `lynx-hub.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "lynx-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "marten-hub:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `lynx-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tamarin-svc",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:32",
+     "E3: hàm `run_check_items` được đăng ký bằng decorator `@job('c6')`",
+     "E4: Service `adservice.shared-eval` có cổng 9555"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "adservice",
+      9555,
+      "GRPC"
+     ],
+     "site_ids": [
+      "tamarin-svc:main.py:32"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:32"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_check_items` được đăng ký bằng decorator `@job('c6')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `adservice.shared-eval` có cổng 9555"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tamarin-svc",
+   "source_namespace": "shared-eval",
+   "destination": "redis-store",
+   "destination_namespace": "shared-eval",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `redis.Redis.from_url` ở main.py:25",
+     "E3: hàm `run_pull_ledger` được đăng ký bằng decorator `@job('c5')`",
+     "E4: Service `redis-store.shared-eval` có cổng 6379"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "redis-store",
+      6379,
+      "TCP"
+     ],
+     "site_ids": [
+      "tamarin-svc:main.py:25"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`redis.Redis.from_url` ở main.py:25"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_pull_ledger` được đăng ký bằng decorator `@job('c5')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `redis-store.shared-eval` có cổng 6379"
+     }
+    }
+   ]
+  },
+  {
+   "source": "urial-agent",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:25",
+     "E3: hàm `run_reconcile_orders` được đăng ký bằng decorator `@job('c7')`",
+     "E4: Service `cartservice.shared-eval` có cổng 7070"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "cartservice",
+      7070,
+      "GRPC"
+     ],
+     "site_ids": [
+      "urial-agent:main.py:25"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:25"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_reconcile_orders` được đăng ký bằng decorator `@job('c7')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `cartservice.shared-eval` có cổng 7070"
+     }
+    }
+   ]
+  },
+  {
+   "source": "urial-agent",
+   "source_namespace": "shared-eval",
+   "destination": "tamarin-svc",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:29",
+     "E3: hàm `run_check_orders` được đăng ký bằng decorator `@job('c8')`",
+     "E4: Service `tamarin-svc.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "tamarin-svc",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "urial-agent:main.py:29"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:29"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_check_orders` được đăng ký bằng decorator `@job('c8')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `tamarin-svc.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "urial-agent",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n2')`",
+     "E4: Service `urial-agent.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "urial-agent",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "ibis-worker:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `urial-agent.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "yak-hub",
+   "source_namespace": "shared-eval",
+   "destination": "frontend",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "mâu thuẫn: có traffic nhưng đồ thị tĩnh báo code chết (module `legacy.old_frontend` không được import từ điểm vào (main))"
+    ],
+    "flags": [
+     "traffic_contradicts_code"
+    ]
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "frontend",
+      80,
+      "HTTP"
+     ],
+     "site_ids": [
+      "yak-hub:legacy/old_frontend.py:10"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở legacy/old_frontend.py:10"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_frontend` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `frontend.shared-eval` có cổng 80"
+     }
+    }
+   ]
+  },
+  {
+   "source": "yak-hub",
+   "source_namespace": "shared-eval",
+   "destination": "urial-agent",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:17",
+     "E3: hàm `reconcile_events` được đăng ký bằng decorator `@job('c3', schedule='quarterly')`",
+     "E4: Service `urial-agent.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "urial-agent",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "yak-hub:main.py:17"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:17"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `reconcile_events` được đăng ký bằng decorator `@job('c3', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `urial-agent.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "ibis-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lynx-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "marten-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tamarin-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "urial-agent",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "yak-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

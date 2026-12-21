@@ -1,0 +1,265 @@
+{
+ "config": "B0",
+ "groups": {
+  "R": 2,
+  "Q": 7,
+  "X": 0
+ },
+ "candidates": [
+  {
+   "source": "badger-api",
+   "source_namespace": "shared-eval",
+   "destination": "vole-svc",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "dingo-api",
+   "source_namespace": "shared-eval",
+   "destination": "paymentservice",
+   "destination_namespace": "shared-eval",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "dingo-api",
+   "source_namespace": "shared-eval",
+   "destination": "productcatalogservice",
+   "destination_namespace": "shared-eval",
+   "port": 3550,
+   "protocol": "TCP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  },
+  {
+   "source": "serval-agent",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "serval-agent",
+   "source_namespace": "shared-eval",
+   "destination": "productcatalogservice",
+   "destination_namespace": "shared-eval",
+   "port": 3550,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "tapir-core",
+   "source_namespace": "shared-eval",
+   "destination": "currencyservice",
+   "destination_namespace": "shared-eval",
+   "port": 7000,
+   "protocol": "GRPC",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "vole-svc",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: OBSERVED_WEAK"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "vole-svc",
+   "source_namespace": "shared-eval",
+   "destination": "postgres-store",
+   "destination_namespace": "shared-eval",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "Tầng 1: OBSERVED_STRONG"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": []
+  },
+  {
+   "source": "vole-svc",
+   "source_namespace": "shared-eval",
+   "destination": "serval-agent",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "Tầng 1: NOT_OBSERVED"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": []
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "badger-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "dingo-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "kiwi-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "serval-agent",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tapir-core",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "vole-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

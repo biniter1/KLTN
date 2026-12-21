@@ -1,0 +1,10 @@
+Sat Dec 12 08:28:12 UTC 2026
+image kltn-synth:1 = sha256:499614240bae8cdd235d6596b7cf99f3aafec987e5627c8aa60fd56e3e9fbabb
+6b92b073eb82bb395112fb12eb4dbee894a3295e9b4fe1a225a22479c28e1aa4  synthetic/runtime/synth_clients.py
+d1c75cb3c6a778b6cb83e8d8e49696119d9887f2ad8c87d1094ae7f0370fb47f  synthetic/runtime/synth_runtime.py
+597201f7167e0050e357f2bf810a4c5f2c2b4b9cfc3e213489f9a76cd9455b7f  synth_meta/manifest.json
+Client Version: v1.32.11
+Kustomize Version: v5.5.0
+client version: 1.27.1
+control plane version: 1.27.1
+data plane version: 1.27.1 (4 proxies)

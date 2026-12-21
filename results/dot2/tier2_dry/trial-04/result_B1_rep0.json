@@ -1,0 +1,634 @@
+{
+ "config": "B1",
+ "groups": {
+  "R": 8,
+  "Q": 1,
+  "X": 1
+ },
+ "candidates": [
+  {
+   "source": "lemur-api",
+   "source_namespace": "shared-eval",
+   "destination": "quokka-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n1')`",
+     "E4: Service `quokka-worker.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "quokka-worker",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lemur-api:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n1')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `quokka-worker.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lynx-worker",
+   "source_namespace": "shared-eval",
+   "destination": "cartservice",
+   "destination_namespace": "shared-eval",
+   "port": 7070,
+   "protocol": "GRPC",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:25",
+     "E3: hàm `run_check_rates_0` được đăng ký bằng decorator `@job('c5')`",
+     "E4: Service `cartservice.shared-eval` có cổng 7070"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "cartservice",
+      7070,
+      "GRPC"
+     ],
+     "site_ids": [
+      "lynx-worker:main.py:25"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:25"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_check_rates_0` được đăng ký bằng decorator `@job('c5')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `cartservice.shared-eval` có cổng 7070"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lynx-worker",
+   "source_namespace": "shared-eval",
+   "destination": "vole-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:29",
+     "E3: hàm `run_check_rates_1` được đăng ký bằng decorator `@job('c6')`",
+     "E4: Service `vole-hub.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "vole-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lynx-worker:main.py:29"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:29"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `run_check_rates_1` được đăng ký bằng decorator `@job('c6')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `vole-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "quokka-worker",
+   "source_namespace": "shared-eval",
+   "destination": "postgres-store",
+   "destination_namespace": "shared-eval",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `psycopg.connect` ở main.py:20",
+     "E3: hàm `publish_events` được đăng ký bằng decorator `@job('c4')`",
+     "E4: Service `postgres-store.shared-eval` có cổng 5432"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "postgres-store",
+      5432,
+      "TCP"
+     ],
+     "site_ids": [
+      "quokka-worker:main.py:20"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`psycopg.connect` ở main.py:20"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `publish_events` được đăng ký bằng decorator `@job('c4')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `postgres-store.shared-eval` có cổng 5432"
+     }
+    }
+   ]
+  },
+  {
+   "source": "quokka-worker",
+   "source_namespace": "shared-eval",
+   "destination": "vole-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "config",
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_STRONG",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:15",
+     "E3: hàm `publish_orders` được đăng ký bằng decorator `@job('c3')`",
+     "E4: Service `vole-hub.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "vole-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "quokka-worker:main.py:15"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:15"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `publish_orders` được đăng ký bằng decorator `@job('c3')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `vole-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tapir-worker",
+   "source_namespace": "shared-eval",
+   "destination": "lynx-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "mâu thuẫn: có traffic nhưng đồ thị tĩnh báo code chết (module `legacy.old_lynx_worker` không được import từ điểm vào (main))"
+    ],
+    "flags": [
+     "traffic_contradicts_code"
+    ]
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "lynx-worker",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "tapir-worker:legacy/old_lynx_worker.py:10"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở legacy/old_lynx_worker.py:10"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_lynx_worker` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `lynx-worker.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tapir-worker",
+   "source_namespace": "shared-eval",
+   "destination": "recommendationservice",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "X",
+    "reasons": [
+     "code chết: module `legacy.old_recommendationservice` không được import từ điểm vào (main)",
+     "không có traffic trong cửa sổ"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "recommendationservice",
+      8080,
+      "GRPC"
+     ],
+     "site_ids": [
+      "tapir-worker:legacy/old_recommendationservice.py:17"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở legacy/old_recommendationservice.py:17"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_recommendationservice` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `recommendationservice.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "vmagent",
+   "source_namespace": "shared-eval",
+   "destination": "vole-hub",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static",
+    "traffic"
+   ],
+   "tier1_status": "OBSERVED_WEAK",
+   "traffic_seen": true,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:12",
+     "E3: hàm `probe` được đăng ký bằng decorator `@job('n2')`",
+     "E4: Service `vole-hub.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "vole-hub",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "tapir-hub:main.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:12"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `probe` được đăng ký bằng decorator `@job('n2')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `vole-hub.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "vole-hub",
+   "source_namespace": "shared-eval",
+   "destination": "adservice",
+   "destination_namespace": "shared-eval",
+   "port": 9555,
+   "protocol": "GRPC",
+   "origins": [
+    "config",
+    "static"
+   ],
+   "tier1_status": "NOT_OBSERVED",
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở main.py:26",
+     "E3: hàm `refresh_events` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`",
+     "E4: Service `adservice.shared-eval` có cổng 9555"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "adservice",
+      9555,
+      "GRPC"
+     ],
+     "site_ids": [
+      "vole-hub:main.py:26"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở main.py:26"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `refresh_events` được đăng ký bằng decorator `@job('c7', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `adservice.shared-eval` có cổng 9555"
+     }
+    }
+   ]
+  },
+  {
+   "source": "vole-hub",
+   "source_namespace": "shared-eval",
+   "destination": "lynx-worker",
+   "destination_namespace": "shared-eval",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": false,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.get` ở main.py:32",
+     "E3: hàm `sync_events` được đăng ký bằng decorator `@job('c8', schedule='quarterly')`",
+     "E4: Service `lynx-worker.shared-eval` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": true,
+   "note": "chưa từng quan sát traffic",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "shared-eval",
+      "lynx-worker",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "vole-hub:main.py:32"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở main.py:32"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `sync_events` được đăng ký bằng decorator `@job('c8', schedule='quarterly')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `lynx-worker.shared-eval` có cổng 8080"
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "lemur-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lynx-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "quokka-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tapir-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tapir-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "vole-hub",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

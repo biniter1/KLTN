@@ -1,0 +1,564 @@
+{
+ "args": {
+  "src": "/home/claude/dot2/synthetic/build/src",
+  "layout": "trial",
+  "manifests": [
+   "/home/claude/dot2/cluster_dump_dot2.json"
+  ],
+  "namespace": "shared-eval",
+  "trial_dir": "/home/claude/dot2/trial_data_dot2",
+  "window_days": 7,
+  "out": "/home/claude/kltn/results/dot2/tier2_dry",
+  "repeat": 1,
+  "resume": false,
+  "dry_run": true,
+  "max_questions": null,
+  "max_tool_calls": 12,
+  "max_input_tokens": 40000,
+  "trials": null
+ },
+ "seconds": 0.3,
+ "model": null,
+ "trials": [
+  {
+   "trial": "trial-01",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-02",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-03",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-04",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-05",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-06",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-07",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-08",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-09",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-10",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-11",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-12",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-13",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-14",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trial": "trial-15",
+   "services": 6,
+   "questions": 0,
+   "question_kinds": {},
+   "reps": [
+    {
+     "rep": 0,
+     "answered": 0,
+     "stop_reasons": {},
+     "llm_calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 2,
+        "Q": 7,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      },
+      "B1": {
+       "groups": {
+        "R": 8,
+        "Q": 1,
+        "X": 1
+       },
+       "open_questions": 0,
+       "blind_services": 0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

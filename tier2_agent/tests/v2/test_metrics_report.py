@@ -17,9 +17,9 @@ GT = [
 
 
 def test_compute_definitions():
-    groups = {("a", "pay", "HTTP"): "R", ("a", "cart", "HTTP"): "Q", ("b", "db", "TCP"): "X",
-              ("b", "old", "HTTP"): "R", ("c", "mon", "HTTP"): MISSING}
-    m = compute(GT, groups, [(("z", "y", "HTTP"), "R"), (("z", "w", "HTTP"), "Q")], open_questions=4)
+    groups = {("a", "pay"): "R", ("a", "cart"): "Q", ("b", "db"): "X",
+              ("b", "old"): "R", ("c", "mon"): MISSING}
+    m = compute(GT, groups, [(("z", "y"), "R"), (("z", "w"), "Q")], open_questions=4)
     assert m["candidate_recall"] == 1.0
     assert abs(m["retained_recall"] - 2 / 3) < 1e-9
     assert abs(m["recall_R"] - 1 / 3) < 1e-9

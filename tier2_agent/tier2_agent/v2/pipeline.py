@@ -58,10 +58,13 @@ class CandidateResult:
     decision: Decision = field(default_factory=lambda: Decision(Q, ["chưa xét"]))
     never_observed: bool = False
     note: str = ""
+    protocol_tentative: bool = False    # giao thức chỉ đoán từ config, sẽ bị thay bởi code/traffic
 
     @property
     def key(self) -> tuple:
-        return (self.source_namespace, self.source, self.destination_namespace, self.destination, self.protocol)
+        # Khoá theo CẶP (giống pair_key của Tầng 1 và ground truth): config evidence không biết
+        # giao thức (Tầng 1 ghi TCP), không được tách thành cạnh riêng với cạnh code/traffic.
+        return (self.source_namespace, self.source, self.destination_namespace, self.destination)
 
     def to_dict(self) -> dict:
         return {
@@ -109,12 +112,12 @@ def build_questions(scans: list[ServiceScan], tier1: list[Tier1Candidate]) -> li
                                    kind=Q_UNRESOLVED_SITE, site_id=s.site_id, file=s.file, line=s.line,
                                    hint=s.reason))
             elif s.status == RESOLVED and s.target:
-                static_pairs.add((sc.canonical or sc.service, s.target.service, s.target.protocol))
+                static_pairs.add((sc.canonical or sc.service, s.target.service))
     scanned = {(sc.canonical or sc.service): sc.service for sc in scans if sc.python_files}
     for c in tier1:
         if c.status == STRONG or c.source not in scanned:
             continue
-        if (c.source, c.destination, c.protocol) in static_pairs:
+        if (c.source, c.destination) in static_pairs:
             continue
         qs.append(Question(question_id=f"e:{c.source}->{c.destination}:{c.port}/{c.protocol}",
                            service=scanned[c.source], namespace=c.source_namespace, kind=Q_EDGE_CHECK,
@@ -124,12 +127,16 @@ def build_questions(scans: list[ServiceScan], tier1: list[Tier1Candidate]) -> li
 
 
 # ---------------------------------------------------------------- hợp nhất
-def _get(cands: dict[tuple, CandidateResult], src_ns, src, dst_ns, dst, port, protocol) -> CandidateResult:
-    key = (src_ns, src, dst_ns, dst, protocol)
+def _get(cands: dict[tuple, CandidateResult], src_ns, src, dst_ns, dst, port, protocol,
+         tentative: bool = False) -> CandidateResult:
+    key = (src_ns, src, dst_ns, dst)
     c = cands.get(key)
     if c is None:
-        c = CandidateResult(src, src_ns, dst, dst_ns, port, protocol)
+        c = CandidateResult(src, src_ns, dst, dst_ns, port, protocol, protocol_tentative=tentative)
         cands[key] = c
+        return c
+    if c.protocol_tentative and not tentative:
+        c.protocol, c.port, c.protocol_tentative = protocol, port, False
     elif c.port is None and port is not None:
         c.port = port
     return c
@@ -143,7 +150,8 @@ def run_pipeline(config: str, scans: list[ServiceScan], tier1: list[Tier1Candida
     use_e3 = config != "B3"
     cands: dict[tuple, CandidateResult] = {}
     for t in tier1:
-        c = _get(cands, t.source_namespace, t.source, t.destination_namespace, t.destination, t.port, t.protocol)
+        c = _get(cands, t.source_namespace, t.source, t.destination_namespace, t.destination, t.port, t.protocol,
+                 tentative=not t.traffic_seen)
         c.tier1_status = t.status
         c.traffic_seen = t.traffic_seen or bool(c.traffic_seen)
         if t.traffic_seen:
