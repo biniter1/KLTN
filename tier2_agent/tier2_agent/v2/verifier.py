@@ -230,7 +230,14 @@ def check_e3(ev: Evidence, scan: ServiceScan, located: dict[int, tuple[ModuleInf
         m, ln = located[i]
         nodes.append((m, ln, enclosing(m, ln)))
     m_last, ln_last, _ = nodes[-1]
-    if ev.call_site and not (m_last.path == ev.call_site[0] and abs(ln_last - ev.call_site[1]) <= LINE_TOLERANCE):
+    # Bước cuối phải là điểm gọi agent khai báo HOẶC điểm gọi mạng thật mà E2 đã khớp
+    # (agent hay khai dòng gọi wrapper làm call_site rồi lần chuỗi tới lời gọi mạng bên trong).
+    ends = []
+    if ev.call_site:
+        ends.append((ev.call_site[0], ev.call_site[1]))
+    if site is not None:
+        ends.append((site.file, site.line))
+    if ends and not any(m_last.path == f and abs(ln_last - ln) <= LINE_TOLERANCE for f, ln in ends):
         return Check(FAIL, "chuỗi gọi không kết thúc ở điểm gọi")
     m0, _, q0 = nodes[0]
     start = scan.graph.reachability(m0.name, q0)

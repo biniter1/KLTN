@@ -378,3 +378,16 @@ def test_config_only_tier1_candidate_merges_with_static_edge_of_other_protocol(w
     cart = [c for c in r.candidates if c.destination == "cart"]
     assert len(cart) == 1 and cart[0].protocol == "HTTP" and cart[0].origins == {"config", "static"}
     assert not any(q.kind == Q_EDGE_CHECK for q in r.questions)
+
+
+def test_wrapper_call_site_with_chain_ending_at_real_network_call(world):
+    """21/12 (chạy thật D2): agent khai call_site là dòng gọi wrapper, chuỗi kết thúc ở lời gọi mạng thật
+    bên trong wrapper. E2 chấp nhận qua wrapper thì E3 cũng phải chấp nhận."""
+    sc, cluster = world
+    q = question(sc)
+    raw = good_evidence(q.question_id)
+    raw["call_site"] = {"file": "main.py", "line": 5}
+    v = verify_evidence(evidence_from_dict(raw), q, sc, cluster)
+    assert v.e2.status == PASS and "wrapper" in v.e2.detail
+    assert v.e3.status == PASS, v.e3.detail
+    assert decide(v, traffic_seen=False).group == R
