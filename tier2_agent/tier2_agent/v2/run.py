@@ -23,6 +23,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from dataclasses import dataclass
 from typing import Optional
 
 from ..static.k8s_targets import load_cluster
@@ -50,19 +51,42 @@ def evidence_from_record(rec: dict) -> list:
 
 
 def _load_answers(path: Path) -> dict[str, dict]:
+    """Câu đã trả lời. Bản ghi `model_error` (lỗi API: mạng, hết credit, 429) KHÔNG tính là đã trả lời,
+    để `--resume` hỏi lại thay vì giữ CANNOT_DETERMINE giả."""
     out = {}
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 rec = json.loads(line)
+                if rec.get("stop_reason") == "model_error":
+                    continue
                 out[rec["question_id"]] = rec
     return out
+
+
+class RunStopped(RuntimeError):
+    """Dừng cả lần chạy: lỗi API liên tiếp (vd hết credit) hoặc chạm trần token."""
+
+
+@dataclass
+class Spend:
+    max_input_tokens: Optional[int] = None
+    price_in: float = 2.0       # USD / 1 triệu token đầu vào (gpt-4.1, 12/2026)
+    price_out: float = 8.0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    consecutive_errors: int = 0
+
+    @property
+    def usd(self) -> float:
+        return self.input_tokens / 1e6 * self.price_in + self.output_tokens / 1e6 * self.price_out
 
 
 def run_trial(trial: str, services: dict[str, Path], cluster, namespace: str, tier1: list[Tier1Candidate],
               traffic: Optional[TrafficLookup], client: Optional[StepClient], budget: Budget,
               out_dir: Path, repeat: int, resume: bool, max_questions: Optional[int],
-              traffic_available: bool) -> dict:
+              traffic_available: bool, spend: Optional[Spend] = None) -> dict:
+    spend = spend or Spend()
     scans: list[ServiceScan] = [scan_service(n, p, cluster, namespace) for n, p in sorted(services.items())]
     questions = build_questions(scans, tier1)
     if max_questions is not None:
@@ -87,14 +111,24 @@ def run_trial(trial: str, services: dict[str, Path], cluster, namespace: str, ti
                     sc = by_service.get(q.service)
                     if sc is None:
                         continue
+                    if spend.max_input_tokens is not None and spend.input_tokens >= spend.max_input_tokens:
+                        raise RunStopped(f"chạm trần {spend.max_input_tokens} token đầu vào (~{spend.usd:.2f} USD)")
                     outcome: AgentOutcome = run_agent(q, NavTools(sc, traffic), client, budget)
+                    spend.input_tokens += outcome.input_tokens
+                    spend.output_tokens += outcome.output_tokens
                     rec = outcome.to_dict()
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()
-                    done[q.question_id] = rec
                     print(f"  [{trial} rep{rep}] {q.question_id}: {'/'.join(e.verdict for e in outcome.evidences)} "
-                          f"({outcome.stop_reason}, {len(outcome.tool_calls)} tool, {outcome.input_tokens} tok)",
-                          flush=True)
+                          f"({outcome.stop_reason}, {len(outcome.tool_calls)} tool, {outcome.input_tokens} tok) "
+                          f"| tổng ~{spend.usd:.2f} USD", flush=True)
+                    if outcome.stop_reason == "model_error":
+                        spend.consecutive_errors += 1
+                        if spend.consecutive_errors >= 2:
+                            raise RunStopped(f"lỗi API 2 lần liên tiếp: {outcome.evidence.note[:200]}")
+                        continue
+                    spend.consecutive_errors = 0
+                    done[q.question_id] = rec
         answers = {qid: evidence_from_record(rec) for qid, rec in done.items()}
         rep_sum = {"rep": rep, "answered": len(done),
                    "stop_reasons": dict(Counter(r["stop_reason"] for r in done.values())),
@@ -129,6 +163,10 @@ def main(argv=None) -> int:
     ap.add_argument("--max-tool-calls", type=int, default=Budget.max_tool_calls)
     ap.add_argument("--max-input-tokens", type=int, default=Budget.max_input_tokens)
     ap.add_argument("--trials", help="chỉ chạy các nhóm này (phân cách dấu phẩy)")
+    ap.add_argument("--max-total-input-tokens", type=int,
+                    help="dừng cả lần chạy khi tổng token đầu vào vượt mức này (giữ tiền)")
+    ap.add_argument("--price-in", type=float, default=2.0, help="USD/1M token vào, để in ước tính chi phí")
+    ap.add_argument("--price-out", type=float, default=8.0, help="USD/1M token ra")
     args = ap.parse_args(argv)
 
     cluster = load_cluster(args.manifests, default_namespace=args.namespace) if args.manifests else None
@@ -141,6 +179,7 @@ def main(argv=None) -> int:
     out = Path(args.out)
     t0 = time.monotonic()
     summaries = []
+    spend = Spend(args.max_total_input_tokens, args.price_in, args.price_out)
     for trial, services in groups.items():
         tier1, traffic, available = [], None, False
         if args.trial_dir:
@@ -151,8 +190,13 @@ def main(argv=None) -> int:
                 tier1, traffic, available = t1.candidates, t1.traffic, True
             else:
                 print(f"  cảnh báo: không có {path}, chạy {trial} không có Tầng 1", file=sys.stderr)
-        s = run_trial(trial, services, cluster, args.namespace, tier1, traffic, client, budget, out / trial,
-                      args.repeat, args.resume, args.max_questions, available)
+        try:
+            s = run_trial(trial, services, cluster, args.namespace, tier1, traffic, client, budget, out / trial,
+                          args.repeat, args.resume, args.max_questions, available, spend)
+        except RunStopped as exc:
+            print(f"\nDỪNG: {exc}\nĐã ghi các câu trả lời xong vào {out}. Chạy lại đúng lệnh này với --resume "
+                  f"để tiếp tục (câu lỗi API sẽ được hỏi lại).", file=sys.stderr)
+            return 2
         summaries.append(s)
         last = s["reps"][-1]
         print(f"{trial}: {s['services']} service, {s['questions']} câu hỏi {s['question_kinds']}; "

@@ -231,3 +231,34 @@ def test_one_function_per_tool_format_and_early_submit_rule(setup):
     assert out.stop_reason == STOP_SUBMITTED and out.evidence.verdict == CALLS
     assert [c.name for c in out.tool_calls] == ["read_file"] and out.thoughts == ["nộp luôn", "đọc", "đủ"]
     assert "chưa gọi tool nào" in out.notices[0]
+
+
+def test_run_stops_on_repeated_api_errors_and_resume_retries(setup, tmp_path):
+    """21/12: hết credit giữa chừng -> dừng cả lần chạy, không ghi CANNOT_DETERMINE giả; --resume hỏi lại."""
+    from tier2_agent.v2.run import RunStopped, Spend, _load_answers
+
+    sc, cluster, _, q = setup
+    write(Path(sc.root), {"extra.py": "import requests\ndef g(u):\n    requests.get(u)\n"})
+    sc2 = scan_service("svc-a", Path(sc.root), cluster, NS)
+    services = {"svc-a": Path(sc.root)}
+    out = tmp_path / "o"
+    with pytest.raises(RunStopped):
+        run_trial("t", services, cluster, NS, [], None, ScriptedStepClient([RuntimeError("insufficient_quota")] * 5),
+                  Budget(), out, 1, True, None, False, Spend())
+    assert _load_answers(out / "answers_rep1.jsonl") == {}      # 2 bản ghi lỗi đều bị bỏ qua khi resume
+    assert len(build_questions([sc2], [])) == 2
+
+    def ok(system, user, schema):
+        return {"tool": "read_file", "args": {"thought": "x", "path": "clients.py"}} if ok.n % 2 == 0 else \
+            {"tool": "submit_evidence", "args": {"thought": "y", "evidences": [{"verdict": "CANNOT_DETERMINE"}]}}
+    ok.n = 0
+
+    def step(system, user, schema):
+        r = ok(system, user, schema)
+        ok.n += 1
+        return r
+    sp = Spend(max_input_tokens=1500)
+    with pytest.raises(RunStopped, match="trần"):
+        run_trial("t", services, cluster, NS, [], None, ScriptedStepClient(fn=step), Budget(), out, 1, True, None,
+                  False, sp)
+    assert len(_load_answers(out / "answers_rep1.jsonl")) == 1 and sp.usd > 0
