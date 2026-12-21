@@ -160,8 +160,8 @@ def test_agent_token_budget(setup):
 def test_agent_schema_errors_and_model_error(setup):
     _, _, tools, q = setup
     bad = {"thought": "x", "action": "submit", "evidences": [{"verdict": CALLS}]}
-    out = run_agent(q, tools, ScriptedStepClient([bad, bad, bad]))
-    assert out.stop_reason == STOP_SCHEMA and len(out.notices) == 3
+    out = run_agent(q, tools, ScriptedStepClient([bad, bad, bad, bad]))
+    assert out.stop_reason == STOP_SCHEMA and len(out.notices) == 4   # 1 lần trả lại vì nộp sớm + 3 lỗi schema
     out = run_agent(q, tools, ScriptedStepClient([{"thought": "?", "action": "dance"}] * 3))
     assert out.stop_reason == STOP_SCHEMA
     out = run_agent(q, tools, ScriptedStepClient([TimeoutError("mạng")]))
@@ -186,12 +186,12 @@ def test_run_trial_writes_answers_and_resumes(setup, tmp_path):
     out = tmp_path / "out"
     s = run_trial("t", services, cluster, NS, [], None, ScriptedStepClient(fn=fn), Budget(), out, 1, False, None,
                   False)
-    assert calls["n"] == 1 and s["reps"][0]["configs"]["B4"]["groups"]["R"] == 1
+    assert calls["n"] == 2 and s["reps"][0]["configs"]["B4"]["groups"]["R"] == 1   # lần 1 bị trả lại vì nộp sớm
     assert s["reps"][0]["configs"]["B1"]["groups"]["R"] == 0
     rec = json.loads((out / "answers_rep1.jsonl").read_text().splitlines()[0])
     assert rec["stop_reason"] == STOP_SUBMITTED and evidence_from_record(rec)[0].verdict == CALLS
     run_trial("t", services, cluster, NS, [], None, ScriptedStepClient(fn=fn), Budget(), out, 1, True, None, False)
-    assert calls["n"] == 1   # --resume không hỏi lại
+    assert calls["n"] == 2   # --resume không hỏi lại
     assert (out / "result_B3_rep1.json").exists() and (out / "questions.json").exists()
 
 
@@ -212,3 +212,22 @@ def test_tier1_bridge_on_repo_trial_file():
     c = next(c for c in t.candidates if c.traffic_seen)
     assert t.traffic.lookup(c.source, c.destination, 30)["available_days"] == 7
     assert t.traffic.lookup("nobody", "nowhere", 7) is None
+
+
+def test_one_function_per_tool_format_and_early_submit_rule(setup):
+    """21/12: model gọi từng hàm riêng; nộp trước khi đọc code bị trả lại 1 lần."""
+    from tier2_agent.v2.agent import tool_specs
+
+    names = [f["name"] for f in tool_specs()]
+    assert names[-1] == "submit_evidence" and set(names[:-1]) == set(NavTools.NAMES)
+    assert all("thought" in f["parameters"]["required"] for f in tool_specs())
+    sc, cluster, tools, q = setup
+    client = ScriptedStepClient([
+        {"tool": "submit_evidence", "args": {"thought": "nộp luôn", "evidences": [{"verdict": "CANNOT_DETERMINE"}]}},
+        {"tool": "read_file", "args": {"thought": "đọc", "path": "clients.py"}},
+        {"tool": "submit_evidence", "args": {"thought": "đủ", "evidences": [good_evidence("x")]}},
+    ])
+    out = run_agent(q, tools, client)
+    assert out.stop_reason == STOP_SUBMITTED and out.evidence.verdict == CALLS
+    assert [c.name for c in out.tool_calls] == ["read_file"] and out.thoughts == ["nộp luôn", "đọc", "đủ"]
+    assert "chưa gọi tool nào" in out.notices[0]

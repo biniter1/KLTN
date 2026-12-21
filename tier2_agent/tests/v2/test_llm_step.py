@@ -68,3 +68,21 @@ def test_client_from_env(monkeypatch):
     monkeypatch.setenv("TIER2_PROVIDER", "nope")
     with pytest.raises(RuntimeError):
         client_from_env()
+
+
+def test_multi_function_mode_openai_and_anthropic():
+    specs = [{"name": "read_file", "description": "d", "parameters": {"type": "object"}},
+             {"name": "submit_evidence", "description": "d", "parameters": {"type": "object"}}]
+    fake = FakeOpenAI({})
+    call = NS(function=NS(name="read_file", arguments=json.dumps({"thought": "t", "path": "a.py"})))
+    fake.chat.completions.create = lambda **kw: (setattr(fake, "kw", kw) or
+                                                 NS(model="m", choices=[NS(message=NS(tool_calls=[call]))], usage=None))
+    out = OpenAIStepClient("k", "m", client=fake).step("s", "u", specs)
+    assert out == {"tool": "read_file", "args": {"thought": "t", "path": "a.py"}}
+    assert fake.kw["tool_choice"] == "required" and fake.kw["parallel_tool_calls"] is False
+    assert [t["function"]["name"] for t in fake.kw["tools"]] == ["read_file", "submit_evidence"]
+    fa = FakeAnthropic({"thought": "t"})
+    fa.messages.create = lambda **kw: (setattr(fa, "kw", kw) or NS(model="c", usage=None, content=[
+        NS(type="tool_use", name="submit_evidence", input={"thought": "t", "evidences": []})]))
+    out = AnthropicStepClient("k", "c", client=fa).step("s", "u", specs)
+    assert out["tool"] == "submit_evidence" and fa.kw["tool_choice"]["type"] == "any"

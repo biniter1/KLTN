@@ -38,15 +38,22 @@ class OpenAIStepClient:
             client = openai.OpenAI(api_key=api_key)
         self._client = client
 
-    def step(self, system: str, user: str, schema: dict) -> dict:
+    def step(self, system: str, user: str, schema) -> dict:
+        """schema là list -> mỗi phần tử 1 hàm, bắt gọi đúng 1 hàm, trả {"tool","args"};
+        schema là dict -> kiểu cũ 1 hàm next_action, trả dict đối số."""
+        multi = isinstance(schema, list)
+        tools = ([{"type": "function", "function": f} for f in schema] if multi else
+                 [{"type": "function", "function": {"name": ACTION_TOOL, "description": "Hành động tiếp theo.",
+                                                    "parameters": schema}}])
+        extra = ({"tool_choice": "required", "parallel_tool_calls": False} if multi else
+                 {"tool_choice": {"type": "function", "function": {"name": ACTION_TOOL}}})
         resp = self._client.chat.completions.create(
             model=self.model,
             max_completion_tokens=self.max_tokens,
             temperature=0,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            tools=[{"type": "function", "function": {"name": ACTION_TOOL, "description": "Hành động tiếp theo.",
-                                                     "parameters": schema}}],
-            tool_choice={"type": "function", "function": {"name": ACTION_TOOL}},
+            tools=tools,
+            **extra,
         )
         usage = getattr(resp, "usage", None)
         if usage is not None:
@@ -58,9 +65,11 @@ class OpenAIStepClient:
                                "output_tokens": getattr(usage, "completion_tokens", 0) or 0}
         for choice in resp.choices or []:
             for call in getattr(choice.message, "tool_calls", None) or []:
+                if multi:
+                    return {"tool": call.function.name, "args": json.loads(call.function.arguments or "{}")}
                 if call.function.name == ACTION_TOOL:
                     return json.loads(call.function.arguments)
-        raise ValueError("phản hồi không có tool_call next_action")
+        raise ValueError("phản hồi không có tool_call")
 
 
 class AnthropicStepClient:
@@ -74,12 +83,16 @@ class AnthropicStepClient:
             client = anthropic.Anthropic(api_key=api_key)
         self._client = client
 
-    def step(self, system: str, user: str, schema: dict) -> dict:
+    def step(self, system: str, user: str, schema) -> dict:
+        multi = isinstance(schema, list)
+        tools = ([{"name": f["name"], "description": f["description"], "input_schema": f["parameters"]}
+                  for f in schema] if multi else
+                 [{"name": ACTION_TOOL, "description": "Hành động tiếp theo.", "input_schema": schema}])
+        choice = ({"type": "any", "disable_parallel_tool_use": True} if multi else
+                  {"type": "tool", "name": ACTION_TOOL})
         msg = self._client.messages.create(
             model=self.model, max_tokens=self.max_tokens, temperature=0, system=system,
-            tools=[{"name": ACTION_TOOL, "description": "Hành động tiếp theo.", "input_schema": schema}],
-            tool_choice={"type": "tool", "name": ACTION_TOOL},
-            messages=[{"role": "user", "content": user}],
+            tools=tools, tool_choice=choice, messages=[{"role": "user", "content": user}],
         )
         usage = getattr(msg, "usage", None)
         if usage is not None:
@@ -89,9 +102,12 @@ class AnthropicStepClient:
                                "cached_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
                                "output_tokens": getattr(usage, "output_tokens", 0) or 0}
         for block in msg.content:
-            if getattr(block, "type", None) == "tool_use" and block.name == ACTION_TOOL:
-                return block.input
-        raise ValueError("phản hồi không có tool_use next_action")
+            if getattr(block, "type", None) == "tool_use":
+                if multi:
+                    return {"tool": block.name, "args": dict(block.input or {})}
+                if block.name == ACTION_TOOL:
+                    return block.input
+        raise ValueError("phản hồi không có tool_use")
 
 
 class ScriptedStepClient:
