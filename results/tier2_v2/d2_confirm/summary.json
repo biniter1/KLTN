@@ -1,0 +1,86 @@
+{
+ "args": {
+  "src": "/tmp/d2b/src",
+  "layout": "flat",
+  "manifests": [
+   "/tmp/d2b/manifests.yaml"
+  ],
+  "namespace": "d2",
+  "trial_dir": null,
+  "window_days": 7,
+  "out": "/home/claude/kltn/results/tier2_v2/d2_confirm",
+  "repeat": 1,
+  "resume": false,
+  "dry_run": false,
+  "rescore": true,
+  "max_questions": null,
+  "max_tool_calls": 12,
+  "max_input_tokens": 40000,
+  "trials": null,
+  "max_total_input_tokens": null,
+  "price_in": 2.0,
+  "price_out": 8.0
+ },
+ "seconds": 0.2,
+ "model": null,
+ "trials": [
+  {
+   "trial": "all",
+   "services": 20,
+   "questions": 43,
+   "question_kinds": {
+    "UNRESOLVED_SITE": 43
+   },
+   "reps": [
+    {
+     "rep": 1,
+     "answered": 43,
+     "stop_reasons": {
+      "submitted": 43
+     },
+     "llm_calls": 281,
+     "input_tokens": 634445,
+     "output_tokens": 26169,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 0,
+        "Q": 0,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 5
+      },
+      "B1": {
+       "groups": {
+        "R": 20,
+        "Q": 24,
+        "X": 0
+       },
+       "open_questions": 43,
+       "blind_services": 20
+      },
+      "B3": {
+       "groups": {
+        "R": 89,
+        "Q": 0,
+        "X": 0
+       },
+       "open_questions": 1,
+       "blind_services": 6
+      },
+      "B4": {
+       "groups": {
+        "R": 63,
+        "Q": 26,
+        "X": 0
+       },
+       "open_questions": 2,
+       "blind_services": 7
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

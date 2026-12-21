@@ -47,3 +47,17 @@ lỗi tổng quát của bộ kiểm (agent đúng, bộ kiểm bác nhầm), kh
 Số TRƯỚC khi sửa (đúng output Bin nhận, đã tái lập lại 1:1 bằng commit 94af7f1):
 B4 Recall_R 0,708 / 0,738 / 0,723; Precision_R 0,868 / 0,873 / 0,870; NONE trong R 7; E1 FAIL 8 / 5 / 6.
 Báo cáo trình bày CẢ HAI bộ số.
+
+## Lần chạy xác nhận độc lập (21/12, sau khi đóng băng bộ kiểm)
+Bộ kiểm đóng băng ở commit f0dcef4 (push 21/12 trước lần chạy này). Chạy agent thêm 1 lần mới, prompt không đổi
+(`results/tier2_v2/d2_confirm/`), 43/43 câu nộp được, 634.445 token vào + 26.169 token ra (~1,48 USD giá niêm yết).
+Chấm bằng bộ kiểm đã đóng băng:
+
+| Cấu hình | Candidate Recall | Recall_R | Precision_R | NONE trong R | Q admin | Câu hỏi bỏ ngỏ |
+|---|---|---|---|---|---|---|
+| B4 (xác nhận) | 0,938 [0,86–1,00] | **0,862** [0,79–0,94] | **0,889** [0,83–0,95] | 7 | 26 | 2 |
+| B3 (xác nhận) | 0,938 | 0,938 | 0,685 | 28 | 0 | 1 |
+
+Khớp với 3 lần chấm lại (Recall_R 0,85–0,88; Precision_R 0,89): việc sửa bộ kiểm không phải là khớp theo dữ liệu cũ.
+Ghi chú: bảng Bin chạy trên máy cho Recall_R 0,754 vì máy Bin chưa `git pull` bản bộ kiểm f0dcef4 trước khi chạy
+(kết quả khi chạy được chấm bằng bộ kiểm cũ); số trong bảng trên là chấm lại bằng đúng bản đóng băng.
