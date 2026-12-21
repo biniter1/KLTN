@@ -391,3 +391,45 @@ def test_wrapper_call_site_with_chain_ending_at_real_network_call(world):
     assert v.e2.status == PASS and "wrapper" in v.e2.detail
     assert v.e3.status == PASS, v.e3.detail
     assert decide(v, traffic_seen=False).group == R
+
+
+def test_verifier_fixes_from_real_d2_run(tmp_path):
+    """22/12: 3 lỗi của BỘ KIỂM phát hiện khi đọc câu trả lời thật ở D2 (agent đúng, bộ kiểm bác nhầm):
+    trích config.yaml, tiền tố số dòng của read_file, wrapper 2 tầng, địa chỉ trải nhiều dòng."""
+    root = write(tmp_path / "src" / "svc-a", {
+        "config.yaml": "services:\n  pay:\n    host: pay\n    port: 8080\n",
+        "lib.py": """
+            import requests
+            def _send(url):
+                return requests.post(url)
+            def post_json(url):
+                return _send(url)
+        """,
+        "main.py": """
+            import yaml
+            from lib import post_json
+            from rt import job
+            CFG = yaml.safe_load(open("config.yaml"))
+            @job("x")
+            def run():
+                post_json("http://%s:%d" % (CFG["services"]["pay"]["host"], CFG["services"]["pay"]["port"]))
+            if __name__ == "__main__":
+                pass
+        """})
+    cluster = load_cluster([manifests(tmp_path)], default_namespace=NS)
+    sc = scan_service("svc-a", root, cluster, NS)
+    q = question(sc)
+    raw = {
+        "question_id": q.question_id, "verdict": CALLS,
+        "destination": {"service": "pay", "namespace": NS, "port": 8080, "protocol": "HTTP"},
+        "call_site": {"file": "main.py", "line": 7},          # dòng gọi wrapper ngoài cùng (2 tầng)
+        "chain": [{"file": "main.py", "line": 6, "quote": "def run():"},
+                  {"file": "main.py", "line": 7, "quote": "post_json(\"http://%s:%d\""},
+                  {"file": "lib.py", "line": 5, "quote": "    5|     return _send(url)"},
+                  {"file": "lib.py", "line": 3, "quote": "return requests.post(url)"}],
+        "address_trace": [{"file": "config.yaml", "line": 3, "quote": "    host: pay"},
+                          {"file": "config.yaml", "line": 4, "quote": "port: 8080"}]}
+    v = verify_evidence(evidence_from_dict(raw), q, sc, cluster)
+    assert [c.status for c in v.checks().values()] == [PASS, PASS, PASS, PASS], v.to_dict()
+    raw["address_trace"] = [{"file": "config.yaml", "line": 3, "quote": "host: cart"}]
+    assert verify_evidence(evidence_from_dict(raw), q, sc, cluster).e1.status == FAIL   # nội dung sai vẫn bị bác

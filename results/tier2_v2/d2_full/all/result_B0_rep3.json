@@ -1,0 +1,173 @@
+{
+ "config": "B0",
+ "groups": {
+  "R": 0,
+  "Q": 0,
+  "X": 0
+ },
+ "candidates": [],
+ "questions": [],
+ "open_questions": [],
+ "coverage": [
+  {
+   "service": "atlas-gw",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f2_tickets.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "beacon-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "cinder-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "delta-sync",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "ember-jobs",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "fjord-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "garnet-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "harbor-svc",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f3_quotes.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "iris-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "jade-batch",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f1_quotes.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "kestrel-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lumen-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "mosaic-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "nimbus-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "onyx-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "pylon-api",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f1_quotes.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "quartz-jobs",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f2_metrics.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "raven-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "sable-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tundra-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  }
+ ]
+}

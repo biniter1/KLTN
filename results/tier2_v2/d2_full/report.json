@@ -1,0 +1,2288 @@
+{
+ "B0_rep1": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.0,
+   "retained_recall": 0.0,
+   "recall_R": 0.0,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": null,
+   "precision_R_allow": null,
+   "none_in_R": 0,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.0,
+   "admin_workload_Q": 0,
+   "open_questions": 0,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "MISSING": 100
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.0,
+    0.0
+   ],
+   "retained_recall": [
+    0.0,
+    0.0
+   ],
+   "recall_R": [
+    0.0,
+    0.0
+   ],
+   "precision_R": null
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    0,
+    0,
+    3
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "env_direct",
+    "DEP",
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "flag_off",
+    "NONE",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "pg_env",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "registry",
+    "DEP",
+    0,
+    0,
+    0,
+    10
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    0,
+    0,
+    0,
+    3
+   ]
+  ]
+ },
+ "B0_rep2": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.0,
+   "retained_recall": 0.0,
+   "recall_R": 0.0,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": null,
+   "precision_R_allow": null,
+   "none_in_R": 0,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.0,
+   "admin_workload_Q": 0,
+   "open_questions": 0,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "MISSING": 100
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.0,
+    0.0
+   ],
+   "retained_recall": [
+    0.0,
+    0.0
+   ],
+   "recall_R": [
+    0.0,
+    0.0
+   ],
+   "precision_R": null
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    0,
+    0,
+    3
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "env_direct",
+    "DEP",
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "flag_off",
+    "NONE",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "pg_env",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "registry",
+    "DEP",
+    0,
+    0,
+    0,
+    10
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    0,
+    0,
+    0,
+    3
+   ]
+  ]
+ },
+ "B0_rep3": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.0,
+   "retained_recall": 0.0,
+   "recall_R": 0.0,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": null,
+   "precision_R_allow": null,
+   "none_in_R": 0,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.0,
+   "admin_workload_Q": 0,
+   "open_questions": 0,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "MISSING": 100
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.0,
+    0.0
+   ],
+   "retained_recall": [
+    0.0,
+    0.0
+   ],
+   "recall_R": [
+    0.0,
+    0.0
+   ],
+   "precision_R": null
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    0,
+    0,
+    3
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "env_direct",
+    "DEP",
+    0,
+    0,
+    0,
+    2
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "flag_off",
+    "NONE",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "pg_env",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "registry",
+    "DEP",
+    0,
+    0,
+    0,
+    10
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    0,
+    0,
+    0,
+    3
+   ]
+  ]
+ },
+ "B1_rep1": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.27692307692307694,
+   "retained_recall": 0.27692307692307694,
+   "recall_R": 0.2,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.65,
+   "precision_R_allow": 0.65,
+   "none_in_R": 7,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.27692307692307694,
+   "admin_workload_Q": 24,
+   "open_questions": 43,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "Q": 24,
+    "MISSING": 56,
+    "R": 20
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.1935483870967742,
+    0.36363636363636365
+   ],
+   "retained_recall": [
+    0.1935483870967742,
+    0.36363636363636365
+   ],
+   "recall_R": [
+    0.140625,
+    0.2537313432835821
+   ],
+   "precision_R": [
+    0.5,
+    0.8125
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    0,
+    0,
+    3
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    6,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "registry",
+    "DEP",
+    0,
+    0,
+    0,
+    10
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    0,
+    0,
+    0,
+    3
+   ]
+  ]
+ },
+ "B1_rep2": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.27692307692307694,
+   "retained_recall": 0.27692307692307694,
+   "recall_R": 0.2,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.65,
+   "precision_R_allow": 0.65,
+   "none_in_R": 7,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.27692307692307694,
+   "admin_workload_Q": 24,
+   "open_questions": 43,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "Q": 24,
+    "MISSING": 56,
+    "R": 20
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.1935483870967742,
+    0.36363636363636365
+   ],
+   "retained_recall": [
+    0.1935483870967742,
+    0.36363636363636365
+   ],
+   "recall_R": [
+    0.140625,
+    0.2537313432835821
+   ],
+   "precision_R": [
+    0.5,
+    0.8125
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    0,
+    0,
+    3
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    6,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "registry",
+    "DEP",
+    0,
+    0,
+    0,
+    10
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    0,
+    0,
+    0,
+    3
+   ]
+  ]
+ },
+ "B1_rep3": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.27692307692307694,
+   "retained_recall": 0.27692307692307694,
+   "recall_R": 0.2,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.65,
+   "precision_R_allow": 0.65,
+   "none_in_R": 7,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.27692307692307694,
+   "admin_workload_Q": 24,
+   "open_questions": 43,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "Q": 24,
+    "MISSING": 56,
+    "R": 20
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.1935483870967742,
+    0.36363636363636365
+   ],
+   "retained_recall": [
+    0.1935483870967742,
+    0.36363636363636365
+   ],
+   "recall_R": [
+    0.140625,
+    0.2537313432835821
+   ],
+   "precision_R": [
+    0.5,
+    0.8125
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    0,
+    0,
+    0,
+    7
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    0,
+    0,
+    3
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    0,
+    0,
+    0,
+    4
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    6,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    "registry",
+    "DEP",
+    0,
+    0,
+    0,
+    10
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    0,
+    0,
+    0,
+    9
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    0,
+    0,
+    0,
+    3
+   ]
+  ]
+ },
+ "B3_rep1": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.9384615384615385,
+   "retained_recall": 0.9384615384615385,
+   "recall_R": 0.9384615384615385,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.6931818181818182,
+   "precision_R_allow": 0.6931818181818182,
+   "none_in_R": 27,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.9384615384615385,
+   "admin_workload_Q": 0,
+   "open_questions": 1,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "R": 88,
+    "MISSING": 12
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.8636363636363636,
+    1.0
+   ],
+   "retained_recall": [
+    0.8636363636363636,
+    1.0
+   ],
+   "recall_R": [
+    0.8636363636363636,
+    1.0
+   ],
+   "precision_R": [
+    0.6373626373626373,
+    0.7590361445783133
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    1,
+    0,
+    0,
+    2
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    6,
+    0,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    4,
+    0,
+    0,
+    1
+   ],
+   [
+    "registry",
+    "DEP",
+    10,
+    0,
+    0,
+    0
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    9,
+    0,
+    0,
+    0
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    6,
+    0,
+    0,
+    3
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    3,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "B3_rep2": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.9538461538461539,
+   "retained_recall": 0.9538461538461539,
+   "recall_R": 0.9538461538461539,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.6888888888888889,
+   "precision_R_allow": 0.6888888888888889,
+   "none_in_R": 28,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.9538461538461539,
+   "admin_workload_Q": 0,
+   "open_questions": 1,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "R": 90,
+    "MISSING": 10
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.8823529411764706,
+    1.0
+   ],
+   "retained_recall": [
+    0.8823529411764706,
+    1.0
+   ],
+   "recall_R": [
+    0.8823529411764706,
+    1.0
+   ],
+   "precision_R": [
+    0.6304347826086957,
+    0.7529411764705882
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    2,
+    0,
+    0,
+    1
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    6,
+    0,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    4,
+    0,
+    0,
+    1
+   ],
+   [
+    "registry",
+    "DEP",
+    10,
+    0,
+    0,
+    0
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    9,
+    0,
+    0,
+    0
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    7,
+    0,
+    0,
+    2
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    3,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "B3_rep3": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.9230769230769231,
+   "retained_recall": 0.9230769230769231,
+   "recall_R": 0.9230769230769231,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.6896551724137931,
+   "precision_R_allow": 0.6896551724137931,
+   "none_in_R": 27,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.9230769230769231,
+   "admin_workload_Q": 0,
+   "open_questions": 2,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "R": 87,
+    "MISSING": 13
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.8412698412698413,
+    0.9848484848484849
+   ],
+   "retained_recall": [
+    0.8412698412698413,
+    0.9848484848484849
+   ],
+   "recall_R": [
+    0.8412698412698413,
+    0.9848484848484849
+   ],
+   "precision_R": [
+    0.6336633663366337,
+    0.7560975609756098
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    1,
+    0,
+    0,
+    2
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    6,
+    0,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    4,
+    0,
+    0,
+    1
+   ],
+   [
+    "registry",
+    "DEP",
+    10,
+    0,
+    0,
+    0
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    9,
+    0,
+    0,
+    0
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    6,
+    0,
+    0,
+    3
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    2,
+    0,
+    0,
+    1
+   ]
+  ]
+ },
+ "B4_rep1": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.9384615384615385,
+   "retained_recall": 0.9384615384615385,
+   "recall_R": 0.8615384615384616,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.8888888888888888,
+   "precision_R_allow": 0.8888888888888888,
+   "none_in_R": 7,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.9384615384615385,
+   "admin_workload_Q": 25,
+   "open_questions": 1,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "Q": 25,
+    "R": 63,
+    "MISSING": 12
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.8636363636363636,
+    1.0
+   ],
+   "retained_recall": [
+    0.8636363636363636,
+    1.0
+   ],
+   "recall_R": [
+    0.7846153846153846,
+    0.9375
+   ],
+   "precision_R": [
+    0.8309859154929577,
+    0.9473684210526315
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    1,
+    0,
+    2
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    6,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    4,
+    0,
+    0,
+    1
+   ],
+   [
+    "registry",
+    "DEP",
+    10,
+    0,
+    0,
+    0
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    9,
+    0,
+    0,
+    0
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    6,
+    0,
+    0,
+    3
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    3,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "B4_rep2": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.9538461538461539,
+   "retained_recall": 0.9538461538461539,
+   "recall_R": 0.8769230769230769,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.890625,
+   "precision_R_allow": 0.890625,
+   "none_in_R": 7,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.9538461538461539,
+   "admin_workload_Q": 26,
+   "open_questions": 1,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "Q": 26,
+    "R": 64,
+    "MISSING": 10
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.8823529411764706,
+    1.0
+   ],
+   "retained_recall": [
+    0.8823529411764706,
+    1.0
+   ],
+   "recall_R": [
+    0.796875,
+    0.953125
+   ],
+   "precision_R": [
+    0.8333333333333334,
+    0.9491525423728814
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    2,
+    0,
+    1
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    6,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    4,
+    0,
+    0,
+    1
+   ],
+   [
+    "registry",
+    "DEP",
+    10,
+    0,
+    0,
+    0
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    9,
+    0,
+    0,
+    0
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    7,
+    0,
+    0,
+    2
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    3,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "B4_rep3": {
+  "metrics": {
+   "n_dep": 65,
+   "n_none": 35,
+   "n_allow": 65,
+   "candidate_recall": 0.9230769230769231,
+   "retained_recall": 0.9230769230769231,
+   "recall_R": 0.8461538461538461,
+   "unsafe_exclusion_rate": 0.0,
+   "precision_R": 0.8870967741935484,
+   "precision_R_allow": 0.8870967741935484,
+   "none_in_R": 7,
+   "none_in_X": 0,
+   "allow_retained_recall": 0.9230769230769231,
+   "admin_workload_Q": 25,
+   "open_questions": 2,
+   "outside_gt": {
+    "R": 0,
+    "Q": 0,
+    "X": 0
+   },
+   "groups": {
+    "Q": 25,
+    "R": 62,
+    "MISSING": 13
+   }
+  },
+  "ci95": {
+   "candidate_recall": [
+    0.8412698412698413,
+    0.9848484848484849
+   ],
+   "retained_recall": [
+    0.8412698412698413,
+    0.9848484848484849
+   ],
+   "recall_R": [
+    0.7692307692307693,
+    0.9242424242424242
+   ],
+   "precision_R": [
+    0.8307692307692308,
+    0.9464285714285714
+   ]
+  },
+  "by_group": [
+   [
+    "client_class",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "dead_caller",
+    "NONE",
+    0,
+    1,
+    0,
+    2
+   ],
+   [
+    "dynamic_plugin",
+    "DEP",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "env_direct",
+    "DEP",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "factory_redis",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "flag_off",
+    "NONE",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "grpc_const",
+    "DEP",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "imported_unused",
+    "NONE",
+    0,
+    6,
+    0,
+    0
+   ],
+   [
+    "legacy_dir",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "pg_env",
+    "DEP",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "plugin_unused",
+    "NONE",
+    0,
+    5,
+    0,
+    0
+   ],
+   [
+    "quarter_end",
+    "DEP",
+    4,
+    0,
+    0,
+    1
+   ],
+   [
+    "registry",
+    "DEP",
+    10,
+    0,
+    0,
+    0
+   ],
+   [
+    "retry_wrapped",
+    "DEP",
+    9,
+    0,
+    0,
+    0
+   ],
+   [
+    "test_only",
+    "NONE",
+    0,
+    0,
+    0,
+    6
+   ],
+   [
+    "unreferenced",
+    "NONE",
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    "wrapper_chain",
+    "DEP",
+    6,
+    0,
+    0,
+    3
+   ],
+   [
+    "yaml_config",
+    "DEP",
+    2,
+    0,
+    0,
+    1
+   ]
+  ]
+ }
+}

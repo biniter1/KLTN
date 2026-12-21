@@ -1,0 +1,118 @@
+
+┌──(kltn-venv)(root㉿DESKTOP-MRI2NRJ)-[/mnt/d/KLTN/Project/tier2_agent]
+└─# python3 -m tier2_agent.v2.run --src ../infra/d2/build/d2/src --manifests ../infra/d2/build/d2/manifests.yaml --namespace d2 --out ../results/tier2_v2/d2_full --repeat 3 --resume --max-total-input-tokens 1400000
+  [all rep2] q:atlas-gw:lib/fetch.py:8: CALLS (submitted, 8 tool, 20072 tok) | tổng ~0.05 USD
+  [all rep2] q:atlas-gw:lib/upstream.py:7: CALLS (submitted, 5 tool, 13107 tok) | tổng ~0.08 USD
+  [all rep2] q:beacon-svc:lib/http_util.py:7: NO_CALL (submitted, 6 tool, 15977 tok) | tổng ~0.11 USD
+  [all rep2] q:beacon-svc:lib/upstream.py:7: CALLS (submitted, 5 tool, 13088 tok) | tổng ~0.14 USD
+  [all rep2] q:cinder-api:lib/fetch.py:8: CALLS (submitted, 8 tool, 20256 tok) | tổng ~0.19 USD
+  [all rep2] q:cinder-api:lib/upstream.py:7: CALLS (submitted, 5 tool, 13157 tok) | tổng ~0.22 USD
+  [all rep2] q:delta-sync:clients/loyalty.py:10: CALLS (submitted, 5 tool, 13627 tok) | tổng ~0.25 USD
+  [all rep2] q:delta-sync:lib/cache.py:9: CALLS (submitted, 3 tool, 8393 tok) | tổng ~0.27 USD
+  [all rep2] q:delta-sync:lib/http_util.py:7: CALLS (submitted, 6 tool, 16193 tok) | tổng ~0.31 USD
+  [all rep2] q:ember-jobs:lib/http_util.py:7: CALLS/CALLS/CALLS (submitted, 10 tool, 28525 tok) | tổng ~0.38 USD
+  [all rep2] q:ember-jobs:lib/upstream.py:7: CALLS (submitted, 6 tool, 15528 tok) | tổng ~0.41 USD
+  [all rep2] q:fjord-api:clients/inventory.py:10: CALLS (submitted, 5 tool, 13548 tok) | tổng ~0.44 USD
+  [all rep2] q:fjord-api:lib/http_util.py:7: CALLS (submitted, 10 tool, 25999 tok) | tổng ~0.50 USD
+  [all rep2] q:garnet-worker:clients/media.py:10: CALLS (submitted, 4 tool, 11041 tok) | tổng ~0.53 USD
+  [all rep2] q:garnet-worker:lib/upstream.py:7: CALLS (submitted, 6 tool, 15702 tok) | tổng ~0.57 USD
+  [all rep2] q:harbor-svc:features/f2_tickets.py:14: CALLS (submitted, 4 tool, 11419 tok) | tổng ~0.59 USD
+  [all rep2] q:harbor-svc:lib/upstream.py:7: CALLS (submitted, 5 tool, 13166 tok) | tổng ~0.62 USD
+  [all rep2] q:iris-api:lib/cache.py:9: CALLS (submitted, 2 tool, 6127 tok) | tổng ~0.64 USD
+  [all rep2] q:iris-api:lib/fetch.py:8: CALLS (submitted, 7 tool, 17599 tok) | tổng ~0.68 USD
+  [all rep2] q:jade-batch:lib/cache.py:9: CALLS (submitted, 3 tool, 8413 tok) | tổng ~0.70 USD
+  [all rep2] q:jade-batch:lib/fetch.py:8: CALLS (submitted, 7 tool, 17723 tok) | tổng ~0.74 USD
+  [all rep2] q:kestrel-api:clients/inventory.py:10: CALLS (submitted, 4 tool, 11062 tok) | tổng ~0.77 USD
+  [all rep2] q:kestrel-api:lib/cache.py:9: CALLS (submitted, 2 tool, 6148 tok) | tổng ~0.78 USD
+  [all rep2] q:kestrel-api:lib/http_util.py:7: CALLS (submitted, 6 tool, 16376 tok) | tổng ~0.82 USD
+  [all rep2] q:lumen-svc:lib/fetch.py:8: CALLS (submitted, 7 tool, 17550 tok) | tổng ~0.86 USD
+  [all rep2] q:lumen-svc:lib/http_util.py:7: CALLS/CALLS (submitted, 9 tool, 24820 tok) | tổng ~0.92 USD
+  [all rep2] q:mosaic-api:lib/fetch.py:8: CALLS (submitted, 7 tool, 17588 tok) | tổng ~0.96 USD
+  [all rep2] q:mosaic-api:lib/http_util.py:7: CALLS (submitted, 5 tool, 13504 tok) | tổng ~0.99 USD
+  [all rep2] q:nimbus-worker:clients/fraud.py:10: CALLS (submitted, 4 tool, 11091 tok) | tổng ~1.01 USD
+  [all rep2] q:nimbus-worker:features/f1_receipts.py:14: CALLS (submitted, 5 tool, 13500 tok) | tổng ~1.05 USD
+  [all rep2] q:nimbus-worker:lib/upstream.py:7: CALLS (submitted, 6 tool, 15679 tok) | tổng ~1.08 USD
+  [all rep2] q:onyx-svc:clients/invoice.py:10: CALLS (submitted, 6 tool, 16073 tok) | tổng ~1.12 USD
+  [all rep2] q:onyx-svc:lib/http_util.py:7: CALLS (submitted, 6 tool, 16235 tok) | tổng ~1.16 USD
+  [all rep2] q:onyx-svc:lib/upstream.py:7: CALLS (submitted, 5 tool, 13172 tok) | tổng ~1.19 USD
+  [all rep2] q:pylon-api:lib/fetch.py:8: CALLS (submitted, 7 tool, 17672 tok) | tổng ~1.23 USD
+  [all rep2] q:quartz-jobs:lib/upstream.py:7: CALLS (submitted, 6 tool, 15557 tok) | tổng ~1.26 USD
+  [all rep2] q:raven-svc:clients/pricing.py:10: CALLS (submitted, 4 tool, 11081 tok) | tổng ~1.29 USD
+  [all rep2] q:raven-svc:lib/http_util.py:7: CALLS (submitted, 5 tool, 13397 tok) | tổng ~1.32 USD
+  [all rep2] q:raven-svc:lib/upstream.py:7: CALLS (submitted, 6 tool, 15707 tok) | tổng ~1.36 USD
+  [all rep2] q:sable-api:lib/fetch.py:8: CALLS (submitted, 7 tool, 17637 tok) | tổng ~1.40 USD
+  [all rep2] q:sable-api:lib/http_util.py:7: CALLS/CALLS (submitted, 8 tool, 22169 tok) | tổng ~1.45 USD
+  [all rep2] q:tundra-worker:features/f1_prices.py:14: CALLS (submitted, 4 tool, 11231 tok) | tổng ~1.48 USD
+  [all rep2] q:tundra-worker:lib/fetch.py:8: CALLS (submitted, 7 tool, 17702 tok) | tổng ~1.52 USD
+  [all rep3] q:atlas-gw:lib/fetch.py:8: CALLS (submitted, 8 tool, 20072 tok) | tổng ~1.56 USD
+  [all rep3] q:atlas-gw:lib/upstream.py:7: CALLS (submitted, 5 tool, 13107 tok) | tổng ~1.59 USD
+  [all rep3] q:beacon-svc:lib/http_util.py:7: NO_CALL (submitted, 6 tool, 16219 tok) | tổng ~1.63 USD
+  [all rep3] q:beacon-svc:lib/upstream.py:7: CALLS (submitted, 5 tool, 13088 tok) | tổng ~1.66 USD
+  [all rep3] q:cinder-api:lib/fetch.py:8: CALLS (submitted, 8 tool, 20256 tok) | tổng ~1.71 USD
+  [all rep3] q:cinder-api:lib/upstream.py:7: CALLS (submitted, 5 tool, 13157 tok) | tổng ~1.74 USD
+  [all rep3] q:delta-sync:clients/loyalty.py:10: CALLS (submitted, 5 tool, 13627 tok) | tổng ~1.77 USD
+  [all rep3] q:delta-sync:lib/cache.py:9: CALLS (submitted, 3 tool, 8393 tok) | tổng ~1.79 USD
+  [all rep3] q:delta-sync:lib/http_util.py:7: CALLS (submitted, 6 tool, 16193 tok) | tổng ~1.83 USD
+  [all rep3] q:ember-jobs:lib/http_util.py:7: CALLS/CALLS/CALLS (submitted, 10 tool, 28525 tok) | tổng ~1.89 USD
+  [all rep3] q:ember-jobs:lib/upstream.py:7: CALLS (submitted, 6 tool, 15528 tok) | tổng ~1.93 USD
+  [all rep3] q:fjord-api:clients/inventory.py:10: CALLS (submitted, 5 tool, 13548 tok) | tổng ~1.96 USD
+  [all rep3] q:fjord-api:lib/http_util.py:7: CALLS (submitted, 7 tool, 18280 tok) | tổng ~2.00 USD
+  [all rep3] q:garnet-worker:clients/media.py:10: CALLS (submitted, 4 tool, 11041 tok) | tổng ~2.03 USD
+  [all rep3] q:garnet-worker:lib/upstream.py:7: CALLS (submitted, 6 tool, 15702 tok) | tổng ~2.07 USD
+  [all rep3] q:harbor-svc:features/f2_tickets.py:14: CALLS (submitted, 4 tool, 11419 tok) | tổng ~2.09 USD
+  [all rep3] q:harbor-svc:lib/upstream.py:7: CALLS (submitted, 5 tool, 13166 tok) | tổng ~2.12 USD
+  [all rep3] q:iris-api:lib/cache.py:9: CALLS (submitted, 3 tool, 8402 tok) | tổng ~2.14 USD
+  [all rep3] q:iris-api:lib/fetch.py:8: CALLS (submitted, 7 tool, 17599 tok) | tổng ~2.18 USD
+  [all rep3] q:jade-batch:lib/cache.py:9: CALLS (submitted, 3 tool, 8413 tok) | tổng ~2.20 USD
+  [all rep3] q:jade-batch:lib/fetch.py:8: CALLS (submitted, 7 tool, 17723 tok) | tổng ~2.25 USD
+  [all rep3] q:kestrel-api:clients/inventory.py:10: CALLS (submitted, 4 tool, 11062 tok) | tổng ~2.27 USD
+  [all rep3] q:kestrel-api:lib/cache.py:9: CALLS (submitted, 3 tool, 10618 tok) | tổng ~2.30 USD
+  [all rep3] q:kestrel-api:lib/http_util.py:7: CALLS (submitted, 6 tool, 16376 tok) | tổng ~2.34 USD
+  [all rep3] q:lumen-svc:lib/fetch.py:8: CALLS (submitted, 7 tool, 17550 tok) | tổng ~2.38 USD
+  [all rep3] q:lumen-svc:lib/http_util.py:7: CALLS (submitted, 6 tool, 16166 tok) | tổng ~2.41 USD
+  [all rep3] q:mosaic-api:lib/fetch.py:8: CALLS (submitted, 7 tool, 17588 tok) | tổng ~2.45 USD
+  [all rep3] q:mosaic-api:lib/http_util.py:7: CALLS (submitted, 5 tool, 13504 tok) | tổng ~2.49 USD
+  [all rep3] q:nimbus-worker:clients/fraud.py:10: CALLS (submitted, 4 tool, 11091 tok) | tổng ~2.51 USD
+  [all rep3] q:nimbus-worker:features/f1_receipts.py:14: CALLS (submitted, 5 tool, 13500 tok) | tổng ~2.54 USD
+  [all rep3] q:nimbus-worker:lib/upstream.py:7: CALLS (submitted, 7 tool, 18646 tok) | tổng ~2.59 USD
+  [all rep3] q:onyx-svc:clients/invoice.py:10: CALLS (submitted, 4 tool, 11062 tok) | tổng ~2.61 USD
+  [all rep3] q:onyx-svc:lib/http_util.py:7: CALLS (submitted, 6 tool, 16385 tok) | tổng ~2.65 USD
+  [all rep3] q:onyx-svc:lib/upstream.py:7: CALLS (submitted, 5 tool, 13172 tok) | tổng ~2.68 USD
+  [all rep3] q:pylon-api:lib/fetch.py:8: CALLS (submitted, 7 tool, 17672 tok) | tổng ~2.72 USD
+  [all rep3] q:quartz-jobs:lib/upstream.py:7: CALLS (submitted, 6 tool, 15557 tok) | tổng ~2.76 USD
+  [all rep3] q:raven-svc:clients/pricing.py:10: CALLS (submitted, 4 tool, 11081 tok) | tổng ~2.78 USD
+  [all rep3] q:raven-svc:lib/http_util.py:7: CALLS (submitted, 5 tool, 13397 tok) | tổng ~2.82 USD
+  [all rep3] q:raven-svc:lib/upstream.py:7: CALLS (submitted, 5 tool, 12869 tok) | tổng ~2.84 USD
+  [all rep3] q:sable-api:lib/fetch.py:8: CALLS (submitted, 7 tool, 17637 tok) | tổng ~2.88 USD
+  [all rep3] q:sable-api:lib/http_util.py:7: CALLS (submitted, 6 tool, 16449 tok) | tổng ~2.92 USD
+  [all rep3] q:tundra-worker:features/f1_prices.py:14: NO_CALL (submitted, 2 tool, 6312 tok) | tổng ~2.94 USD
+  [all rep3] q:tundra-worker:lib/fetch.py:8: CALLS (submitted, 7 tool, 17702 tok) | tổng ~2.98 USD
+all: 20 service, 43 câu hỏi {'UNRESOLVED_SITE': 43}; B0 {'R': 0, 'Q': 0, 'X': 0}; B1 {'R': 20, 'Q': 24, 'X': 0}; B3 {'R': 78, 'Q': 9, 'X': 0}; B4 {'R': 54, 'Q': 33, 'X': 0}
+
+┌──(kltn-venv)(root㉿DESKTOP-MRI2NRJ)-[/mnt/d/KLTN/Project/tier2_agent]
+└─# python3 -m tier2_agent.eval.report --run-dir ../results/tier2_v2/d2_full --gt-file ../infra/d2/build/d2/ground_truth.json
+cấu hình  candidate_recall  retained_recall  recall_R  unsafe_exclusion_rate  precision_R  none_in_R  admin_workload_Q  open_questions
+B0_rep1   0.000  0.000  0.000  0.000  -  0  0  0
+B0_rep2   0.000  0.000  0.000  0.000  -  0  0  0
+B0_rep3   0.000  0.000  0.000  0.000  -  0  0  0
+B1_rep1   0.277  0.277  0.200  0.000  0.650  7  24  43
+B1_rep2   0.277  0.277  0.200  0.000  0.650  7  24  43
+B1_rep3   0.277  0.277  0.200  0.000  0.650  7  24  43
+B3_rep1   0.938  0.938  0.785  0.000  0.662  26  11  10
+B3_rep2   0.954  0.954  0.815  0.000  0.662  27  10  8
+B3_rep3   0.923  0.923  0.800  0.000  0.667  26  9  9
+B4_rep1   0.938  0.938  0.708  0.000  0.868  7  35  10
+B4_rep2   0.954  0.954  0.738  0.000  0.873  7  35  8
+B4_rep3   0.923  0.923  0.723  0.000  0.870  7  33  9
+B0_rep1: CI95 candidate_recall=[0.000, 0.000], retained_recall=[0.000, 0.000], recall_R=[0.000, 0.000]
+B0_rep2: CI95 candidate_recall=[0.000, 0.000], retained_recall=[0.000, 0.000], recall_R=[0.000, 0.000]
+B0_rep3: CI95 candidate_recall=[0.000, 0.000], retained_recall=[0.000, 0.000], recall_R=[0.000, 0.000]
+B1_rep1: CI95 candidate_recall=[0.194, 0.364], retained_recall=[0.194, 0.364], recall_R=[0.141, 0.254], precision_R=[0.500, 0.812]
+B1_rep2: CI95 candidate_recall=[0.194, 0.364], retained_recall=[0.194, 0.364], recall_R=[0.141, 0.254], precision_R=[0.500, 0.812]
+B1_rep3: CI95 candidate_recall=[0.194, 0.364], retained_recall=[0.194, 0.364], recall_R=[0.141, 0.254], precision_R=[0.500, 0.812]
+B3_rep1: CI95 candidate_recall=[0.864, 1.000], retained_recall=[0.864, 1.000], recall_R=[0.687, 0.879], precision_R=[0.595, 0.740]
+B3_rep2: CI95 candidate_recall=[0.882, 1.000], retained_recall=[0.882, 1.000], recall_R=[0.727, 0.909], precision_R=[0.600, 0.736]
+B3_rep3: CI95 candidate_recall=[0.841, 0.985], retained_recall=[0.841, 0.985], recall_R=[0.701, 0.892], precision_R=[0.597, 0.743]
+B4_rep1: CI95 candidate_recall=[0.864, 1.000], retained_recall=[0.864, 1.000], recall_R=[0.606, 0.812], precision_R=[0.797, 0.940]
+B4_rep2: CI95 candidate_recall=[0.882, 1.000], retained_recall=[0.882, 1.000], recall_R=[0.652, 0.828], precision_R=[0.807, 0.941]
+B4_rep3: CI95 candidate_recall=[0.841, 0.985], retained_recall=[0.841, 0.985], recall_R=[0.623, 0.818], precision_R=[0.800, 0.940]

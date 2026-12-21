@@ -13,7 +13,7 @@ from __future__ import annotations
 import ast
 import re
 from dataclasses import dataclass, field
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Optional
 
 from ..static.call_graph import _Resolver
@@ -107,18 +107,42 @@ def verify_static_site(site: CallSite, cluster: Optional[ClusterInfo]) -> Verifi
 
 
 # ---------------------------------------------------------------- chứng cứ của agent
+_TEXT_SUFFIXES = {".py", ".yaml", ".yml", ".json", ".toml", ".ini", ".cfg", ".conf", ".env", ".properties",
+                  ".txt", ".md"}
+
+
 def _safe_module(scan: ServiceScan, rel: str) -> Optional[ModuleInfo]:
+    """Module Python trong chỉ mục, hoặc 1 file văn bản khác (config.yaml, .ini...) trong source của
+    service (22/12: agent trích config.yaml đúng nhưng E1 cũ chỉ tìm trong file .py)."""
     p = PurePosixPath(rel.replace("\\", "/"))
     if p.is_absolute() or ".." in p.parts:
         return None
-    return scan.index.by_path.get(str(p))
+    m = scan.index.by_path.get(str(p))
+    if m is not None:
+        return m
+    if p.suffix not in _TEXT_SUFFIXES:
+        return None
+    root = Path(scan.root).resolve()
+    full = (root / str(p)).resolve()
+    if not str(full).startswith(str(root)) or not full.is_file() or full.stat().st_size > 256 * 1024:
+        return None
+    return ModuleInfo(name=str(p), path=str(p), lines=full.read_text(encoding="utf-8", errors="replace").splitlines(),
+                      tree=ast.Module(body=[], type_ignores=[]), is_test=False)
+
+
+_LINE_PREFIX = re.compile(r"^\s*\d+\|\s?", re.M)
+
+
+def _clean_quote(q: str) -> str:
+    """Bỏ tiền tố số dòng `   12| ` mà agent chép nhầm từ output của read_file; nội dung vẫn phải khớp nguyên văn."""
+    return _LINE_PREFIX.sub("", q)
 
 
 def _locate(scan: ServiceScan, step: Step) -> Optional[tuple[ModuleInfo, int]]:
     m = _safe_module(scan, step.file)
     if m is None:
         return None
-    want = _norm(step.quote)
+    want = _norm(_clean_quote(step.quote))
     if not want:
         return None
     for delta in sorted(range(-LINE_TOLERANCE, LINE_TOLERANCE + 1), key=abs):
@@ -189,6 +213,28 @@ def _site_near(scan: ServiceScan, m: ModuleInfo, line: int) -> Optional[CallSite
     return best
 
 
+WRAPPER_DEPTH = 4
+
+
+def _reachable_from(scan: ServiceScan, start: set) -> set:
+    """Các hàm gọi được từ tập `start`, đi sâu tối đa WRAPPER_DEPTH tầng (đồ thị gọi tĩnh)."""
+    res = _Resolver(scan.index)
+    seen, frontier = set(start), set(start)
+    for _ in range(WRAPPER_DEPTH):
+        nxt = set()
+        for mod_name, qn in frontier:
+            mod = scan.index.modules.get(mod_name)
+            f = mod.functions.get(qn) if mod else None
+            if f is None:
+                continue
+            for t, _, _ in res.targets(mod, f.cls, f.node, f.node.body):
+                if t not in seen:
+                    seen.add(t)
+                    nxt.add(t)
+        frontier = nxt
+    return seen
+
+
 def check_e2(ev: Evidence, q: Question, scan: ServiceScan) -> tuple[Check, Optional[CallSite]]:
     if ev.call_site is None:
         return Check(FAIL, "không chỉ ra điểm gọi"), None
@@ -197,14 +243,15 @@ def check_e2(ev: Evidence, q: Question, scan: ServiceScan) -> tuple[Check, Optio
         return Check(FAIL, f"file `{ev.call_site[0]}` không thuộc source của service"), None
     site = _site_near(scan, m, ev.call_site[1])
     via = ""
-    if site is None:
-        # lời gọi wrapper: dòng này gọi 1 hàm có chứa điểm gọi mạng
+    if site is None and m.name in scan.index.modules:
+        # lời gọi wrapper: dòng này gọi (trực tiếp hoặc qua tối đa WRAPPER_DEPTH tầng hàm) tới hàm chứa
+        # điểm gọi mạng (22/12: helper 2 tầng post_json -> _send -> requests.request).
         qn = enclosing(m, ev.call_site[1])
-        targets = _targets_at(scan, m, qn, ev.call_site[1])
-        for s in scan.call_sites:
-            if (scan.index.by_path[s.file].name, s.function) in targets:
-                site, via = s, f" (qua wrapper `{s.function}`)"
-                break
+        reach = _reachable_from(scan, _targets_at(scan, m, qn, ev.call_site[1]))
+        cands = [s for s in scan.call_sites if (scan.index.by_path[s.file].name, s.function) in reach]
+        cands.sort(key=lambda s: s.site_id != q.site_id)
+        if cands:
+            site, via = cands[0], f" (qua wrapper `{cands[0].function}`)"
     if site is None:
         return Check(FAIL, f"{ev.call_site[0]}:{ev.call_site[1]} không phải lời gọi mạng đã biết"), None
     if site.in_test:
@@ -289,10 +336,15 @@ def check_e4(ev: Evidence, scan: ServiceScan, cluster: Optional[ClusterInfo]) ->
                     grounded = Check(PASS, f"`{last.config}` trỏ tới `{actual}`")
                 else:
                     grounded = Check(FAIL, f"`{last.config}` trỏ tới `{actual}`, không phải `{dest}`")
-        elif dest and dest.split(".")[0] in last.quote.lower():
-            grounded = Check(PASS, f"hằng địa chỉ ở {last.file}:{last.line}")
         else:
-            grounded = Check(UNKNOWN, f"bước cuối {last.file}:{last.line} không chứa tên đích")
+            # hằng địa chỉ có thể trải nhiều dòng (dict, YAML host/port): bước nào trong đường đi địa chỉ
+            # chứa tên đích (trích dẫn đã qua E1) thì coi là có căn cứ
+            hit = next((st for st in reversed(ev.address_trace) if isinstance(st, Step)
+                        and dest and dest.split(".")[0] in _clean_quote(st.quote).lower()), None)
+            if hit is not None:
+                grounded = Check(PASS, f"hằng địa chỉ ở {hit.file}:{hit.line}")
+            else:
+                grounded = Check(UNKNOWN, f"đường đi địa chỉ không có bước nào chứa tên đích `{dest}`")
     if not dest:
         return Check(FAIL, "không có đích")
     target = make_target(_KIND_OF_PROTOCOL.get(ev.protocol or "TCP", "SOCKET"), dest, ev.port,

@@ -1,0 +1,5543 @@
+{
+ "config": "B4",
+ "groups": {
+  "R": 62,
+  "Q": 25,
+  "X": 0
+ },
+ "candidates": [
+  {
+   "source": "atlas-gw",
+   "source_namespace": "d2",
+   "destination": "coupon",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_tickets.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "coupon",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "atlas-gw:plugins/webhook.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.put` ở plugins/webhook.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_tickets.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `coupon.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "atlas-gw",
+   "source_namespace": "d2",
+   "destination": "media",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `sync_quotes`: hàm `sync_quotes` được đăng ký bằng decorator `@job('sync-quotes')`",
+     "E4: `env:MEDIA_ENDPOINT` trỏ tới `media`; Service `media.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:atlas-gw:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "media",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "atlas-gw:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `sync_quotes`: hàm `sync_quotes` được đăng ký bằng decorator `@job('sync-quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:MEDIA_ENDPOINT` trỏ tới `media`; Service `media.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "atlas-gw",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `legacy.old_profile` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_tickets.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "atlas-gw:legacy/old_profile.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở legacy/old_profile.py:7"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `legacy.old_profile` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_tickets.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "atlas-gw",
+   "source_namespace": "d2",
+   "destination": "review",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `settle_stock`: hàm `settle_stock` được đăng ký bằng decorator `@route('/v3/quotes')`",
+     "E4: hằng địa chỉ ở settings.py:8; Service `review.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:atlas-gw:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "review",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "atlas-gw:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `settle_stock`: hàm `settle_stock` được đăng ký bằng decorator `@route('/v3/quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:8; Service `review.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "atlas-gw",
+   "source_namespace": "d2",
+   "destination": "search",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.archiver` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_tickets.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "search",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "atlas-gw:plugins/archiver.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở plugins/archiver.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.archiver` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_tickets.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `search.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "beacon-svc",
+   "source_namespace": "d2",
+   "destination": "billing",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `publish_accounts`: hàm `publish_accounts` được đăng ký bằng decorator `@route('/v1/tickets')`",
+     "E4: hằng địa chỉ ở settings.py:4; Service `billing.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:beacon-svc:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "billing",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "beacon-svc:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `publish_accounts`: hàm `publish_accounts` được đăng ký bằng decorator `@route('/v1/tickets')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:4; Service `billing.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "cinder-api",
+   "source_namespace": "d2",
+   "destination": "catalog",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 6 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `refresh_users`: hàm `refresh_users` được đăng ký bằng decorator `@route('/v3/users')`",
+     "E4: hằng địa chỉ ở settings.py:8; Service `catalog.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:cinder-api:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "catalog",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "cinder-api:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "6 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `refresh_users`: hàm `refresh_users` được đăng ký bằng decorator `@route('/v3/users')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:8; Service `catalog.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "cinder-api",
+   "source_namespace": "d2",
+   "destination": "geo",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `sync_quotes`: hàm `sync_quotes` được đăng ký bằng decorator `@job('sync-quotes')`",
+     "E4: `env:GEO_ENDPOINT` trỏ tới `geo`; Service `geo.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:cinder-api:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "geo",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "cinder-api:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `sync_quotes`: hàm `sync_quotes` được đăng ký bằng decorator `@job('sync-quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:GEO_ENDPOINT` trỏ tới `geo`; Service `geo.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "cinder-api",
+   "source_namespace": "d2",
+   "destination": "routing",
+   "destination_namespace": "d2",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở features/f3_receipts.py:10",
+     "E3: hàm `sync_prices` được đăng ký bằng decorator `@job('sync-prices')`",
+     "E4: Service `routing.d2` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "routing",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "cinder-api:features/f3_receipts.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở features/f3_receipts.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `sync_prices` được đăng ký bằng decorator `@job('sync-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `routing.d2` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "delta-sync",
+   "source_namespace": "d2",
+   "destination": "inventory",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7",
+     "E3: bắt đầu ở `compact_tickets`: hàm `compact_tickets` được đăng ký bằng decorator `@job('compact-tickets', every='1d')`",
+     "E4: `env:INVENTORY_URL` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:delta-sync:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "inventory",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "delta-sync:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `compact_tickets`: hàm `compact_tickets` được đăng ký bằng decorator `@job('compact-tickets', every='1d')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:INVENTORY_URL` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "delta-sync",
+   "source_namespace": "d2",
+   "destination": "loyalty",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `requests.post` ở clients/loyalty.py:10",
+     "E3: bắt đầu ở `sync_receipts`: hàm `sync_receipts` được đăng ký bằng decorator `@job('sync-receipts')`",
+     "E4: `env:LOYALTY_BASE_URL` trỏ tới `loyalty`; Service `loyalty.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:delta-sync:clients/loyalty.py:10",
+     "destination": [
+      "d2",
+      "loyalty",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "delta-sync:clients/loyalty.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở clients/loyalty.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `sync_receipts`: hàm `sync_receipts` được đăng ký bằng decorator `@job('sync-receipts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:LOYALTY_BASE_URL` trỏ tới `loyalty`; Service `loyalty.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "delta-sync",
+   "source_namespace": "d2",
+   "destination": "rate-store",
+   "destination_namespace": "d2",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `redis.Redis` ở lib/cache.py:9",
+     "E3: bắt đầu ở `export_events`: hàm `export_events` được đăng ký bằng decorator `@job('export-events')`",
+     "E4: hằng địa chỉ ở lib/cache.py:4; Service `rate-store.d2` có cổng 6379"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:delta-sync:lib/cache.py:9",
+     "destination": [
+      "d2",
+      "rate-store",
+      6379,
+      "TCP"
+     ],
+     "site_ids": [
+      "delta-sync:lib/cache.py:9"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`redis.Redis` ở lib/cache.py:9"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_events`: hàm `export_events` được đăng ký bằng decorator `@job('export-events')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở lib/cache.py:4; Service `rate-store.d2` có cổng 6379"
+     }
+    }
+   ]
+  },
+  {
+   "source": "ember-jobs",
+   "source_namespace": "d2",
+   "destination": "coupon",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7 (qua wrapper `_send`)",
+     "E3: bắt đầu ở `pull_users`: hàm `pull_users` được đăng ký bằng decorator `@job('pull-users', every='15m')`",
+     "E4: `env:COUPON_URL` trỏ tới `coupon`; Service `coupon.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:ember-jobs:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "coupon",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "ember-jobs:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7 (qua wrapper `_send`)"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `pull_users`: hàm `pull_users` được đăng ký bằng decorator `@job('pull-users', every='15m')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:COUPON_URL` trỏ tới `coupon`; Service `coupon.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "ember-jobs",
+   "source_namespace": "d2",
+   "destination": "events-db",
+   "destination_namespace": "d2",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `psycopg.connect` ở features/f3_events.py:10",
+     "E3: hàm `reconcile_stock` được đăng ký bằng decorator `@job('reconcile-stock')`",
+     "E4: Service `events-db.d2` có cổng 5432"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "events-db",
+      5432,
+      "TCP"
+     ],
+     "site_ids": [
+      "ember-jobs:features/f3_events.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`psycopg.connect` ở features/f3_events.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `reconcile_stock` được đăng ký bằng decorator `@job('reconcile-stock')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `events-db.d2` có cổng 5432"
+     }
+    }
+   ]
+  },
+  {
+   "source": "ember-jobs",
+   "source_namespace": "d2",
+   "destination": "geo",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `push_users`: hàm `push_users` được đăng ký bằng decorator `@route('/v1/quotes')`",
+     "E4: hằng địa chỉ ở settings.py:4; Service `geo.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:ember-jobs:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "geo",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "ember-jobs:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `push_users`: hàm `push_users` được đăng ký bằng decorator `@route('/v1/quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:4; Service `geo.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "ember-jobs",
+   "source_namespace": "d2",
+   "destination": "ledger",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 FAIL: bước đầu `sync_stock_backfill` không chạy được: hàm `sync_stock_backfill` không được gọi hay tham chiếu ở đâu"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:ember-jobs:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "ledger",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "ember-jobs:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7 (qua wrapper `_send`)"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "bước đầu `sync_stock_backfill` không chạy được: hàm `sync_stock_backfill` không được gọi hay tham chiếu ở đâu"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở features/f6_quotes.py:11; Service `ledger.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "ember-jobs",
+   "source_namespace": "d2",
+   "destination": "report",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7 (qua wrapper `_send`)",
+     "E3: bắt đầu ở `export_events`: hàm `export_events` được đăng ký bằng decorator `@job('export-events', every='15m')`",
+     "E4: `env:REPORT_URL` trỏ tới `report`; Service `report.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:ember-jobs:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "report",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "ember-jobs:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7 (qua wrapper `_send`)"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_events`: hàm `export_events` được đăng ký bằng decorator `@job('export-events', every='15m')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:REPORT_URL` trỏ tới `report`; Service `report.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "ember-jobs",
+   "source_namespace": "d2",
+   "destination": "review",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "review",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "ember-jobs:lib/textfmt.py:9"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở lib/textfmt.py:9"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "hàm `alert_ops` không được gọi hay tham chiếu ở đâu"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `review.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "fjord-api",
+   "source_namespace": "d2",
+   "destination": "inventory",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `requests.post` ở clients/inventory.py:10",
+     "E3: bắt đầu ở `export_tickets`: hàm `export_tickets` được đăng ký bằng decorator `@job('export-tickets')`",
+     "E4: `env:INVENTORY_BASE_URL` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:fjord-api:clients/inventory.py:10",
+     "destination": [
+      "d2",
+      "inventory",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "fjord-api:clients/inventory.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở clients/inventory.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_tickets`: hàm `export_tickets` được đăng ký bằng decorator `@job('export-tickets')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:INVENTORY_BASE_URL` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "fjord-api",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7",
+     "E3: bắt đầu ở `publish_events`: hàm `publish_events` được đăng ký bằng decorator `@job('publish-events', every='15m')`",
+     "E4: `env:PROFILE_URL` trỏ tới `profile`; Service `profile.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:fjord-api:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "fjord-api:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `publish_events`: hàm `publish_events` được đăng ký bằng decorator `@job('publish-events', every='15m')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:PROFILE_URL` trỏ tới `profile`; Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "fjord-api",
+   "source_namespace": "d2",
+   "destination": "shipping",
+   "destination_namespace": "d2",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở features/f3_quotes.py:10",
+     "E3: hàm `export_quotes` được đăng ký bằng decorator `@job('export-quotes')`",
+     "E4: Service `shipping.d2` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "shipping",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "fjord-api:features/f3_quotes.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở features/f3_quotes.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `export_quotes` được đăng ký bằng decorator `@job('export-quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `shipping.d2` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "garnet-worker",
+   "source_namespace": "d2",
+   "destination": "audit",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `export_tickets`: hàm `export_tickets` được đăng ký bằng decorator `@route('/v1/stock')`",
+     "E4: hằng địa chỉ ở settings.py:7; Service `audit.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:garnet-worker:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "audit",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "garnet-worker:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_tickets`: hàm `export_tickets` được đăng ký bằng decorator `@route('/v1/stock')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:7; Service `audit.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "garnet-worker",
+   "source_namespace": "d2",
+   "destination": "invoice",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f4_tickets.py:8",
+     "E3: hàm `sync_orders` được đăng ký bằng decorator `@job('sync-orders')`",
+     "E4: Service `invoice.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "invoice",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "garnet-worker:features/f4_tickets.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f4_tickets.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `sync_orders` được đăng ký bằng decorator `@job('sync-orders')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `invoice.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "garnet-worker",
+   "source_namespace": "d2",
+   "destination": "media",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `requests.post` ở clients/media.py:10",
+     "E3: bắt đầu ở `compact_prices`: hàm `compact_prices` được đăng ký bằng decorator `@job('compact-prices')`",
+     "E4: `env:MEDIA_BASE_URL` trỏ tới `media`; Service `media.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:garnet-worker:clients/media.py:10",
+     "destination": [
+      "d2",
+      "media",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "garnet-worker:clients/media.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở clients/media.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `compact_prices`: hàm `compact_prices` được đăng ký bằng decorator `@job('compact-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:MEDIA_BASE_URL` trỏ tới `media`; Service `media.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "garnet-worker",
+   "source_namespace": "d2",
+   "destination": "routing",
+   "destination_namespace": "d2",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở features/f3_prices.py:10",
+     "E3: hàm `settle_tickets` được đăng ký bằng decorator `@job('settle-tickets')`",
+     "E4: Service `routing.d2` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "routing",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "garnet-worker:features/f3_prices.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở features/f3_prices.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `settle_tickets` được đăng ký bằng decorator `@job('settle-tickets')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `routing.d2` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "harbor-svc",
+   "source_namespace": "d2",
+   "destination": "billing",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 9 trích dẫn khớp",
+     "E2: `requests.get` ở features/f2_tickets.py:14",
+     "E3: bắt đầu ở `settle_orders`: hàm `settle_orders` được đăng ký bằng decorator `@job('settle-orders')`",
+     "E4: hằng địa chỉ ở config.yaml:5; Service `billing.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:harbor-svc:features/f2_tickets.py:14",
+     "destination": [
+      "d2",
+      "billing",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "harbor-svc:features/f2_tickets.py:14"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "9 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở features/f2_tickets.py:14"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `settle_orders`: hàm `settle_orders` được đăng ký bằng decorator `@job('settle-orders')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở config.yaml:5; Service `billing.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "harbor-svc",
+   "source_namespace": "d2",
+   "destination": "invoice",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `export_accounts`: hàm `export_accounts` được đăng ký bằng decorator `@route('/v3/users')`",
+     "E4: hằng địa chỉ ở settings.py:7; Service `invoice.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:harbor-svc:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "invoice",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "harbor-svc:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_accounts`: hàm `export_accounts` được đăng ký bằng decorator `@route('/v3/users')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:7; Service `invoice.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "harbor-svc",
+   "source_namespace": "d2",
+   "destination": "ledger",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f5_tickets.py:8",
+     "E3: hàm `pull_tickets` được đăng ký bằng decorator `@job('pull-tickets')`",
+     "E4: Service `ledger.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "ledger",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "harbor-svc:features/f5_tickets.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f5_tickets.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `pull_tickets` được đăng ký bằng decorator `@job('pull-tickets')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `ledger.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "harbor-svc",
+   "source_namespace": "d2",
+   "destination": "loyalty",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.mirror` không được import tĩnh, nhưng service có dấu hiệu import động (features/f3_quotes.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "loyalty",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "harbor-svc:plugins/mirror.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở plugins/mirror.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.mirror` không được import tĩnh, nhưng service có dấu hiệu import động (features/f3_quotes.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `loyalty.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "harbor-svc",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f3_quotes.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "harbor-svc:plugins/webhook.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.put` ở plugins/webhook.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f3_quotes.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "harbor-svc",
+   "source_namespace": "d2",
+   "destination": "routing",
+   "destination_namespace": "d2",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở features/f4_quotes.py:10",
+     "E3: hàm `reconcile_prices` được đăng ký bằng decorator `@job('reconcile-prices')`",
+     "E4: Service `routing.d2` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "routing",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "harbor-svc:features/f4_quotes.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở features/f4_quotes.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `reconcile_prices` được đăng ký bằng decorator `@job('reconcile-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `routing.d2` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "iris-api",
+   "source_namespace": "d2",
+   "destination": "audit",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "audit",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "iris-api:legacy/old_audit.py:7"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở legacy/old_audit.py:7"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_audit` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `audit.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "iris-api",
+   "source_namespace": "d2",
+   "destination": "inventory",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `collect_orders`: hàm `collect_orders` được đăng ký bằng decorator `@job('collect-orders')`",
+     "E4: `env:INVENTORY_ENDPOINT` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:iris-api:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "inventory",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "iris-api:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `collect_orders`: hàm `collect_orders` được đăng ký bằng decorator `@job('collect-orders')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:INVENTORY_ENDPOINT` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "iris-api",
+   "source_namespace": "d2",
+   "destination": "kv-cache",
+   "destination_namespace": "d2",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `redis.Redis` ở lib/cache.py:9",
+     "E3: bắt đầu ở `sync_receipts`: hàm `sync_receipts` được đăng ký bằng decorator `@job('sync-receipts')`",
+     "E4: hằng địa chỉ ở lib/cache.py:4; Service `kv-cache.d2` có cổng 6379"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:iris-api:lib/cache.py:9",
+     "destination": [
+      "d2",
+      "kv-cache",
+      6379,
+      "TCP"
+     ],
+     "site_ids": [
+      "iris-api:lib/cache.py:9"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`redis.Redis` ở lib/cache.py:9"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `sync_receipts`: hàm `sync_receipts` được đăng ký bằng decorator `@job('sync-receipts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở lib/cache.py:4; Service `kv-cache.d2` có cổng 6379"
+     }
+    }
+   ]
+  },
+  {
+   "source": "jade-batch",
+   "source_namespace": "d2",
+   "destination": "events-db",
+   "destination_namespace": "d2",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `psycopg.connect` ở features/f4_metrics.py:10",
+     "E3: hàm `compact_prices` được đăng ký bằng decorator `@job('compact-prices')`",
+     "E4: Service `events-db.d2` có cổng 5432"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "events-db",
+      5432,
+      "TCP"
+     ],
+     "site_ids": [
+      "jade-batch:features/f4_metrics.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`psycopg.connect` ở features/f4_metrics.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `compact_prices` được đăng ký bằng decorator `@job('compact-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `events-db.d2` có cổng 5432"
+     }
+    }
+   ]
+  },
+  {
+   "source": "jade-batch",
+   "source_namespace": "d2",
+   "destination": "geo",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.mirror` không được import tĩnh, nhưng service có dấu hiệu import động (features/f1_quotes.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "geo",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "jade-batch:plugins/mirror.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở plugins/mirror.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.mirror` không được import tĩnh, nhưng service có dấu hiệu import động (features/f1_quotes.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `geo.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "jade-batch",
+   "source_namespace": "d2",
+   "destination": "inventory",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f1_quotes.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "inventory",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "jade-batch:plugins/webhook.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.put` ở plugins/webhook.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f1_quotes.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `inventory.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "jade-batch",
+   "source_namespace": "d2",
+   "destination": "invoice",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: không lần được đường gọi tĩnh tới `alert_ops`"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "invoice",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "jade-batch:lib/textfmt.py:9"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở lib/textfmt.py:9"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "không lần được đường gọi tĩnh tới `alert_ops`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `invoice.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "jade-batch",
+   "source_namespace": "d2",
+   "destination": "notify",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f5_tickets.py:8",
+     "E3: hàm `publish_users` được đăng ký bằng decorator `@job('publish-users')`",
+     "E4: Service `notify.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "notify",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "jade-batch:features/f5_tickets.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f5_tickets.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `publish_users` được đăng ký bằng decorator `@job('publish-users')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `notify.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "jade-batch",
+   "source_namespace": "d2",
+   "destination": "quota",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `settle_prices`: hàm `settle_prices` được đăng ký bằng decorator `@job('settle-prices')`",
+     "E4: `env:QUOTA_ENDPOINT` trỏ tới `quota`; Service `quota.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:jade-batch:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "quota",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "jade-batch:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `settle_prices`: hàm `settle_prices` được đăng ký bằng decorator `@job('settle-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:QUOTA_ENDPOINT` trỏ tới `quota`; Service `quota.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "jade-batch",
+   "source_namespace": "d2",
+   "destination": "rate-store",
+   "destination_namespace": "d2",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `redis.Redis` ở lib/cache.py:9",
+     "E3: bắt đầu ở `push_tickets`: hàm `push_tickets` được đăng ký bằng decorator `@job('push-tickets')`",
+     "E4: hằng địa chỉ ở lib/cache.py:4; Service `rate-store.d2` có cổng 6379"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:jade-batch:lib/cache.py:9",
+     "destination": [
+      "d2",
+      "rate-store",
+      6379,
+      "TCP"
+     ],
+     "site_ids": [
+      "jade-batch:lib/cache.py:9"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`redis.Redis` ở lib/cache.py:9"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `push_tickets`: hàm `push_tickets` được đăng ký bằng decorator `@job('push-tickets')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở lib/cache.py:4; Service `rate-store.d2` có cổng 6379"
+     }
+    }
+   ]
+  },
+  {
+   "source": "kestrel-api",
+   "source_namespace": "d2",
+   "destination": "catalog",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "catalog",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "kestrel-api:lib/textfmt.py:9"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở lib/textfmt.py:9"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "hàm `alert_ops` không được gọi hay tham chiếu ở đâu"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `catalog.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "kestrel-api",
+   "source_namespace": "d2",
+   "destination": "inventory",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.post` ở clients/inventory.py:10",
+     "E3: bắt đầu ở `export_users`: hàm `export_users` được đăng ký bằng decorator `@job('export-users')`",
+     "E4: `env:INVENTORY_BASE_URL` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:kestrel-api:clients/inventory.py:10",
+     "destination": [
+      "d2",
+      "inventory",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "kestrel-api:clients/inventory.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở clients/inventory.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_users`: hàm `export_users` được đăng ký bằng decorator `@job('export-users')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:INVENTORY_BASE_URL` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "kestrel-api",
+   "source_namespace": "d2",
+   "destination": "notify",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7",
+     "E3: bắt đầu ở `sync_receipts`: hàm `sync_receipts` được đăng ký bằng decorator `@job('sync-receipts', every='1d')`",
+     "E4: `env:NOTIFY_URL` trỏ tới `notify`; Service `notify.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:kestrel-api:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "notify",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "kestrel-api:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `sync_receipts`: hàm `sync_receipts` được đăng ký bằng decorator `@job('sync-receipts', every='1d')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:NOTIFY_URL` trỏ tới `notify`; Service `notify.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "kestrel-api",
+   "source_namespace": "d2",
+   "destination": "session-store",
+   "destination_namespace": "d2",
+   "port": 6379,
+   "protocol": "TCP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `redis.Redis` ở lib/cache.py:9",
+     "E3: bắt đầu ở `publish_quotes`: hàm `publish_quotes` được đăng ký bằng decorator `@job('publish-quotes')`",
+     "E4: hằng địa chỉ ở lib/cache.py:4; Service `session-store.d2` có cổng 6379"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:kestrel-api:lib/cache.py:9",
+     "destination": [
+      "d2",
+      "session-store",
+      6379,
+      "TCP"
+     ],
+     "site_ids": [
+      "kestrel-api:lib/cache.py:9"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`redis.Redis` ở lib/cache.py:9"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `publish_quotes`: hàm `publish_quotes` được đăng ký bằng decorator `@job('publish-quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở lib/cache.py:4; Service `session-store.d2` có cổng 6379"
+     }
+    }
+   ]
+  },
+  {
+   "source": "kestrel-api",
+   "source_namespace": "d2",
+   "destination": "shipping",
+   "destination_namespace": "d2",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở features/f4_stock.py:10",
+     "E3: hàm `pull_quotes` được đăng ký bằng decorator `@job('pull-quotes')`",
+     "E4: Service `shipping.d2` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "shipping",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "kestrel-api:features/f4_stock.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở features/f4_stock.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `pull_quotes` được đăng ký bằng decorator `@job('pull-quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `shipping.d2` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lumen-svc",
+   "source_namespace": "d2",
+   "destination": "inventory",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7",
+     "E3: bắt đầu ở `export_prices`: hàm `export_prices` được đăng ký bằng decorator `@job('export-prices', every='15m')`",
+     "E4: `env:INVENTORY_URL` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:lumen-svc:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "inventory",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lumen-svc:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_prices`: hàm `export_prices` được đăng ký bằng decorator `@job('export-prices', every='15m')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:INVENTORY_URL` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lumen-svc",
+   "source_namespace": "d2",
+   "destination": "media",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `push_events`: hàm `push_events` được đăng ký bằng decorator `@job('push-events')`",
+     "E4: `env:MEDIA_ENDPOINT` trỏ tới `media`; Service `media.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:lumen-svc:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "media",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lumen-svc:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `push_events`: hàm `push_events` được đăng ký bằng decorator `@job('push-events')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:MEDIA_ENDPOINT` trỏ tới `media`; Service `media.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lumen-svc",
+   "source_namespace": "d2",
+   "destination": "orders-db",
+   "destination_namespace": "d2",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `psycopg.connect` ở features/f3_users.py:10",
+     "E3: hàm `settle_accounts` được đăng ký bằng decorator `@job('settle-accounts')`",
+     "E4: Service `orders-db.d2` có cổng 5432"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "orders-db",
+      5432,
+      "TCP"
+     ],
+     "site_ids": [
+      "lumen-svc:features/f3_users.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`psycopg.connect` ở features/f3_users.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `settle_accounts` được đăng ký bằng decorator `@job('settle-accounts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `orders-db.d2` có cổng 5432"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lumen-svc",
+   "source_namespace": "d2",
+   "destination": "pricing",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "pricing",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lumen-svc:lib/textfmt.py:9"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở lib/textfmt.py:9"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "hàm `alert_ops` không được gọi hay tham chiếu ở đâu"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `pricing.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "lumen-svc",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "lumen-svc:features/f5_orders.py:12"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f5_orders.py:12"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "hàm `collect_accounts_v1` không được gọi hay tham chiếu ở đâu"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "mosaic-api",
+   "source_namespace": "d2",
+   "destination": "catalog",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "catalog",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "mosaic-api:legacy/old_catalog.py:7"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở legacy/old_catalog.py:7"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "module `legacy.old_catalog` không được import từ điểm vào (main)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `catalog.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "mosaic-api",
+   "source_namespace": "d2",
+   "destination": "invoice",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7",
+     "E3: bắt đầu ở `refresh_quotes`: hàm `refresh_quotes` được đăng ký bằng decorator `@job('refresh-quotes', every='15m')`",
+     "E4: `env:INVOICE_URL` trỏ tới `invoice`; Service `invoice.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:mosaic-api:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "invoice",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "mosaic-api:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `refresh_quotes`: hàm `refresh_quotes` được đăng ký bằng decorator `@job('refresh-quotes', every='15m')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:INVOICE_URL` trỏ tới `invoice`; Service `invoice.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "mosaic-api",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `reconcile_prices`: hàm `reconcile_prices` được đăng ký bằng decorator `@job('reconcile-prices')`",
+     "E4: `env:PROFILE_ENDPOINT` trỏ tới `profile`; Service `profile.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:mosaic-api:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "mosaic-api:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `reconcile_prices`: hàm `reconcile_prices` được đăng ký bằng decorator `@job('reconcile-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:PROFILE_ENDPOINT` trỏ tới `profile`; Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "mosaic-api",
+   "source_namespace": "d2",
+   "destination": "recommend",
+   "destination_namespace": "d2",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở features/f3_quotes.py:10",
+     "E3: hàm `reconcile_metrics` được đăng ký bằng decorator `@job('reconcile-metrics')`",
+     "E4: Service `recommend.d2` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "recommend",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "mosaic-api:features/f3_quotes.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở features/f3_quotes.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `reconcile_metrics` được đăng ký bằng decorator `@job('reconcile-metrics')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `recommend.d2` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "nimbus-worker",
+   "source_namespace": "d2",
+   "destination": "audit",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 8 trích dẫn khớp",
+     "E2: `requests.get` ở features/f1_receipts.py:14",
+     "E3: bắt đầu ở `publish_prices`: hàm `publish_prices` được đăng ký bằng decorator `@job('publish-prices')`",
+     "E4: hằng địa chỉ ở config.yaml:5; Service `audit.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:nimbus-worker:features/f1_receipts.py:14",
+     "destination": [
+      "d2",
+      "audit",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "nimbus-worker:features/f1_receipts.py:14"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "8 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở features/f1_receipts.py:14"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `publish_prices`: hàm `publish_prices` được đăng ký bằng decorator `@job('publish-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở config.yaml:5; Service `audit.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "nimbus-worker",
+   "source_namespace": "d2",
+   "destination": "fraud",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `requests.post` ở clients/fraud.py:10",
+     "E3: bắt đầu ở `publish_metrics`: hàm `publish_metrics` được đăng ký bằng decorator `@job('publish-metrics')`",
+     "E4: `env:FRAUD_BASE_URL` trỏ tới `fraud`; Service `fraud.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:nimbus-worker:clients/fraud.py:10",
+     "destination": [
+      "d2",
+      "fraud",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "nimbus-worker:clients/fraud.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở clients/fraud.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `publish_metrics`: hàm `publish_metrics` được đăng ký bằng decorator `@job('publish-metrics')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:FRAUD_BASE_URL` trỏ tới `fraud`; Service `fraud.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "nimbus-worker",
+   "source_namespace": "d2",
+   "destination": "geo",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `compact_orders`: hàm `compact_orders` được đăng ký bằng decorator `@route('/v1/quotes')`",
+     "E4: hằng địa chỉ ở settings.py:7; Service `geo.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:nimbus-worker:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "geo",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "nimbus-worker:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `compact_orders`: hàm `compact_orders` được đăng ký bằng decorator `@route('/v1/quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:7; Service `geo.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "nimbus-worker",
+   "source_namespace": "d2",
+   "destination": "report",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f4_prices.py:8",
+     "E3: hàm `export_stock` được đăng ký bằng decorator `@job('export-stock')`",
+     "E4: Service `report.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "report",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "nimbus-worker:features/f4_prices.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f4_prices.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `export_stock` được đăng ký bằng decorator `@job('export-stock')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `report.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "nimbus-worker",
+   "source_namespace": "d2",
+   "destination": "search",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "search",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "nimbus-worker:lib/textfmt.py:9"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở lib/textfmt.py:9"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "hàm `alert_ops` không được gọi hay tham chiếu ở đâu"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `search.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "onyx-svc",
+   "source_namespace": "d2",
+   "destination": "geo",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f4_stock.py:8",
+     "E3: hàm `publish_receipts` được đăng ký bằng decorator `@job('publish-receipts')`",
+     "E4: Service `geo.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "geo",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "onyx-svc:features/f4_stock.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f4_stock.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `publish_receipts` được đăng ký bằng decorator `@job('publish-receipts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `geo.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "onyx-svc",
+   "source_namespace": "d2",
+   "destination": "invoice",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `requests.post` ở clients/invoice.py:10",
+     "E3: bắt đầu ở `pull_accounts`: hàm `pull_accounts` được đăng ký bằng decorator `@job('pull-accounts')`",
+     "E4: `env:INVOICE_BASE_URL` trỏ tới `invoice`; Service `invoice.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:onyx-svc:clients/invoice.py:10",
+     "destination": [
+      "d2",
+      "invoice",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "onyx-svc:clients/invoice.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở clients/invoice.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `pull_accounts`: hàm `pull_accounts` được đăng ký bằng decorator `@job('pull-accounts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:INVOICE_BASE_URL` trỏ tới `invoice`; Service `invoice.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "onyx-svc",
+   "source_namespace": "d2",
+   "destination": "pricing",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7",
+     "E3: bắt đầu ở `reconcile_quotes`: hàm `reconcile_quotes` được đăng ký bằng decorator `@job('reconcile-quotes', every='1d')`",
+     "E4: `env:PRICING_URL` trỏ tới `pricing`; Service `pricing.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:onyx-svc:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "pricing",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "onyx-svc:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `reconcile_quotes`: hàm `reconcile_quotes` được đăng ký bằng decorator `@job('reconcile-quotes', every='1d')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:PRICING_URL` trỏ tới `pricing`; Service `pricing.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "onyx-svc",
+   "source_namespace": "d2",
+   "destination": "quota",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `collect_metrics`: hàm `collect_metrics` được đăng ký bằng decorator `@route('/v3/stock')`",
+     "E4: hằng địa chỉ ở settings.py:7; Service `quota.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:onyx-svc:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "quota",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "onyx-svc:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `collect_metrics`: hàm `collect_metrics` được đăng ký bằng decorator `@route('/v3/stock')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:7; Service `quota.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "pylon-api",
+   "source_namespace": "d2",
+   "destination": "geo",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `publish_events`: hàm `publish_events` được đăng ký bằng decorator `@job('publish-events')`",
+     "E4: `env:GEO_ENDPOINT` trỏ tới `geo`; Service `geo.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:pylon-api:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "geo",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "pylon-api:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `publish_events`: hàm `publish_events` được đăng ký bằng decorator `@job('publish-events')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:GEO_ENDPOINT` trỏ tới `geo`; Service `geo.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "pylon-api",
+   "source_namespace": "d2",
+   "destination": "ledger-db",
+   "destination_namespace": "d2",
+   "port": 5432,
+   "protocol": "TCP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `psycopg.connect` ở features/f3_prices.py:10",
+     "E3: hàm `push_quotes` được đăng ký bằng decorator `@job('push-quotes')`",
+     "E4: Service `ledger-db.d2` có cổng 5432"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "ledger-db",
+      5432,
+      "TCP"
+     ],
+     "site_ids": [
+      "pylon-api:features/f3_prices.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`psycopg.connect` ở features/f3_prices.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `push_quotes` được đăng ký bằng decorator `@job('push-quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `ledger-db.d2` có cổng 5432"
+     }
+    }
+   ]
+  },
+  {
+   "source": "pylon-api",
+   "source_namespace": "d2",
+   "destination": "loyalty",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f1_quotes.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "loyalty",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "pylon-api:plugins/webhook.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở plugins/webhook.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f1_quotes.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `loyalty.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "pylon-api",
+   "source_namespace": "d2",
+   "destination": "media",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f5_accounts.py:8",
+     "E3: hàm `export_receipts` được đăng ký bằng decorator `@job('export-receipts')`",
+     "E4: Service `media.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "media",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "pylon-api:features/f5_accounts.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f5_accounts.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `export_receipts` được đăng ký bằng decorator `@job('export-receipts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `media.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "pylon-api",
+   "source_namespace": "d2",
+   "destination": "pricing",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: không lần được đường gọi tĩnh tới `export_metrics_v1`"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "pricing",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "pylon-api:features/f4_tickets.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f4_tickets.py:12"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "không lần được đường gọi tĩnh tới `export_metrics_v1`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `pricing.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "pylon-api",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.s3sink` không được import tĩnh, nhưng service có dấu hiệu import động (features/f1_quotes.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "pylon-api:plugins/s3sink.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.put` ở plugins/s3sink.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.s3sink` không được import tĩnh, nhưng service có dấu hiệu import động (features/f1_quotes.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "quartz-jobs",
+   "source_namespace": "d2",
+   "destination": "audit",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `legacy.old_audit` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_metrics.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "audit",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "quartz-jobs:legacy/old_audit.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở legacy/old_audit.py:7"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `legacy.old_audit` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_metrics.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `audit.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "quartz-jobs",
+   "source_namespace": "d2",
+   "destination": "billing",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `settle_users`: hàm `settle_users` được đăng ký bằng decorator `@route('/v1/users')`",
+     "E4: hằng địa chỉ ở settings.py:4; Service `billing.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:quartz-jobs:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "billing",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "quartz-jobs:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `settle_users`: hàm `settle_users` được đăng ký bằng decorator `@route('/v1/users')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:4; Service `billing.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "quartz-jobs",
+   "source_namespace": "d2",
+   "destination": "ledger",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.mirror` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_metrics.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "ledger",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "quartz-jobs:plugins/mirror.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.put` ở plugins/mirror.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.mirror` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_metrics.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `ledger.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "quartz-jobs",
+   "source_namespace": "d2",
+   "destination": "loyalty",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_metrics.py:11 importlib.import_module)"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "loyalty",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "quartz-jobs:plugins/webhook.py:5"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở plugins/webhook.py:5"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "module `plugins.webhook` không được import tĩnh, nhưng service có dấu hiệu import động (features/f2_metrics.py:11 importlib.import_module)"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `loyalty.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "quartz-jobs",
+   "source_namespace": "d2",
+   "destination": "notify",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "E3 UNKNOWN: không lần được đường gọi tĩnh tới `collect_orders_v1`"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "notify",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "quartz-jobs:features/f4_quotes.py:12"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f4_quotes.py:12"
+     },
+     "E3": {
+      "status": "UNKNOWN",
+      "detail": "không lần được đường gọi tĩnh tới `collect_orders_v1`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `notify.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "quartz-jobs",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f3_quotes.py:10",
+     "E3: hàm `reconcile_users` được đăng ký bằng decorator `@job('reconcile-users')`",
+     "E4: Service `profile.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "quartz-jobs:features/f3_quotes.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f3_quotes.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `reconcile_users` được đăng ký bằng decorator `@job('reconcile-users')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "raven-svc",
+   "source_namespace": "d2",
+   "destination": "catalog",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7",
+     "E3: bắt đầu ở `export_receipts`: hàm `export_receipts` được đăng ký bằng decorator `@job('export-receipts', every='15m')`",
+     "E4: `env:CATALOG_URL` trỏ tới `catalog`; Service `catalog.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:raven-svc:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "catalog",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "raven-svc:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_receipts`: hàm `export_receipts` được đăng ký bằng decorator `@job('export-receipts', every='15m')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:CATALOG_URL` trỏ tới `catalog`; Service `catalog.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "raven-svc",
+   "source_namespace": "d2",
+   "destination": "notify",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f5_receipts.py:8",
+     "E3: hàm `pull_prices` được đăng ký bằng decorator `@job('pull-prices')`",
+     "E4: Service `notify.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "notify",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "raven-svc:features/f5_receipts.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f5_receipts.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `pull_prices` được đăng ký bằng decorator `@job('pull-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `notify.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "raven-svc",
+   "source_namespace": "d2",
+   "destination": "pricing",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 4 trích dẫn khớp",
+     "E2: `requests.post` ở clients/pricing.py:10",
+     "E3: bắt đầu ở `pull_quotes`: hàm `pull_quotes` được đăng ký bằng decorator `@job('pull-quotes')`",
+     "E4: `env:PRICING_BASE_URL` trỏ tới `pricing`; Service `pricing.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:raven-svc:clients/pricing.py:10",
+     "destination": [
+      "d2",
+      "pricing",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "raven-svc:clients/pricing.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "4 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở clients/pricing.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `pull_quotes`: hàm `pull_quotes` được đăng ký bằng decorator `@job('pull-quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:PRICING_BASE_URL` trỏ tới `pricing`; Service `pricing.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "raven-svc",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `requests.post` ở features/f4_orders.py:10",
+     "E3: hàm `compact_quotes` được đăng ký bằng decorator `@job('compact-quotes')`",
+     "E4: Service `profile.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "raven-svc:features/f4_orders.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f4_orders.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `compact_quotes` được đăng ký bằng decorator `@job('compact-quotes')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "raven-svc",
+   "source_namespace": "d2",
+   "destination": "quota",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `httpx.get` ở lib/upstream.py:7",
+     "E3: bắt đầu ở `reconcile_orders`: hàm `reconcile_orders` được đăng ký bằng decorator `@route('/v2/receipts')`",
+     "E4: hằng địa chỉ ở settings.py:7; Service `quota.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:raven-svc:lib/upstream.py:7",
+     "destination": [
+      "d2",
+      "quota",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "raven-svc:lib/upstream.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`httpx.get` ở lib/upstream.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `reconcile_orders`: hàm `reconcile_orders` được đăng ký bằng decorator `@route('/v2/receipts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "hằng địa chỉ ở settings.py:7; Service `quota.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "sable-api",
+   "source_namespace": "d2",
+   "destination": "inventory",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `push_accounts`: hàm `push_accounts` được đăng ký bằng decorator `@job('push-accounts')`",
+     "E4: `env:INVENTORY_ENDPOINT` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:sable-api:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "inventory",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "sable-api:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `push_accounts`: hàm `push_accounts` được đăng ký bằng decorator `@job('push-accounts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:INVENTORY_ENDPOINT` trỏ tới `inventory`; Service `inventory.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "sable-api",
+   "source_namespace": "d2",
+   "destination": "pricing",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 5 trích dẫn khớp",
+     "E2: `requests.request` ở lib/http_util.py:7",
+     "E3: bắt đầu ở `export_events`: hàm `export_events` được đăng ký bằng decorator `@job('export-events', every='1d')`",
+     "E4: `env:PRICING_URL` trỏ tới `pricing`; Service `pricing.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:sable-api:lib/http_util.py:7",
+     "destination": [
+      "d2",
+      "pricing",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "sable-api:lib/http_util.py:7"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "5 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.request` ở lib/http_util.py:7"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `export_events`: hàm `export_events` được đăng ký bằng decorator `@job('export-events', every='1d')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:PRICING_URL` trỏ tới `pricing`; Service `pricing.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "sable-api",
+   "source_namespace": "d2",
+   "destination": "profile",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "profile",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "sable-api:lib/textfmt.py:9"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở lib/textfmt.py:9"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "hàm `alert_ops` không được gọi hay tham chiếu ở đâu"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `profile.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tundra-worker",
+   "source_namespace": "d2",
+   "destination": "invoice",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "Q",
+    "reasons": [
+     "code chết theo đồ thị tĩnh nhưng chưa có dữ liệu traffic để xác nhận"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "invoice",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "tundra-worker:features/f4_prices.py:12"
+     ],
+     "static_dead": true,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.post` ở features/f4_prices.py:12"
+     },
+     "E3": {
+      "status": "FAIL",
+      "detail": "hàm `collect_accounts_v1` không được gọi hay tham chiếu ở đâu"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `invoice.d2` có cổng 8080"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tundra-worker",
+   "source_namespace": "d2",
+   "destination": "recommend",
+   "destination_namespace": "d2",
+   "port": 50051,
+   "protocol": "GRPC",
+   "origins": [
+    "static"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: trích từ AST",
+     "E2: `grpc.insecure_channel` ở features/f3_tickets.py:10",
+     "E3: hàm `reconcile_accounts` được đăng ký bằng decorator `@job('reconcile-accounts')`",
+     "E4: Service `recommend.d2` có cổng 50051"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "static",
+     "question_id": null,
+     "destination": [
+      "d2",
+      "recommend",
+      50051,
+      "GRPC"
+     ],
+     "site_ids": [
+      "tundra-worker:features/f3_tickets.py:10"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "trích từ AST"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`grpc.insecure_channel` ở features/f3_tickets.py:10"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "hàm `reconcile_accounts` được đăng ký bằng decorator `@job('reconcile-accounts')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "Service `recommend.d2` có cổng 50051"
+     }
+    }
+   ]
+  },
+  {
+   "source": "tundra-worker",
+   "source_namespace": "d2",
+   "destination": "report",
+   "destination_namespace": "d2",
+   "port": 8080,
+   "protocol": "HTTP",
+   "origins": [
+    "agent"
+   ],
+   "tier1_status": null,
+   "traffic_seen": null,
+   "decision": {
+    "group": "R",
+    "reasons": [
+     "E1: 3 trích dẫn khớp",
+     "E2: `requests.get` ở lib/fetch.py:8",
+     "E3: bắt đầu ở `refresh_prices`: hàm `refresh_prices` được đăng ký bằng decorator `@job('refresh-prices')`",
+     "E4: `env:REPORT_ENDPOINT` trỏ tới `report`; Service `report.d2` có cổng 8080"
+    ],
+    "flags": []
+   },
+   "never_observed": false,
+   "note": "",
+   "verifications": [
+    {
+     "source": "agent",
+     "question_id": "q:tundra-worker:lib/fetch.py:8",
+     "destination": [
+      "d2",
+      "report",
+      8080,
+      "HTTP"
+     ],
+     "site_ids": [
+      "tundra-worker:lib/fetch.py:8"
+     ],
+     "static_dead": false,
+     "E1": {
+      "status": "PASS",
+      "detail": "3 trích dẫn khớp"
+     },
+     "E2": {
+      "status": "PASS",
+      "detail": "`requests.get` ở lib/fetch.py:8"
+     },
+     "E3": {
+      "status": "PASS",
+      "detail": "bắt đầu ở `refresh_prices`: hàm `refresh_prices` được đăng ký bằng decorator `@job('refresh-prices')`"
+     },
+     "E4": {
+      "status": "PASS",
+      "detail": "`env:REPORT_ENDPOINT` trỏ tới `report`; Service `report.d2` có cổng 8080"
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "question_id": "q:atlas-gw:lib/fetch.py:8",
+   "service": "atlas-gw",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "atlas-gw:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `atlas-gw`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  },
+  {
+   "question_id": "q:atlas-gw:lib/upstream.py:7",
+   "service": "atlas-gw",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "atlas-gw:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `atlas-gw`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:beacon-svc:lib/http_util.py:7",
+   "service": "beacon-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "beacon-svc:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `beacon-svc`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:beacon-svc:lib/upstream.py:7",
+   "service": "beacon-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "beacon-svc:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `beacon-svc`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:cinder-api:lib/fetch.py:8",
+   "service": "cinder-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "cinder-api:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `cinder-api`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  },
+  {
+   "question_id": "q:cinder-api:lib/upstream.py:7",
+   "service": "cinder-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "cinder-api:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `cinder-api`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:delta-sync:clients/loyalty.py:10",
+   "service": "delta-sync",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "delta-sync:clients/loyalty.py:10",
+   "file": "clients/loyalty.py",
+   "line": 10,
+   "hint": "giá trị trả về từ lời gọi `base_url.rstrip()`",
+   "prompt": "Trong service `delta-sync`, lời gọi mạng ở `clients/loyalty.py:10` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về từ lời gọi `base_url.rstrip()`."
+  },
+  {
+   "question_id": "q:delta-sync:lib/cache.py:9",
+   "service": "delta-sync",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "delta-sync:lib/cache.py:9",
+   "file": "lib/cache.py",
+   "line": 9,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `delta-sync`, lời gọi mạng ở `lib/cache.py:9` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:delta-sync:lib/http_util.py:7",
+   "service": "delta-sync",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "delta-sync:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `delta-sync`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:ember-jobs:lib/http_util.py:7",
+   "service": "ember-jobs",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "ember-jobs:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `ember-jobs`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:ember-jobs:lib/upstream.py:7",
+   "service": "ember-jobs",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "ember-jobs:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `ember-jobs`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:fjord-api:clients/inventory.py:10",
+   "service": "fjord-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "fjord-api:clients/inventory.py:10",
+   "file": "clients/inventory.py",
+   "line": 10,
+   "hint": "giá trị trả về từ lời gọi `base_url.rstrip()`",
+   "prompt": "Trong service `fjord-api`, lời gọi mạng ở `clients/inventory.py:10` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về từ lời gọi `base_url.rstrip()`."
+  },
+  {
+   "question_id": "q:fjord-api:lib/http_util.py:7",
+   "service": "fjord-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "fjord-api:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `fjord-api`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:garnet-worker:clients/media.py:10",
+   "service": "garnet-worker",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "garnet-worker:clients/media.py:10",
+   "file": "clients/media.py",
+   "line": 10,
+   "hint": "giá trị trả về từ lời gọi `base_url.rstrip()`",
+   "prompt": "Trong service `garnet-worker`, lời gọi mạng ở `clients/media.py:10` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về từ lời gọi `base_url.rstrip()`."
+  },
+  {
+   "question_id": "q:garnet-worker:lib/upstream.py:7",
+   "service": "garnet-worker",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "garnet-worker:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `garnet-worker`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:harbor-svc:features/f2_tickets.py:14",
+   "service": "harbor-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "harbor-svc:features/f2_tickets.py:14",
+   "file": "features/f2_tickets.py",
+   "line": 14,
+   "hint": "giá trị trả về của `_svc_url()` phụ thuộc tham số",
+   "prompt": "Trong service `harbor-svc`, lời gọi mạng ở `features/f2_tickets.py:14` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về của `_svc_url()` phụ thuộc tham số."
+  },
+  {
+   "question_id": "q:harbor-svc:lib/upstream.py:7",
+   "service": "harbor-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "harbor-svc:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `harbor-svc`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:iris-api:lib/cache.py:9",
+   "service": "iris-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "iris-api:lib/cache.py:9",
+   "file": "lib/cache.py",
+   "line": 9,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `iris-api`, lời gọi mạng ở `lib/cache.py:9` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:iris-api:lib/fetch.py:8",
+   "service": "iris-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "iris-api:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `iris-api`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  },
+  {
+   "question_id": "q:jade-batch:lib/cache.py:9",
+   "service": "jade-batch",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "jade-batch:lib/cache.py:9",
+   "file": "lib/cache.py",
+   "line": 9,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `jade-batch`, lời gọi mạng ở `lib/cache.py:9` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:jade-batch:lib/fetch.py:8",
+   "service": "jade-batch",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "jade-batch:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `jade-batch`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  },
+  {
+   "question_id": "q:kestrel-api:clients/inventory.py:10",
+   "service": "kestrel-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "kestrel-api:clients/inventory.py:10",
+   "file": "clients/inventory.py",
+   "line": 10,
+   "hint": "giá trị trả về từ lời gọi `base_url.rstrip()`",
+   "prompt": "Trong service `kestrel-api`, lời gọi mạng ở `clients/inventory.py:10` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về từ lời gọi `base_url.rstrip()`."
+  },
+  {
+   "question_id": "q:kestrel-api:lib/cache.py:9",
+   "service": "kestrel-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "kestrel-api:lib/cache.py:9",
+   "file": "lib/cache.py",
+   "line": 9,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `kestrel-api`, lời gọi mạng ở `lib/cache.py:9` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:kestrel-api:lib/http_util.py:7",
+   "service": "kestrel-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "kestrel-api:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `kestrel-api`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:lumen-svc:lib/fetch.py:8",
+   "service": "lumen-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "lumen-svc:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `lumen-svc`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  },
+  {
+   "question_id": "q:lumen-svc:lib/http_util.py:7",
+   "service": "lumen-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "lumen-svc:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `lumen-svc`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:mosaic-api:lib/fetch.py:8",
+   "service": "mosaic-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "mosaic-api:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `mosaic-api`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  },
+  {
+   "question_id": "q:mosaic-api:lib/http_util.py:7",
+   "service": "mosaic-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "mosaic-api:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `mosaic-api`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:nimbus-worker:clients/fraud.py:10",
+   "service": "nimbus-worker",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "nimbus-worker:clients/fraud.py:10",
+   "file": "clients/fraud.py",
+   "line": 10,
+   "hint": "giá trị trả về từ lời gọi `base_url.rstrip()`",
+   "prompt": "Trong service `nimbus-worker`, lời gọi mạng ở `clients/fraud.py:10` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về từ lời gọi `base_url.rstrip()`."
+  },
+  {
+   "question_id": "q:nimbus-worker:features/f1_receipts.py:14",
+   "service": "nimbus-worker",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "nimbus-worker:features/f1_receipts.py:14",
+   "file": "features/f1_receipts.py",
+   "line": 14,
+   "hint": "giá trị trả về của `_svc_url()` phụ thuộc tham số",
+   "prompt": "Trong service `nimbus-worker`, lời gọi mạng ở `features/f1_receipts.py:14` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về của `_svc_url()` phụ thuộc tham số."
+  },
+  {
+   "question_id": "q:nimbus-worker:lib/upstream.py:7",
+   "service": "nimbus-worker",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "nimbus-worker:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `nimbus-worker`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:onyx-svc:clients/invoice.py:10",
+   "service": "onyx-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "onyx-svc:clients/invoice.py:10",
+   "file": "clients/invoice.py",
+   "line": 10,
+   "hint": "giá trị trả về từ lời gọi `base_url.rstrip()`",
+   "prompt": "Trong service `onyx-svc`, lời gọi mạng ở `clients/invoice.py:10` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về từ lời gọi `base_url.rstrip()`."
+  },
+  {
+   "question_id": "q:onyx-svc:lib/http_util.py:7",
+   "service": "onyx-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "onyx-svc:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `onyx-svc`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:onyx-svc:lib/upstream.py:7",
+   "service": "onyx-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "onyx-svc:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `onyx-svc`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:pylon-api:lib/fetch.py:8",
+   "service": "pylon-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "pylon-api:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `pylon-api`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  },
+  {
+   "question_id": "q:quartz-jobs:lib/upstream.py:7",
+   "service": "quartz-jobs",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "quartz-jobs:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `quartz-jobs`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:raven-svc:clients/pricing.py:10",
+   "service": "raven-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "raven-svc:clients/pricing.py:10",
+   "file": "clients/pricing.py",
+   "line": 10,
+   "hint": "giá trị trả về từ lời gọi `base_url.rstrip()`",
+   "prompt": "Trong service `raven-svc`, lời gọi mạng ở `clients/pricing.py:10` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về từ lời gọi `base_url.rstrip()`."
+  },
+  {
+   "question_id": "q:raven-svc:lib/http_util.py:7",
+   "service": "raven-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "raven-svc:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `raven-svc`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:raven-svc:lib/upstream.py:7",
+   "service": "raven-svc",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "raven-svc:lib/upstream.py:7",
+   "file": "lib/upstream.py",
+   "line": 7,
+   "hint": "khoá tra cứu không phải hằng",
+   "prompt": "Trong service `raven-svc`, lời gọi mạng ở `lib/upstream.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: khoá tra cứu không phải hằng."
+  },
+  {
+   "question_id": "q:sable-api:lib/fetch.py:8",
+   "service": "sable-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "sable-api:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `sable-api`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  },
+  {
+   "question_id": "q:sable-api:lib/http_util.py:7",
+   "service": "sable-api",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "sable-api:lib/http_util.py:7",
+   "file": "lib/http_util.py",
+   "line": 7,
+   "hint": "tham số `url` của hàm `_send`",
+   "prompt": "Trong service `sable-api`, lời gọi mạng ở `lib/http_util.py:7` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `_send`."
+  },
+  {
+   "question_id": "q:tundra-worker:features/f1_prices.py:14",
+   "service": "tundra-worker",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "tundra-worker:features/f1_prices.py:14",
+   "file": "features/f1_prices.py",
+   "line": 14,
+   "hint": "giá trị trả về của `_svc_url()` phụ thuộc tham số",
+   "prompt": "Trong service `tundra-worker`, lời gọi mạng ở `features/f1_prices.py:14` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: giá trị trả về của `_svc_url()` phụ thuộc tham số."
+  },
+  {
+   "question_id": "q:tundra-worker:lib/fetch.py:8",
+   "service": "tundra-worker",
+   "namespace": "d2",
+   "kind": "UNRESOLVED_SITE",
+   "site_id": "tundra-worker:lib/fetch.py:8",
+   "file": "lib/fetch.py",
+   "line": 8,
+   "hint": "tham số `url` của hàm `fetch`",
+   "prompt": "Trong service `tundra-worker`, lời gọi mạng ở `lib/fetch.py:8` đi tới đâu (service, cổng), và có chạy được từ một điểm vào không? Máy quét dừng ở: tham số `url` của hàm `fetch`."
+  }
+ ],
+ "open_questions": [
+  "q:beacon-svc:lib/http_util.py:7",
+  "q:tundra-worker:features/f1_prices.py:14"
+ ],
+ "coverage": [
+  {
+   "service": "atlas-gw",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f2_tickets.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "beacon-svc",
+   "blind": true,
+   "reasons": [
+    "unresolved_after_agent"
+   ],
+   "details": [
+    "beacon-svc:lib/http_util.py:7"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "cinder-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "delta-sync",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "ember-jobs",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "fjord-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "garnet-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "harbor-svc",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f3_quotes.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "iris-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "jade-batch",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f1_quotes.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "kestrel-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "lumen-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "mosaic-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "nimbus-worker",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "onyx-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "pylon-api",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f1_quotes.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "quartz-jobs",
+   "blind": true,
+   "reasons": [
+    "dynamic_import_or_dispatch"
+   ],
+   "details": [
+    "features/f2_metrics.py:11 importlib.import_module"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  },
+  {
+   "service": "raven-svc",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "sable-api",
+   "blind": false,
+   "reasons": [],
+   "details": [],
+   "recommendation": "có thể áp default-deny theo danh sách đã duyệt"
+  },
+  {
+   "service": "tundra-worker",
+   "blind": true,
+   "reasons": [
+    "unresolved_after_agent"
+   ],
+   "details": [
+    "tundra-worker:features/f1_prices.py:14"
+   ],
+   "recommendation": "chưa áp default-deny chặt cho egress; áp chế độ chỉ ghi log trước và theo dõi Continuity Monitor"
+  }
+ ]
+}

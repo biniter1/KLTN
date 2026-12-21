@@ -1,0 +1,182 @@
+{
+ "args": {
+  "src": "/tmp/d2b/src",
+  "layout": "flat",
+  "manifests": [
+   "/tmp/d2b/manifests.yaml"
+  ],
+  "namespace": "d2",
+  "trial_dir": null,
+  "window_days": 7,
+  "out": "/home/claude/kltn/results/tier2_v2/d2_full",
+  "repeat": 1,
+  "resume": false,
+  "dry_run": false,
+  "rescore": true,
+  "max_questions": null,
+  "max_tool_calls": 12,
+  "max_input_tokens": 40000,
+  "trials": null,
+  "max_total_input_tokens": null,
+  "price_in": 2.0,
+  "price_out": 8.0
+ },
+ "seconds": 0.3,
+ "model": null,
+ "trials": [
+  {
+   "trial": "all",
+   "services": 20,
+   "questions": 43,
+   "question_kinds": {
+    "UNRESOLVED_SITE": 43
+   },
+   "reps": [
+    {
+     "rep": 1,
+     "answered": 43,
+     "stop_reasons": {
+      "submitted": 43
+     },
+     "llm_calls": 280,
+     "input_tokens": 629560,
+     "output_tokens": 25430,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 0,
+        "Q": 0,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 5
+      },
+      "B1": {
+       "groups": {
+        "R": 20,
+        "Q": 24,
+        "X": 0
+       },
+       "open_questions": 43,
+       "blind_services": 20
+      },
+      "B3": {
+       "groups": {
+        "R": 88,
+        "Q": 0,
+        "X": 0
+       },
+       "open_questions": 1,
+       "blind_services": 6
+      },
+      "B4": {
+       "groups": {
+        "R": 63,
+        "Q": 25,
+        "X": 0
+       },
+       "open_questions": 1,
+       "blind_services": 6
+      }
+     }
+    },
+    {
+     "rep": 2,
+     "answered": 43,
+     "stop_reasons": {
+      "submitted": 43
+     },
+     "llm_calls": 289,
+     "input_tokens": 653611,
+     "output_tokens": 26027,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 0,
+        "Q": 0,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 5
+      },
+      "B1": {
+       "groups": {
+        "R": 20,
+        "Q": 24,
+        "X": 0
+       },
+       "open_questions": 43,
+       "blind_services": 20
+      },
+      "B3": {
+       "groups": {
+        "R": 90,
+        "Q": 0,
+        "X": 0
+       },
+       "open_questions": 1,
+       "blind_services": 6
+      },
+      "B4": {
+       "groups": {
+        "R": 64,
+        "Q": 26,
+        "X": 0
+       },
+       "open_questions": 1,
+       "blind_services": 6
+      }
+     }
+    },
+    {
+     "rep": 3,
+     "answered": 43,
+     "stop_reasons": {
+      "submitted": 43
+     },
+     "llm_calls": 280,
+     "input_tokens": 628854,
+     "output_tokens": 25608,
+     "configs": {
+      "B0": {
+       "groups": {
+        "R": 0,
+        "Q": 0,
+        "X": 0
+       },
+       "open_questions": 0,
+       "blind_services": 5
+      },
+      "B1": {
+       "groups": {
+        "R": 20,
+        "Q": 24,
+        "X": 0
+       },
+       "open_questions": 43,
+       "blind_services": 20
+      },
+      "B3": {
+       "groups": {
+        "R": 87,
+        "Q": 0,
+        "X": 0
+       },
+       "open_questions": 2,
+       "blind_services": 7
+      },
+      "B4": {
+       "groups": {
+        "R": 62,
+        "Q": 25,
+        "X": 0
+       },
+       "open_questions": 2,
+       "blind_services": 7
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

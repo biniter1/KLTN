@@ -85,7 +85,7 @@ class Spend:
 def run_trial(trial: str, services: dict[str, Path], cluster, namespace: str, tier1: list[Tier1Candidate],
               traffic: Optional[TrafficLookup], client: Optional[StepClient], budget: Budget,
               out_dir: Path, repeat: int, resume: bool, max_questions: Optional[int],
-              traffic_available: bool, spend: Optional[Spend] = None) -> dict:
+              traffic_available: bool, spend: Optional[Spend] = None, rescore: bool = False) -> dict:
     spend = spend or Spend()
     scans: list[ServiceScan] = [scan_service(n, p, cluster, namespace) for n, p in sorted(services.items())]
     questions = build_questions(scans, tier1)
@@ -98,10 +98,12 @@ def run_trial(trial: str, services: dict[str, Path], cluster, namespace: str, ti
     (out_dir / "questions.json").write_text(json.dumps([q.to_dict() for q in questions], ensure_ascii=False,
                                                        indent=1), encoding="utf-8")
     reps = range(1, repeat + 1) if client is not None else [0]
+    if client is None and rescore:
+        reps = sorted(int(f.stem.split("rep")[1]) for f in out_dir.glob("answers_rep*.jsonl")) or [0]
     for rep in reps:
         answers_path = out_dir / f"answers_rep{rep}.jsonl"
-        done = _load_answers(answers_path) if resume else {}
-        if not resume and answers_path.exists():
+        done = _load_answers(answers_path) if (resume or rescore) else {}
+        if not resume and not rescore and answers_path.exists():
             answers_path.unlink()
         if client is not None:
             with answers_path.open("a", encoding="utf-8") as fh:
@@ -136,7 +138,7 @@ def run_trial(trial: str, services: dict[str, Path], cluster, namespace: str, ti
                    "input_tokens": sum(r["input_tokens"] for r in done.values()),
                    "output_tokens": sum(r["output_tokens"] for r in done.values()), "configs": {}}
         for cfg in EVAL_CONFIGS:
-            if cfg in ("B3", "B4") and client is None and not done:
+            if cfg in ("B3", "B4") and client is None and not done and not rescore:
                 continue
             res = run_pipeline(cfg, scans, tier1, cluster, answers=answers, traffic_available=traffic_available)
             (out_dir / f"result_{cfg}_rep{rep}.json").write_text(
@@ -159,6 +161,8 @@ def main(argv=None) -> int:
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="chỉ quét + câu hỏi + B0/B1, không gọi LLM")
+    ap.add_argument("--rescore", action="store_true",
+                    help="không gọi LLM: chấm lại answers_rep*.jsonl đã có trong --out bằng bộ kiểm/luật hiện tại")
     ap.add_argument("--max-questions", type=int)
     ap.add_argument("--max-tool-calls", type=int, default=Budget.max_tool_calls)
     ap.add_argument("--max-input-tokens", type=int, default=Budget.max_input_tokens)
@@ -170,7 +174,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     cluster = load_cluster(args.manifests, default_namespace=args.namespace) if args.manifests else None
-    client = None if args.dry_run else client_from_env()
+    client = None if (args.dry_run or args.rescore) else client_from_env()
     budget = Budget(max_tool_calls=args.max_tool_calls, max_input_tokens=args.max_input_tokens)
     groups = _groups_by_trial(Path(args.src), args.layout)
     if args.trials:
@@ -192,7 +196,7 @@ def main(argv=None) -> int:
                 print(f"  cảnh báo: không có {path}, chạy {trial} không có Tầng 1", file=sys.stderr)
         try:
             s = run_trial(trial, services, cluster, args.namespace, tier1, traffic, client, budget, out / trial,
-                          args.repeat, args.resume, args.max_questions, available, spend)
+                          args.repeat, args.resume, args.max_questions, available, spend, args.rescore)
         except RunStopped as exc:
             print(f"\nDỪNG: {exc}\nĐã ghi các câu trả lời xong vào {out}. Chạy lại đúng lệnh này với --resume "
                   f"để tiếp tục (câu lỗi API sẽ được hỏi lại).", file=sys.stderr)
