@@ -417,8 +417,11 @@ class GeminiLLMClient:
         # key, quota hết hẳn...) raise ngay, retry không giúp gì. Nếu retry hết vẫn lỗi,
         # vẫn raise LLMExtractionError bay thẳng lên đúng luật "hủy cả trial" -- module
         # này KHÔNG tự ý chờ vô hạn hay nuốt lỗi.
+        # 21/12: free tier chỉ vài request/phút -> 429 RESOURCE_EXHAUSTED là chuyện thường
+        # khi trích ~100+ chunk liên tiếp. 429 cũng là lỗi tạm thời: chờ rồi thử lại (backoff
+        # dài hơn), KHÔNG hủy cả lần export. Các 4xx khác (sai key/model) vẫn raise ngay.
         last_exc: Optional[BaseException] = None
-        for attempt, backoff_seconds in enumerate((0, 5, 15, 30)):
+        for attempt, backoff_seconds in enumerate((0, 5, 15, 30, 60, 60, 60)):
             if backoff_seconds:
                 time.sleep(backoff_seconds)
             try:
@@ -430,7 +433,12 @@ class GeminiLLMClient:
             except genai_errors.ServerError as exc:
                 last_exc = exc
                 continue
-            except Exception as exc:  # lỗi client (4xx) hoặc lỗi SDK khác -- không retry
+            except genai_errors.ClientError as exc:
+                if getattr(exc, "code", None) == 429:
+                    last_exc = exc
+                    continue
+                raise LLMExtractionError(f"Gemini API lỗi: {exc}") from exc
+            except Exception as exc:  # lỗi SDK khác -- không retry
                 raise LLMExtractionError(f"Gemini API lỗi: {exc}") from exc
 
         if last_exc is not None:
