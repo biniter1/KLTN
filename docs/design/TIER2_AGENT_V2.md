@@ -357,3 +357,20 @@ Kết quả và cách đọc: `results/dot2/KET_QUA_DOT2.md`. B1 trên D1: Candi
 Sửa: ứng viên và chấm điểm khoá theo cặp (nguồn, đích) thay vì (nguồn, đích, giao thức), vì config evidence không biết giao thức.
 
 **Chưa làm:** chạy agent với LLM thật trên D2; nối B2; bảng `tier2_call_sites`/`tier2_evidence` trong orchestration.
+
+### 25/12/2026: đưa Tầng 2 lên dashboard, sinh và kiểm NetworkPolicy, phần còn treo
+
+| Commit | Thay đổi |
+|---|---|
+| `1686cdb`, `3f9eaf2` | cherry-pick 2 commit đầu của PR #2 (NEEDS_MANUAL_PORT / PORT_CONFLICT, NOISE_ONLY_REVIEW); bỏ `0b382a0`. Chạy lại RQ1: kết quả giống hệt `results/dot2/rq1_tier1.json` |
+| `f0df29a` | 3 bảng chỉ thêm `tier2_runs`, `tier2_evidence`, `tier2_call_sites`, ghi duy nhất ở `orchestration/tier2_store.py`; `cli_tier2_import`; API `/tier2/runs`, `/tier2/run`, `/tier2/edge`; trang Tầng 2 mới (R/Q/X, điểm gọi, ứng viên kèm E1–E4, drawer chuỗi gọi + trace công cụ); drawer cạnh Tầng 1 có mục "Tầng 2: đọc mã nguồn" |
+| `564941d` | job `tier2` trên dashboard (`cli_tier2_job`): chế độ chỉ quét (không LLM) hoặc có tác nhân (bắt buộc trần token); khoá API lấy từ env của API Server; migration CHECK `run_jobs` giữ nguyên dữ liệu |
+| `599f4d1` | `orchestration/policy/`: sinh NetworkPolicy cho quan hệ đã được phép (STRONG / auto-allow / admin duyệt), selector chọn đúng pod của service hoặc NEEDS_MANUAL_SELECTOR, chế độ Istio ambient (cổng 15008, probe 169.254.7.127); Policy Impact Validator (WOULD_BREAK / UNSUPPORTED_BY_EVIDENCE / COVERED, kiểm với MỌI quan hệ trong DB); bảng `policy_impact_reports`; API `/policy/generate`, `/policy-impact-check`, `/policy/reports`; trang "Sinh và kiểm NetworkPolicy"; việc POLICY_* trong hàng đợi; `cli_policy` (mã thoát 1 khi BLOCKED, dùng làm bước CI) |
+| `f8b76be` | `infra/scripts/14_config_baseline_compare.py`: LLM (kết quả Oracle) vs regex v1 trên manifest dựng lại. LLM 60/60, 0 thừa; regex nguyên trạng 0/60 (bỏ pod thiếu nhãn sidecar); regex bù nhãn 60/60 nhưng thêm 150 cặp không phân giải được. Kết quả: `results/dot2/config_compare.json` |
+| `0f30f54` | `infra/demo_zt/`: cụm kind thứ hai (Cilium/Hubble + Audit Log) với 3 kịch bản Continuity Monitor. Chưa chạy |
+
+Số liệu trên dữ liệu đợt Oracle: sinh cho cả namespace = 56 policy cho 45 quan hệ, Validator Đạt; sinh cho riêng trial-01 thì Validator chặn (default-deny cắt 42 quan hệ của trial khác). Giới hạn: file trial đã bỏ quan hệ nội bộ Online Boutique, nên bộ policy này không áp nguyên trạng cho shared-eval được.
+
+Kiểm thử: tier1 432, orchestration 266, tier2_agent 332, infra 93 (tổng 1.123, đều đạt).
+
+**Còn lại:** Batch Orchestrator tự gọi Tầng 2 sau Tầng 1; nối B2; chạy cụm demo `kltn-zt`; thuật toán lập đợt.

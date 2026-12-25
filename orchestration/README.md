@@ -218,6 +218,24 @@ AuthorizationPolicy của Istio để ztunnel ghi "policy rejection").
 (`requested_by` do client tự khai, như `decided_by`); file DB cũ được tự migrate CHECK của
 `human_decisions` khi khởi động (giữ nguyên dữ liệu, có test).
 
+## Sinh NetworkPolicy + Policy Impact Validator (25/12)
+
+`orchestration/policy/` — MIGRATION_PLANNER_DESIGN.md mục 1.
+
+| Phần | Code |
+|---|---|
+| Danh sách pod (dịch selector ↔ canonical_service) | `policy/inventory.py`: `kubectl get pods -A -o json`, danh sách rút gọn, hoặc manifest |
+| Sinh | `policy/generator.py`: quan hệ được phép = admin APPROVE/SUBMIT_PORT/OVERRIDE, hoặc auto_allow_reason, hoặc OBSERVED_STRONG không cần người. Mỗi namespace: default-deny + DNS; mỗi service `zt-in-<svc>` / `zt-out-<svc>`. `--ambient` mở thêm 15008 |
+| Kiểm | `policy/impact.py`: mô phỏng ngữ nghĩa NetworkPolicy; so với MỌI quan hệ trong DB |
+| Lưu | bảng `policy_impact_reports`, ghi duy nhất ở `policy/store.py` (append-only) |
+| API / UI | `POST /policy/generate`, `POST /policy-impact-check`, `GET /policy/reports[/{id}[/yaml]]`; trang "Sinh và kiểm NetworkPolicy"; POLICY_WOULD_BREAK / POLICY_UNSUPPORTED_BY_EVIDENCE vào `/review-queue` |
+
+```bash
+kubectl get pods -A -o json > pods.json
+python -m orchestration.cli_api --db kltn.sqlite3 --pod-inventory pods.json
+python -m orchestration.cli_policy check --db kltn.sqlite3 --inventory pods.json --policy np.yaml   # CI: exit 1 nếu BLOCKED
+```
+
 ## Chưa kiểm chứng trên hạ tầng thật
 
 `cli_batch.main`, `kubernetes_deployment_clock`, `GitHubPRSource`, `build_brain_runner` là
