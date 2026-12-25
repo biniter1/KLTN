@@ -6,7 +6,7 @@ Mỗi `reason_code` có:
   - `actions`: tập action hợp lệ — ánh xạ từ cột "Hành động con người cần làm" của bảng mục 2.
   - `source`: module sinh ra loại việc này. 19/11: Continuity Monitor đã sinh
     UNATTRIBUTED_CONFIG_CHANGE, EMERGENCY_EXCEPTION_EXPIRED, BLOCKED_CONNECTION. Còn
-    POLICY_* (Policy Impact Validator) và STALE_PERMISSION chưa có module sinh.
+    STALE_PERMISSION chưa có module sinh (POLICY_* do orchestration/policy sinh từ 26/12).
 """
 
 from __future__ import annotations

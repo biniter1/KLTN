@@ -532,3 +532,50 @@ def test_noise_only_edges_go_to_human_unless_verified_monitoring(client, seed_ed
     got = sorted((i["reason_code"], i["identity_key"].split("|")[4]) for i in queue)
     # monitoring đã xác minh: Planner tự mở; cạnh WEAK nghiệp vụ: đi Tier 2, không vào đây
     assert got == [("NOISE_ONLY_REVIEW", "hc-only")]
+
+
+# ---------------------------------------------------------------- Policy Impact Validator (26/12)
+
+def _pods_for(client):
+    deps = client.get("/dependencies").json()
+    names = {(d["source_namespace"], d["source_canonical_service"]) for d in deps}
+    names |= {(d["destination_namespace"], d["destination_canonical_service"]) for d in deps if d["destination_namespace"]}
+    return json.dumps([{"namespace": ns, "name": n, "labels": {"app": n}} for ns, n in sorted(names) if n])
+
+
+def test_policy_generate_check_and_review(client, seeded_trial):
+    inv = _pods_for(client)
+    r = client.post("/policy/generate", json={"requested_by": "bin", "inventory": inv})
+    assert r.status_code == 201, r.text
+    gen = r.json()
+    assert gen["verdict"] in ("PASSED", "PASSED_WITH_WARNINGS")
+    assert "zt-default-deny" in gen["policy_yaml"]
+    assert gen["report"]["would_break"] == []
+    covered = gen["report"]["counts"]["covered"]
+    assert covered == gen["report"]["generation"]["edges_in_yaml"] > 0
+    assert client.get(f"/policy/reports/{gen['report_id']}/yaml").text == gen["policy_yaml"]
+
+    deny = f"""apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {{name: deny-all, namespace: {NS}}}
+spec: {{podSelector: {{}}, policyTypes: [Ingress]}}
+"""
+    r = client.post("/policy-impact-check", json={"requested_by": "bin", "inventory": inv, "policy_yaml": deny})
+    assert r.status_code == 201 and r.json()["verdict"] == "BLOCKED"
+    items = [i for i in client.get("/review-queue").json() if i["reason_code"] == "POLICY_WOULD_BREAK"]
+    assert len(items) == 1 and items[0]["target_ref"] == {"resource_kind": "NetworkPolicy", "namespace": NS,
+                                                          "name": "deny-all"}
+    assert items[0]["detail_count"] == covered
+    d = client.post("/decisions", json={"reason_code": "POLICY_WOULD_BREAK", "target_ref": items[0]["target_ref"],
+                                        "decided_by": "bin", "action": "REJECT", "payload": {}})
+    assert d.status_code == 201, d.text
+    assert not [i for i in client.get("/review-queue").json() if i["reason_code"] == "POLICY_WOULD_BREAK"]
+    assert [x["origin"] for x in client.get("/policy/reports").json()] == ["SUBMITTED", "GENERATED"]
+
+
+def test_policy_routes_reject_bad_input(client, seeded_trial):
+    assert client.post("/policy/generate", json={"requested_by": "bin"}).status_code == 422      # chưa có danh sách pod
+    inv = _pods_for(client)
+    r = client.post("/policy-impact-check", json={"requested_by": "bin", "inventory": inv, "policy_yaml": "kind: X"})
+    assert r.status_code == 422
+    assert client.get("/policy/reports/khong-co").status_code == 404

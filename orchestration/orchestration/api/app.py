@@ -9,6 +9,8 @@
     Gatekeeper:   POST /agent-tool-calls/{tool_name}
     Dashboard:    /ui (giao diện tĩnh, orchestration/web/), GET /overview, /agent-sessions,
                   /config-trace/{id}, /config-items, /config-extractions, /traffic-series   (10/12)
+    Policy:       POST /policy/generate, POST /policy-impact-check, GET /policy/reports[/{id}[/yaml]]
+                  (Policy Impact Validator, 26/12 — ghi policy_impact_reports qua policy/store.py)
 
 Đọc dùng kết nối `mode=ro`; chỉ 4 đường ghi: human_decisions (decisions_store), log
 gatekeeper (gatekeeper.log_tool_call), manual_abort_flag (qua `tier2_agent.storage`),
@@ -74,6 +76,10 @@ class ApiSettings:
     data_dir: Optional[Path] = None
     enable_jobs: bool = True                             # runner chỉ chạy trong lifespan (TestClient không `with` -> tắt)
     job_command_builder: Any = None                      # test thay lệnh thật bằng lệnh giả
+    # Policy Impact Validator (26/12): danh sách pod dịch selector <-> canonical_service.
+    # Trên cụm thật: `kubectl get pods -A -o json > pods.json`. Request có thể gửi kèm thay thế.
+    pod_inventory: tuple = ()
+    pod_inventory_namespace: str = "default"
 
 
 class JobIn(BaseModel):
@@ -82,6 +88,17 @@ class JobIn(BaseModel):
     run_ids: list[str] = Field(default_factory=list)          # batch: mỗi trial 1 job
     snapshot_ids: list[str] = Field(default_factory=list)     # replay: mỗi snapshot 1 job
     params: dict[str, Any] = Field(default_factory=dict)      # tier2: dataset, src, manifests, mode, ...
+
+
+class PolicyGenerateIn(BaseModel):
+    requested_by: str = Field(..., min_length=1)
+    run_id: Optional[str] = None                   # None = gộp mọi trial
+    ambient: bool = False
+    inventory: Optional[str] = None                # nội dung danh sách pod (bỏ trống = file cấu hình lúc khởi động)
+
+
+class PolicyCheckIn(PolicyGenerateIn):
+    policy_yaml: str = Field(..., min_length=1)
 
 
 class ControlIn(BaseModel):
@@ -309,6 +326,71 @@ def create_app(settings: ApiSettings) -> FastAPI:
         if exc is None:
             raise HTTPException(404, "không có ngoại lệ này")
         return yaml.safe_dump_all(exc["policies"], sort_keys=False, allow_unicode=True)
+
+    # ------------------------------------------------------------------ Policy Impact Validator
+    def _inventory(text: Optional[str]):
+        from ..policy.inventory import load_inventory, parse_inventory
+        try:
+            if text and text.strip():
+                return parse_inventory(text, default_namespace=settings.pod_inventory_namespace, source="gửi kèm request")
+            if not settings.pod_inventory:
+                raise HTTPException(422, "chưa có danh sách pod: khởi động API với --pod-inventory, hoặc dán nội dung "
+                                         "`kubectl get pods -A -o json` vào ô danh sách pod")
+            return load_inventory(settings.pod_inventory, default_namespace=settings.pod_inventory_namespace)
+        except (OSError, ValueError) as exc:
+            raise HTTPException(422, f"danh sách pod: {exc}") from exc
+
+    def _store_report(body, origin, text, report, inv):
+        from ..policy.store import insert_report
+        with rw() as conn:
+            return insert_report(conn, requested_by=body.requested_by, origin=origin, run_id=body.run_id,
+                                 ambient=body.ambient, inventory_source=inv.source, inventory_digest=inv.digest,
+                                 policy_yaml=text, report=report, now=now())
+
+    @app.post("/policy/generate", status_code=201)
+    def policy_generate(body: PolicyGenerateIn):
+        from ..policy import service
+        inv = _inventory(body.inventory)
+        with ro() as conn:
+            text, report = service.generate(conn, inv, run_id=body.run_id, ambient=body.ambient)
+        rid = _store_report(body, "GENERATED", text, report, inv)
+        return {"report_id": rid, "verdict": report["verdict"], "policy_yaml": text, "report": report}
+
+    @app.post("/policy-impact-check", status_code=201)
+    def policy_impact_check(body: PolicyCheckIn):
+        from ..policy import service
+        from ..policy.impact import PolicyParseError
+        inv = _inventory(body.inventory)
+        try:
+            with ro() as conn:
+                report = service.check(conn, inv, body.policy_yaml, run_id=body.run_id, ambient=body.ambient,
+                                       default_namespace=settings.pod_inventory_namespace)
+        except PolicyParseError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        rid = _store_report(body, "SUBMITTED", body.policy_yaml, report, inv)
+        return {"report_id": rid, "verdict": report["verdict"], "report": report}
+
+    @app.get("/policy/reports")
+    def policy_reports():
+        with ro() as conn:
+            return readers.list_policy_reports(conn)
+
+    @app.get("/policy/reports/{report_id}")
+    def policy_report(report_id: str):
+        with ro() as conn:
+            r = readers.get_policy_report(conn, report_id)
+        if r is None:
+            raise HTTPException(404, "không có report này")
+        return r
+
+    @app.get("/policy/reports/{report_id}/yaml", response_class=PlainTextResponse)
+    def policy_report_yaml(report_id: str):
+        with ro() as conn:
+            r = readers.get_policy_report(conn, report_id)
+        if r is None:
+            raise HTTPException(404, "không có report này")
+        return PlainTextResponse(r["policy_yaml"], headers={
+            "Content-Disposition": f'attachment; filename="{report_id}.yaml"'})
 
     @app.get("/config-changes")
     def config_changes(unattributed_only: bool = False):
@@ -564,4 +646,6 @@ def settings_from_env() -> ApiSettings:  # pragma: no cover - đọc env của m
         rate_limit_per_minute=int(os.environ.get("KLTN_GATEKEEPER_RPM", "30")),
         pr_source=pr_source,
         data_dir=Path(os.environ["KLTN_DATA_DIR"]) if os.environ.get("KLTN_DATA_DIR") else None,
+        pod_inventory=tuple(p for p in os.environ.get("KLTN_POD_INVENTORY", "").split(os.pathsep) if p),
+        pod_inventory_namespace=os.environ.get("KLTN_POD_INVENTORY_NS", "default"),
     )

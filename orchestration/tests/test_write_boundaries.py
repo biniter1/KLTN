@@ -22,6 +22,7 @@ API_OWNED = {"human_decisions", "agent_tool_call_log", "emergency_exceptions"}
 OPS_OWNED = {"orchestration_settings", "run_jobs", "run_control", "data_snapshots"}
 CONTINUITY_OWNED = {"config_change_log", "blocked_connection_log"}
 TIER2_OWNED = {"tier2_runs", "tier2_evidence", "tier2_call_sites"}
+POLICY_OWNED = {"policy_impact_reports"}
 
 
 def _source(path: Path) -> str:
@@ -133,3 +134,15 @@ def test_only_tier2_store_writes_tier2_v2_tables():
 @pytest.mark.parametrize("path", _py_files(API), ids=lambda p: p.name)
 def test_api_server_never_writes_tier2_v2_tables(path):
     assert not (_written_tables(path) & TIER2_OWNED)
+
+
+def test_only_policy_store_writes_policy_reports():
+    for table in POLICY_OWNED:
+        writers = {p.relative_to(ORCH).as_posix() for p in _py_files(ROOT / "orchestration", ROOT / "tier1_inference" / "tier1")
+                   if "tests" not in p.parts and table in _written_tables(p)}
+        assert writers == {"policy/store.py"}, table
+
+
+@pytest.mark.parametrize("path", _py_files(ORCH / "policy"), ids=lambda p: p.name)
+def test_policy_module_never_writes_inference_tables(path):
+    assert not (_written_tables(path) & (BATCH_OWNED | API_OWNED | OPS_OWNED | CONTINUITY_OWNED | TIER2_OWNED))

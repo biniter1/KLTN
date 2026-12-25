@@ -528,7 +528,7 @@ function itemTarget(i) {
   if (i.identity_key) return `${fromIdentity(i.identity_key)}${i.run_id ? ` <span class="small dim">${esc(i.run_id)}</span>` : ""}`;
   if (i.exception) { const e = i.exception; return `${edgeLabel(e.source_service, e.destination_service, { srcNs: e.source_namespace, dstNs: e.destination_namespace, proto: e.protocol, port: e.port })} <span class="id dim">${esc(i.target_ref.exception_id)}</span>`; }
   if (i.blocked) { const b = i.blocked; return edgeLabel(b.source_workload, b.destination_workload, { srcNs: b.source_namespace, dstNs: b.destination_namespace, proto: b.protocol, port: b.port }); }
-  if (i.change) return `<span class="id">${esc(i.target_ref.resource_kind)}/${esc(i.target_ref.namespace)}/${esc(i.target_ref.name)}</span>`;
+  if (i.change || i.policy_report) return `<span class="id">${esc(i.target_ref.resource_kind)}/${esc(i.target_ref.namespace)}/${esc(i.target_ref.name)}</span>`;
   if (i.tier2_session_id) return `<span class="id">${esc(i.tier2_session_id)}</span>`;
   return `<span class="id">${esc(JSON.stringify(i.target_ref))}</span>`;
 }
@@ -540,6 +540,10 @@ function itemContext(i) {
   if (i.exception) bits.push(`<span class="small dim">Người mở ${esc(i.exception.requested_by)}, phiếu ${esc(i.exception.ticket)}, hết hạn ${esc(when(i.exception.effective_expires_at))}. ${i.traffic_support ? "Vẫn còn lưu lượng thật." : "Không còn lưu lượng thật."}</span>`);
   if (i.change) bits.push(`<span class="small dim">${esc(i.change.change_type)} bởi <span class="id">${esc(i.change.actor)}</span> lúc ${esc(when(i.change.changed_at))}, nguồn ${esc(i.change.source)}</span>`);
   if (i.blocked) bits.push(`<span class="small dim">Bị chặn ${num(i.blocked.block_count)} lần, gần nhất ${esc(when(i.blocked.last_seen))}, báo bởi ${esc(i.blocked.reporters)}</span>`);
+  if (i.policy_report) {
+    const r = i.policy_report;
+    bits.push(`<span class="small dim">${i.reason_code === "POLICY_WOULD_BREAK" ? `Chặn ${num(i.detail_count)} quan hệ thật` : `Mở ${num(i.detail_count)} luật không có bằng chứng`}, theo lần kiểm <a href="#/policy/${encodeURIComponent(r.report_id)}">${esc(r.report_id)}</a> lúc ${esc(when(r.created_at))}</span>`);
+  }
   if (i.consecutive_errors) bits.push(`<span class="small dim">Tool <span class="id">${esc(i.tool_name)}</span> lỗi ${i.consecutive_errors} lần liên tiếp: ${esc(i.last_error || "")}</span>`);
   const quotes = (i.config_evidence || []).flatMap((c) => (c.evidence_refs || []).map((r) =>
     `<div class="small dim" style="margin-top:6px">${esc(r.source_kind)} <span class="id">${esc(r.key)}</span> trong ${esc(r.container)}</div><div class="quote">${esc(r.quote)}</div>`)).join("");
@@ -640,6 +644,72 @@ views.blocked = async (p) => {
       <td><a class="btn" href="#/exceptions/new?src_ns=${encodeURIComponent(f.source_namespace || "")}&src=${encodeURIComponent(f.source_workload || "")}&dst_ns=${encodeURIComponent(f.destination_namespace || "")}&dst=${encodeURIComponent(f.destination_workload || "")}&port=${encodeURIComponent(f.port || "")}&flow=${encodeURIComponent(f.flow_key)}">Mở ngoại lệ</a></td></tr>`).join("")
       || `<tr><td colspan="5">${empty("Chưa ghi nhận kết nối bị chặn nào.")}</td></tr>`}</tbody></table></div>`;
 };
+
+// ---------------------------------------------------------------- Trước khi áp dụng: sinh và kiểm NetworkPolicy
+const VERDICT = { PASSED: ["c-strong", "Đạt"], PASSED_WITH_WARNINGS: ["c-weak", "Đạt, có cảnh báo"], BLOCKED: ["c-none", "Chặn, không được áp"] };
+const verdictTag = (v) => `<span class="sq ${VERDICT[v]?.[0] || "c-idle"}"><span>${esc(VERDICT[v]?.[1] || v)}</span></span>`;
+const BASIS = { OBSERVED_STRONG: "Tầng 1 kết luận", VERIFIED_MONITORING: "giám sát đã xác minh", ADMIN_APPROVE: "admin duyệt",
+  ADMIN_SUBMIT_PORT: "admin nhập port", ADMIN_OVERRIDE_WITH_JUSTIFICATION: "admin ghi đè" };
+const fromKey = (k) => { const p = (k || "").split("|"); return edgeLabel(p[1], p[4], { srcNs: p[0], dstNs: p[3], proto: p[5], port: p[6] }); };
+let policyDraft = null;      // kết quả gần nhất trong phiên (YAML + report), không lưu trình duyệt
+
+views.policy = async (p, arg) => {
+  const [ov, reports] = await Promise.all([getOverview(), api.policyReports()]);
+  let shown = policyDraft;
+  if (arg) {
+    const r = await api.policyReport(arg);
+    shown = { report_id: r.report_id, verdict: r.verdict, report: JSON.parse(r.report), policy_yaml: r.policy_yaml, meta: r };
+  }
+  const trialOpts = [`<option value="">Mọi trial (cả namespace)</option>`, ...trialIds(ov).map((t) => `<option value="${esc(t)}">${esc(t)}</option>`)].join("");
+  return head("Sinh và kiểm NetworkPolicy",
+    "Sinh chính sách cho các quan hệ đã được phép, rồi kiểm lại bằng chính dữ liệu quan hệ trước khi người quản trị áp. Có thể dán một chính sách viết tay để kiểm. Công cụ không ghi vào cụm.", refreshBtn) +
+    `<div class="cols-2">${sect("Sinh từ quan hệ đã được phép", `<form id="policy-gen" class="form-grid">
+        <label class="field"><span>Phạm vi</span><select name="run_id">${trialOpts}</select></label>
+        <label class="field"><span>Cụm chạy Istio ambient</span><select name="ambient"><option value="1">Có, mở thêm cổng 15008</option><option value="">Không</option></select></label>
+        <label class="field wide"><span>Danh sách pod (không bắt buộc)</span><textarea name="inventory" placeholder="Dán kết quả kubectl get pods -A -o json. Để trống thì dùng file cấu hình lúc khởi động API."></textarea></label>
+        <div class="tools wide"><button class="go" type="submit">Sinh và kiểm</button></div></form>`)}
+      ${sect("Kiểm một chính sách có sẵn", `<form id="policy-check" class="form-grid">
+        <label class="field wide"><span>NetworkPolicy YAML <b>*</b></span><textarea name="policy_yaml" required style="min-height:150px" placeholder="apiVersion: networking.k8s.io/v1&#10;kind: NetworkPolicy&#10;…"></textarea></label>
+        <label class="field"><span>Cụm chạy Istio ambient</span><select name="ambient"><option value="1">Có</option><option value="">Không</option></select></label>
+        <div class="tools wide"><button class="go" type="submit">Kiểm</button></div></form>`)}</div>` +
+    (shown ? policyResult(shown) : "") +
+    sect("Các lần kiểm", `<div class="tbl"><table><thead><tr><th>Lần kiểm</th><th>Nguồn</th><th>Phạm vi</th><th>Kết luận</th><th class="num">Chặn</th><th class="num">Thiếu bằng chứng</th><th class="num">Vẫn đi được</th><th>Lúc</th></tr></thead><tbody>
+      ${reports.map((r) => { const c = JSON.parse(r.counts); return `<tr class="go-row${arg === r.report_id ? " on" : ""}" data-href="#/policy/${encodeURIComponent(r.report_id)}"><td class="id">${esc(r.report_id)}</td>
+        <td>${r.origin === "GENERATED" ? "Tự sinh" : "Gửi kiểm"}</td><td class="small">${esc(r.run_id || "mọi trial")}${r.ambient ? `<div class="dim">ambient</div>` : ""}</td><td>${verdictTag(r.verdict)}</td>
+        <td class="num">${num(c.would_break)}</td><td class="num">${num(c.unsupported_by_evidence)}</td><td class="num">${num(c.covered)}</td><td class="small">${esc(when(r.created_at))}<div class="dim">${esc(r.requested_by)}</div></td></tr>`; }).join("")
+        || `<tr><td colspan="8">${empty("Chưa kiểm lần nào.", "Bấm Sinh và kiểm để có bộ chính sách đầu tiên.")}</td></tr>`}</tbody></table></div>`);
+};
+
+function policyResult(d) {
+  const r = d.report, g = r.generation, c = r.counts;
+  const row = (cells) => `<tr>${cells.map((x) => `<td>${x}</td>`).join("")}</tr>`;
+  const table = (heads, rows, none) => `<div class="tbl"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="${heads.length}">${empty(none)}</td></tr>`}</tbody></table></div>`;
+  const parts = [];
+  parts.push(`<dl class="facts"><dt>Kết luận</dt><dd>${verdictTag(r.verdict)} <span class="id dim">${esc(d.report_id)}</span></dd>
+    <dt>Quan hệ thật bị chặn</dt><dd>${num(c.would_break)}</dd>
+    <dt>Luật không có bằng chứng</dt><dd>${num(c.unsupported_by_evidence)}</dd>
+    <dt>Quan hệ thật vẫn đi được</dt><dd>${num(c.covered)}</dd>
+    <dt>Quan hệ không bị chạm tới</dt><dd>${num(c.unaffected_real_edges)}</dd></dl>`);
+  if (g) parts.push(`<p class="small">Đã sinh ${num(g.policies)} NetworkPolicy cho ${num(g.edges_in_yaml)} quan hệ (${Object.entries(g.basis).map(([k, v]) => `${num(v)} ${esc(BASIS[k] || k)}`).join(", ")}).
+    ${num(g.pending_review)} quan hệ còn chờ duyệt và ${num(g.rejected)} quan hệ admin đã loại không được đưa vào. ${g.skipped.length ? `${num(g.skipped.length)} quan hệ được phép nhưng chưa sinh được luật, xem bên dưới.` : ""}</p>`);
+  if (r.would_break.length) parts.push(sect("Quan hệ thật sẽ bị chặn", table(["Quan hệ", "Căn cứ", "Lưu lượng", "Bị chặn ở", "Chính sách liên quan"],
+    r.would_break.map((w) => row([fromKey(w.identity_key) + (w.run_id ? ` <span class="small dim">${esc(w.run_id)}</span>` : ""), esc(BASIS[w.basis] || w.basis),
+      `<span class="num">${num(w.count)}</span> <span class="small dim">${num(w.distinct_days)} ngày</span>`, `${esc(w.blocked_by.side)}<div class="id dim">${esc(w.blocked_by.pod)}</div>`,
+      `<span class="id">${w.blocked_by.policies.map(esc).join("<br>")}</span>`])), "")));
+  if (r.unsupported_by_evidence.length) parts.push(sect("Luật mở cho cặp không có bằng chứng", table(["Chính sách", "Chiều", "Cặp được mở", "Cổng", "Ghi chú"],
+    r.unsupported_by_evidence.map((u) => row([`<span class="id">${esc(u.policy)}</span>`, u.direction === "ingress" ? "vào" : "ra", esc(u.proposed_edge), esc((u.ports || []).join(", ")), `<span class="small">${esc(u.note)}</span>`])), "")));
+  const manual = [...(r.needs_manual_selector || []).map((m) => row([`<span class="id">${esc(m.policy)}</span>`, esc(m.reason)])),
+    ...((g && g.needs_manual_selector) || []).map((m) => row([`${esc(m.side)} <span class="id">${esc(m.namespace)}/${esc(m.service)}</span>`, esc(m.reason)])),
+    ...((g && g.skipped) || []).map((m) => row([fromKey(m.identity_key), `${esc(m.reason)}: ${esc(m.note)}`])),
+    ...(r.unverifiable || []).map((m) => row([fromKey(m.identity_key), esc(m.reason)]))];
+  if (manual.length) parts.push(sect("Cần người xem", table(["Đối tượng", "Lý do"], manual, "")));
+  if (r.covered.length) parts.push(sect("Quan hệ thật vẫn đi được", `<details><summary>${num(r.covered.length)} quan hệ</summary>${table(["Quan hệ", "Căn cứ", "Lưu lượng"],
+    r.covered.map((w) => row([fromKey(w.identity_key), esc(BASIS[w.basis] || w.basis), `<span class="num">${num(w.count)}</span>`])), "")}</details>`));
+  if ((r.notes || []).length) parts.push(`<div class="note">${r.notes.map(esc).join("<br>")}</div>`);
+  parts.push(sect("YAML", `<pre class="block" style="max-height:420px;overflow:auto">${esc(d.policy_yaml || "")}</pre>`,
+    `<a class="btn" href="${api.policyYamlUrl(d.report_id)}" download>Tải YAML</a>`));
+  return sect(`Kết quả ${d.report.generation ? "sinh và kiểm" : "kiểm"}`, parts.join(""));
+}
 
 // ---------------------------------------------------------------- Vận hành: chạy, job, snapshot, cấu hình
 views.run = async () => {
@@ -941,6 +1011,21 @@ document.addEventListener("keydown", (ev) => {
   if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openEdge(g.dataset.edge); }
 });
 document.addEventListener("submit", async (ev) => {
+  if (ev.target.id === "policy-gen" || ev.target.id === "policy-check") {
+    ev.preventDefault();
+    const btn = ev.target.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try {
+      const f = Object.fromEntries(new FormData(ev.target).entries());
+      const body = { requested_by: reviewer(), ambient: !!f.ambient, inventory: f.inventory || null, run_id: f.run_id || null };
+      const r = ev.target.id === "policy-gen" ? await api.policyGenerate(body) : await api.policyCheck({ ...body, policy_yaml: f.policy_yaml });
+      if (!r.policy_yaml) r.policy_yaml = f.policy_yaml;
+      policyDraft = r;
+      toast(`${VERDICT[r.verdict][1]}: ${r.report_id}`, r.verdict === "BLOCKED");
+      location.hash = `#/policy/${r.report_id}`;
+    } catch (e) { toast(e.message, true); btn.disabled = false; }
+    return;
+  }
   if (ev.target.id === "run-tier2") {
     ev.preventDefault();
     try {

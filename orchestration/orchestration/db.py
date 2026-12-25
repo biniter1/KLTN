@@ -441,6 +441,30 @@ CREATE TABLE IF NOT EXISTS tier2_call_sites (
 );
 CREATE INDEX IF NOT EXISTS idx_tier2_sites_run ON tier2_call_sites (run_key);
 """
+POLICY_SCHEMA = """
+-- Policy Impact Validator (MIGRATION_PLANNER_DESIGN.md mục 1.3). Ghi DUY NHẤT bởi
+-- orchestration/policy/store.py. Mỗi lần kiểm = 1 dòng; giữ nguyên YAML đã kiểm + danh sách
+-- pod dùng để dịch selector, nên luôn biết kết luận dựa trên dữ liệu nào.
+CREATE TABLE IF NOT EXISTS policy_impact_reports (
+    report_id         TEXT PRIMARY KEY,
+    created_at        TEXT NOT NULL,
+    requested_by      TEXT NOT NULL,
+    origin            TEXT NOT NULL CHECK (origin IN ('GENERATED', 'SUBMITTED')),
+    run_id            TEXT,                    -- NULL = gộp mọi trial
+    ambient           INTEGER NOT NULL DEFAULT 0,
+    inventory_source  TEXT NOT NULL,
+    inventory_digest  TEXT NOT NULL,
+    policy_yaml       TEXT NOT NULL,
+    verdict           TEXT NOT NULL CHECK (verdict IN ('PASSED', 'PASSED_WITH_WARNINGS', 'BLOCKED')),
+    counts            TEXT NOT NULL,           -- JSON
+    report            TEXT NOT NULL            -- JSON: Impact Report đầy đủ (+ phần sinh nếu GENERATED)
+);
+CREATE TRIGGER IF NOT EXISTS policy_impact_reports_no_update BEFORE UPDATE ON policy_impact_reports
+BEGIN SELECT RAISE(ABORT, 'policy_impact_reports là append-only'); END;
+CREATE TRIGGER IF NOT EXISTS policy_impact_reports_no_delete BEFORE DELETE ON policy_impact_reports
+BEGIN SELECT RAISE(ABORT, 'policy_impact_reports là append-only'); END;
+"""
+
 TIER2V2_SCHEMA += "".join(
     f"""
 CREATE TRIGGER IF NOT EXISTS {t}_no_update BEFORE UPDATE ON {t}
@@ -535,6 +559,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     _migrate_run_jobs_check(conn)
     conn.executescript(OPERATIONS_SCHEMA)
     conn.executescript(TIER2V2_SCHEMA)
+    conn.executescript(POLICY_SCHEMA)
 
 
 def open_db(db_path: str | Path) -> sqlite3.Connection:

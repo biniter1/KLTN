@@ -232,6 +232,8 @@ def review_queue(conn, *, sensitive_namespaces: frozenset, reason_code: Optional
         items += [i for i in continuity_review_items(conn, now=now or datetime.now(timezone.utc),
                                                      include_resolved=include_resolved)
                   if not reason_code or i["reason_code"] == reason_code]
+        items += [i for i in policy_review_items(conn, include_resolved=include_resolved)
+                  if not reason_code or i["reason_code"] == reason_code]
     items.sort(key=lambda i: (URGENCY_ORDER[i["urgency"]], i.get("run_id") or "", i.get("evidence_id") or 0,
                               i["queue_item_id"]))
     return items
@@ -431,6 +433,63 @@ def continuity_review_items(conn, *, now: datetime, include_resolved: bool = Fal
             "blocked": flow,
             "resolved_by": decision if resolved else None,
         })
+    return items
+
+
+def list_policy_reports(conn) -> list[dict]:
+    try:
+        rows = _rows(conn.execute("SELECT report_id, created_at, requested_by, origin, run_id, ambient, inventory_source,"
+                                  " inventory_digest, verdict, counts FROM policy_impact_reports ORDER BY created_at DESC"))
+    except sqlite3.OperationalError:          # DB cũ chưa có bảng (API mở chỉ đọc)
+        return []
+    return rows
+
+
+def get_policy_report(conn, report_id: str) -> Optional[dict]:
+    try:
+        r = conn.execute("SELECT * FROM policy_impact_reports WHERE report_id = ?", (report_id,)).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    return _row(r) if r else None
+
+
+def policy_review_items(conn, include_resolved: bool = False) -> list[dict]:
+    """Report MỚI NHẤT của mỗi (nguồn, trial) -> việc cho người: WOULD_BREAK gắn vào policy
+    đang cô lập pod bị chặn, UNSUPPORTED gắn vào policy mở luật. Đã có quyết định trên
+    `NetworkPolicy/<ns>/<tên>` sau thời điểm report -> coi như đã xử lý."""
+    items: list[dict] = []
+    seen = set()
+    for rep in list_policy_reports(conn):
+        k = (rep["origin"], rep["run_id"])
+        if k in seen:
+            continue
+        seen.add(k)
+        full = json.loads(get_policy_report(conn, rep["report_id"])["report"])
+        per: dict = {}
+        for wb in full.get("would_break", []):
+            for ref in wb["blocked_by"]["policies"][:1]:
+                per.setdefault(("POLICY_WOULD_BREAK", ref), []).append(wb)
+        for un in full.get("unsupported_by_evidence", []):
+            per.setdefault(("POLICY_UNSUPPORTED_BY_EVIDENCE", un["policy"]), []).append(un)
+        for (code, ref), details in per.items():
+            ns, name = ref.split("/", 1)
+            resource = f"NetworkPolicy/{ns}/{name}"
+            decisions = _resource_decisions(conn, resource, code)
+            decision = decisions[-1] if decisions else None
+            resolved = _after(decision, rep["created_at"])
+            if resolved and not include_resolved:
+                continue
+            spec = REASONS[code]
+            items.append({
+                "queue_item_id": f"{code}:{rep['report_id']}:{ref}",
+                "reason_code": code, "urgency": spec.urgency, "source": spec.source,
+                "allowed_actions": sorted(spec.actions),
+                "target_ref": {"resource_kind": "NetworkPolicy", "namespace": ns, "name": name},
+                "policy_report": {"report_id": rep["report_id"], "origin": rep["origin"], "run_id": rep["run_id"],
+                                  "verdict": rep["verdict"], "created_at": rep["created_at"]},
+                "details": details[:20], "detail_count": len(details),
+                "resolved_by": decision if resolved else None,
+            })
     return items
 
 
