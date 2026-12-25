@@ -1,0 +1,15 @@
+# Kịch bản 1: service mới "report" cần đọc db nhưng chưa có trong chính sách -> bị chặn.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: report, namespace: zt-demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: report}}
+  template:
+    metadata: {labels: {app: report}}
+    spec:
+      containers:
+      - name: caller
+        image: curlimages/curl:8.10.1
+        command: ["sh", "-c", "while true; do curl -s -o /dev/null -m 3 -w 'report->db %{http_code}\\n' http://db:8080/ || true; sleep 5; done"]
+        resources: {requests: {cpu: 5m, memory: 8Mi}}

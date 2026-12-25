@@ -1,0 +1,8 @@
+# Kịch bản 2: ai đó tự mở db cho mọi pod bằng kubectl, không qua GitOps hay ngoại lệ.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: tmp-open-db, namespace: zt-demo}
+spec:
+  podSelector: {matchLabels: {app: db}}
+  policyTypes: [Ingress]
+  ingress: [{}]

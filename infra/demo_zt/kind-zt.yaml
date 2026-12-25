@@ -1,0 +1,10 @@
+# Cụm demo thứ hai cho Continuity Monitor (KHÔNG đụng cụm kltn-eval / Prometheus đang chạy).
+# 1 node, tắt CNI mặc định để cài Cilium (có Hubble ghi kết nối bị chặn). Cùng node image
+# với kltn-eval (v1.32.11, xem manifests/kind-cluster-config.yaml).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+nodes:
+- role: control-plane
+  image: kindest/node:v1.32.11

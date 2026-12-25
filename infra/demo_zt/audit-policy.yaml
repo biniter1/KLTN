@@ -1,0 +1,13 @@
+# Chỉ ghi thay đổi chính sách mạng, mức Request (có nhãn kltn.zt/exception-id trong log).
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: ["RequestReceived"]
+rules:
+- level: Request
+  verbs: ["create", "update", "patch", "delete"]
+  resources:
+  - group: networking.k8s.io
+    resources: ["networkpolicies"]
+  - group: security.istio.io
+    resources: ["authorizationpolicies"]
+- level: None
