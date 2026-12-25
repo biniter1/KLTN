@@ -6,6 +6,8 @@ ghi run_jobs/run_control/data_snapshots qua ops_store).
     replay   python -m orchestration.cli_replay ...   (từ 1 snapshot)
     export   python infra/scripts/08_export_trial_data.py --shared --all ...  -> mỗi file ra = 1
              snapshot SYSTEM_CAPTURED
+    tier2    python -m orchestration.cli_tier2_job ...  (quét mã + tác nhân, rồi nạp kết quả; khoá
+             API lấy từ biến môi trường của API Server, không bao giờ nằm trong params)
 
 Dừng (SIGTERM): tiến trình con bắt tín hiệu, ghi bước đang chạy + trial = FAILED "dừng theo yêu
 cầu" (run_log.StopRequested) -> attempt dở không bao giờ vào kết quả chính thức. Dừng ngay
@@ -33,7 +35,8 @@ from .snapshots import SnapshotValidationError, store_snapshot_file, validate_tr
 ORCH_DIR = Path(__file__).resolve().parents[2]          # <repo>/orchestration
 REPO = ORCH_DIR.parent
 TERMINAL = {"EXITED", "KILLED", "CANCELLED_BEFORE_START", "LOST"}
-KINDS = ("batch", "replay", "export")
+KINDS = ("batch", "replay", "export", "tier2")
+TIER2_MODES = ("scan", "agent")
 
 
 class JobError(ValueError):
@@ -81,7 +84,47 @@ def build_command(kind: str, *, db_path: Path, settings: dict, run_id: Optional[
         _flag(args, "--kubeconfig", s.get("kubeconfig"))
         _flag(args, "--end-time", s.get("end_time"))
         return args
+    if kind == "tier2":
+        args = [python, "-m", "orchestration.cli_tier2_job", "--db", str(db_path), "--out", str(out_dir),
+                "--dataset", params["dataset"], "--src", params["src"], "--namespace", params["namespace"],
+                "--layout", params.get("layout", "flat"), "--mode", params["mode"]]
+        if params.get("manifests"):
+            args += ["--manifests", *params["manifests"]]
+        _flag(args, "--trial-dir", params.get("trial_dir"))
+        _flag(args, "--max-total-input-tokens", params.get("max_total_input_tokens"))
+        _flag(args, "--repeat", params.get("repeat"))
+        return args
     raise JobError(f"kind không hợp lệ: {kind}")
+
+
+def validate_tier2_params(params: dict) -> dict:
+    p = {k: v for k, v in (params or {}).items() if v not in (None, "", [])}
+    for key in ("dataset", "src", "namespace", "mode"):
+        if not p.get(key):
+            raise JobError(f"job Tầng 2 cần {key}")
+    if p["mode"] not in TIER2_MODES:
+        raise JobError("mode phải là scan (không gọi LLM) hoặc agent")
+    if p.get("layout", "flat") not in ("flat", "trial"):
+        raise JobError("layout phải là flat hoặc trial")
+    if isinstance(p.get("manifests"), str):
+        p["manifests"] = p["manifests"].split()
+    if p["mode"] == "agent":
+        cap = int(p.get("max_total_input_tokens") or 0)
+        if cap <= 0:
+            raise JobError("chạy tác nhân phải đặt trần tổng token đầu vào (giữ tiền)")
+        p["max_total_input_tokens"] = cap
+    if "repeat" in p:
+        p["repeat"] = max(1, min(5, int(p["repeat"])))
+    def _abs(val: str) -> str:               # đường dẫn tương đối tính từ gốc repo
+        path = Path(val) if Path(val).is_absolute() else REPO / val
+        if not path.exists():
+            raise JobError(f"không thấy đường dẫn {val}")
+        return str(path.resolve())
+    p["src"] = _abs(p["src"])
+    if p.get("trial_dir"):
+        p["trial_dir"] = _abs(p["trial_dir"])
+    p["manifests"] = [_abs(m) for m in p.get("manifests", [])]
+    return p
 
 
 class JobRunner:
@@ -143,6 +186,8 @@ class JobRunner:
             raise JobError("job batch cần run_id (trial)")
         if kind == "replay" and not params.get("file_path"):
             raise JobError("job replay cần snapshot")
+        if kind == "tier2":
+            params = validate_tier2_params(params)
         if kind in ("batch", "export") and settings_version is None:
             raise JobError("chưa có cấu hình — lưu cấu hình trước khi chạy với Prometheus")
         job_id = f"job_{time.strftime('%m%d%H%M%S')}_{uuid.uuid4().hex[:4]}"

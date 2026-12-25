@@ -659,7 +659,20 @@ views.run = async () => {
         <div class="tools" style="margin-top:12px"><button class="go" type="submit" ${cur ? "" : "disabled"}>Xếp hàng</button></div></form>`)}</div>
     <div>${sect("Chụp snapshot từ Prometheus", `<p>Chạy <span class="id">08_export_trial_data.py</span> với cấu hình hiện hành. Mỗi file trial xuất ra thành 1 snapshot, dùng lại được khi cụm đã xoá.</p>
       <button type="button" class="go" data-act="export" ${cur ? "" : "disabled"}>Chụp snapshot</button>`)}
-      ${sect("Chạy lại Tầng 1 từ snapshot", `<p>Không cần cụm. Kết quả ghi như 1 lần chạy thường, kèm nguồn là file và hash của file.</p><a class="btn" href="#/snapshots">Chọn snapshot</a>`)}</div></div>`;
+      ${sect("Chạy lại Tầng 1 từ snapshot", `<p>Không cần cụm. Kết quả ghi như 1 lần chạy thường, kèm nguồn là file và hash của file.</p><a class="btn" href="#/snapshots">Chọn snapshot</a>`)}</div></div>
+    ${sect("Chạy Tầng 2 trên mã nguồn", `<p>Không cần cụm: quét mã nguồn và manifest, tác nhân trả lời phần máy quét chưa tự phân giải, rồi nạp kết quả vào trang <a href="#/tier2">Tầng 2</a>.
+      Chế độ chỉ quét không gọi LLM. Chạy tác nhân dùng khoá API đặt trong biến môi trường lúc khởi động API Server.</p>
+      <form id="run-tier2" class="form-grid" style="margin-top:10px">
+        <label class="field"><span>Tên bộ dữ liệu</span><input name="dataset" value="D2"></label>
+        <label class="field"><span>Namespace</span><input name="namespace" value="d2"></label>
+        <label class="field wide"><span>Thư mục mã nguồn (tính từ gốc repo)</span><input name="src" value="infra/d2/build/d2/src"></label>
+        <label class="field wide"><span>Manifest, cách nhau bởi dấu cách</span><input name="manifests" value="infra/d2/build/d2/manifests.yaml"></label>
+        <label class="field"><span>Bố cục mã nguồn</span><select name="layout"><option value="flat">Một thư mục service</option><option value="trial">Mỗi trial một thư mục</option></select></label>
+        <label class="field"><span>Thư mục file trial (nếu có)</span><input name="trial_dir" placeholder="infra/trial_data_dot2"></label>
+        <label class="field"><span>Chế độ</span><select name="mode"><option value="scan">Chỉ quét, không gọi LLM</option><option value="agent">Quét và chạy tác nhân</option></select></label>
+        <label class="field"><span>Trần tổng token đầu vào</span><input name="max_total_input_tokens" inputmode="numeric" placeholder="ví dụ 700000"></label>
+        <div class="tools wide"><button class="go" type="submit">Xếp hàng</button></div>
+      </form>`)}`;
 };
 
 views.jobs = async (p) => {
@@ -928,6 +941,15 @@ document.addEventListener("keydown", (ev) => {
   if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openEdge(g.dataset.edge); }
 });
 document.addEventListener("submit", async (ev) => {
+  if (ev.target.id === "run-tier2") {
+    ev.preventDefault();
+    try {
+      const f = Object.fromEntries(new FormData(ev.target).entries());
+      const r = await api.createJobs({ kind: "tier2", requested_by: reviewer(), params: f });
+      toast(`Đã xếp hàng ${r.job_ids[0]}.`); location.hash = `#/jobs?job=${r.job_ids[0]}`;
+    } catch (e) { toast(e.message, true); }
+    return;
+  }
   const form = ev.target;
   ev.preventDefault();
   const btn = form.querySelector("button[type=submit]");

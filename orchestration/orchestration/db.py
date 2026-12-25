@@ -333,7 +333,7 @@ CREATE TABLE IF NOT EXISTS run_jobs (
     job_id            TEXT NOT NULL,
     event             TEXT NOT NULL CHECK (event IN ('QUEUED', 'RUNNING', 'EXITED', 'KILLED',
                                                      'CANCELLED_BEFORE_START', 'LOST')),
-    kind              TEXT NOT NULL CHECK (kind IN ('batch', 'replay', 'export')),
+    kind              TEXT NOT NULL CHECK (kind IN ('batch', 'replay', 'export', 'tier2')),
     run_id            TEXT,                 -- trial (batch) / trial trong snapshot (replay)
     params            TEXT NOT NULL,        -- JSON: snapshot_id, ...
     settings_version  INTEGER,              -- cấu hình CHỐT lúc xếp hàng
@@ -476,6 +476,28 @@ def _migrate_human_decisions_check(conn: sqlite3.Connection) -> None:
         raise
 
 
+def _migrate_run_jobs_check(conn: sqlite3.Connection) -> None:
+    """DB tạo trước 26/12 có CHECK(kind IN ('batch','replay','export')) -> dựng lại run_jobs với
+    kind 'tier2', chép nguyên mọi sự kiện, trigger append-only dựng lại ở OPERATIONS_SCHEMA."""
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='run_jobs'").fetchone()
+    if row is None or "'tier2'" in row[0]:
+        return
+    new_sql = OPERATIONS_SCHEMA.split("CREATE TABLE IF NOT EXISTS run_jobs (", 1)[1].split(");", 1)[0]
+    conn.execute("BEGIN")
+    try:
+        conn.execute("DROP TRIGGER IF EXISTS run_jobs_no_update")
+        conn.execute("DROP TRIGGER IF EXISTS run_jobs_no_delete")
+        conn.execute("ALTER TABLE run_jobs RENAME TO run_jobs_pre_migration")
+        conn.execute(f"CREATE TABLE run_jobs ({new_sql})")
+        cols = ", ".join(r[1] for r in conn.execute("PRAGMA table_info(run_jobs_pre_migration)"))
+        conn.execute(f"INSERT INTO run_jobs ({cols}) SELECT {cols} FROM run_jobs_pre_migration")
+        conn.execute("DROP TABLE run_jobs_pre_migration")
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
+
+
 def connect(db_path: str | Path) -> sqlite3.Connection:
     """Kết nối đọc/ghi, WAL, autocommit (isolation_level=None) — mỗi câu ghi commit ngay
     để tiến trình kia (Batch <-> API Server) đọc thấy real-time, không giữ transaction dài."""
@@ -510,6 +532,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     _migrate_human_decisions_check(conn)
     conn.executescript(ORCHESTRATION_SCHEMA)
     conn.executescript(CONTINUITY_SCHEMA)
+    _migrate_run_jobs_check(conn)
     conn.executescript(OPERATIONS_SCHEMA)
     conn.executescript(TIER2V2_SCHEMA)
 

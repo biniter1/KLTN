@@ -29,9 +29,10 @@ def _source(path: Path) -> str:
     if path.name == "db.py":
         # migration CHECK của human_decisions (chép nguyên dữ liệu sang bảng dựng lại) là ngoại lệ
         # DUY NHẤT, được kiểm riêng ở test_db_migration_is_the_only_db_write
-        start = text.index("def _migrate_human_decisions_check")
-        end = text.index("\ndef ", start + 1)
-        text = text[:start] + text[end:]
+        for fn in ("def _migrate_human_decisions_check", "def _migrate_run_jobs_check"):
+            start = text.index(fn)
+            end = text.index("\ndef ", start + 1)
+            text = text[:start] + text[end:]
     return text
 
 
@@ -86,6 +87,9 @@ def test_db_migration_is_the_only_db_write():
     body = text[text.index("def _migrate_human_decisions_check"):]
     body = body[:body.index("\ndef ")]
     assert set(_WRITE_RE.findall(body)) == {"human_decisions", "human_decisions_pre_migration"}
+    body = text[text.index("def _migrate_run_jobs_check"):]
+    body = body[:body.index("\ndef ")]
+    assert set(_WRITE_RE.findall(body)) == {"run_jobs", "run_jobs_pre_migration"}  # chỉ dựng lại CHECK, chép nguyên
     assert not (_written_tables(ORCH / "db.py") & (API_OWNED | CONTINUITY_OWNED | BATCH_OWNED | OPS_OWNED))
 
 

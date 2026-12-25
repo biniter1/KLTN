@@ -81,6 +81,7 @@ class JobIn(BaseModel):
     requested_by: str = Field(..., min_length=1)
     run_ids: list[str] = Field(default_factory=list)          # batch: mỗi trial 1 job
     snapshot_ids: list[str] = Field(default_factory=list)     # replay: mỗi snapshot 1 job
+    params: dict[str, Any] = Field(default_factory=dict)      # tier2: dataset, src, manifests, mode, ...
 
 
 class ControlIn(BaseModel):
@@ -466,8 +467,11 @@ def create_app(settings: ApiSettings) -> FastAPI:
                                                  params={"snapshot_id": sid, "file_path": snap["file_path"]}))
             elif body.kind == "export":
                 created.append(runner.submit("export", requested_by=body.requested_by, settings_version=version))
+            elif body.kind == "tier2":
+                created.append(runner.submit("tier2", requested_by=body.requested_by,
+                                             run_id=body.params.get("dataset"), params=body.params))
             else:
-                raise JobError("kind phải là batch, replay hoặc export")
+                raise JobError("kind phải là batch, replay, export hoặc tier2")
         except JobError as exc:
             raise HTTPException(422, str(exc)) from exc
         return {"job_ids": created}
