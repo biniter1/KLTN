@@ -22,6 +22,8 @@
                                |                             |  định + thời gian (không sửa dòng)
     config_change_log,         | Continuity Monitor          | APPEND-ONLY (trigger), khử
     blocked_connection_log     |  (continuity/store.py)      |  trùng theo auditID / event_key
+    tier2_runs, tier2_evidence,| Phía Batch (tier2_store.py) | APPEND-ONLY (trigger) — kết
+    tier2_call_sites           |                             |  quả Tầng 2 v2 nạp từ lần chạy
     orchestration_settings,    | API Server (ops_store.py)   | APPEND-ONLY (trigger) — điều
     run_jobs, run_control,     |                             |  khiển vận hành (DASHBOARD_DESIGN
     data_snapshots             |                             |  mục 2b, 3.D); trạng thái suy ra
@@ -379,6 +381,75 @@ BEGIN SELECT RAISE(ABORT, '{t} là append-only'); END;
 """ for t in _OPERATIONS_TABLES)
 
 
+# Tầng 2 v2 (TIER2_AGENT_V2.md mục 3, 26/12): kết quả của một lần chạy `tier2_agent.v2.run`
+# (một trial hoặc bộ D2, một cấu hình, một lần lặp) nạp vào bằng `cli_tier2_import`. Chỉ thêm.
+TIER2V2_SCHEMA = """
+CREATE TABLE IF NOT EXISTS tier2_runs (
+    run_key        TEXT PRIMARY KEY,         -- <dataset>/<trial>/<config>/rep<n>
+    dataset        TEXT NOT NULL,            -- D1 | D2 | ...
+    trial_id       TEXT,                     -- trial của D1 (khớp run_id của Tầng 1); NULL với D2
+    config         TEXT NOT NULL,            -- B0..B4 như trong code (báo cáo gọi C0..C4)
+    rep            INTEGER NOT NULL,
+    model          TEXT,
+    group_counts   TEXT NOT NULL,            -- JSON {"R": n, "Q": n, "X": n}
+    coverage       TEXT NOT NULL,            -- JSON danh sách service + cờ mù
+    open_questions TEXT NOT NULL,            -- JSON
+    input_tokens   INTEGER NOT NULL DEFAULT 0,
+    output_tokens  INTEGER NOT NULL DEFAULT 0,
+    source_files   TEXT NOT NULL,            -- JSON {tên file: sha256}
+    imported_by    TEXT NOT NULL,
+    imported_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tier2_evidence (
+    id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_key               TEXT NOT NULL REFERENCES tier2_runs(run_key),
+    source                TEXT NOT NULL,
+    source_namespace      TEXT,
+    destination           TEXT NOT NULL,
+    destination_namespace TEXT,
+    port                  INTEGER,
+    protocol              TEXT,
+    origins               TEXT NOT NULL,     -- JSON: static | agent | traffic | config
+    tier1_status          TEXT,
+    traffic_seen          INTEGER,           -- 1 / 0 / NULL (không có dữ liệu)
+    grp                   TEXT NOT NULL CHECK (grp IN ('R', 'Q', 'X')),
+    reasons               TEXT NOT NULL,     -- JSON
+    flags                 TEXT NOT NULL,     -- JSON
+    never_observed        INTEGER NOT NULL DEFAULT 0,
+    verifications         TEXT NOT NULL      -- JSON: E1..E4 từng chứng cứ
+);
+CREATE INDEX IF NOT EXISTS idx_tier2_evidence_run ON tier2_evidence (run_key);
+CREATE INDEX IF NOT EXISTS idx_tier2_evidence_pair ON tier2_evidence (source, destination);
+
+CREATE TABLE IF NOT EXISTS tier2_call_sites (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_key        TEXT NOT NULL REFERENCES tier2_runs(run_key),
+    site_id        TEXT NOT NULL,            -- <service>:<file>:<dòng>
+    service        TEXT NOT NULL,
+    file           TEXT NOT NULL,
+    line           INTEGER NOT NULL,
+    status         TEXT NOT NULL,            -- RESOLVED | UNRESOLVED | OPAQUE
+    question_id    TEXT,
+    hint           TEXT,                     -- máy quét dừng ở đâu
+    stop_reason    TEXT,                     -- của tác nhân
+    tool_calls     INTEGER,
+    input_tokens   INTEGER,
+    output_tokens  INTEGER,
+    evidences      TEXT NOT NULL,            -- JSON: chứng cứ tác nhân nộp (chuỗi gọi, đường đi địa chỉ)
+    tool_trace     TEXT NOT NULL             -- JSON: các lời gọi công cụ (tên, tham số, kết quả rút gọn)
+);
+CREATE INDEX IF NOT EXISTS idx_tier2_sites_run ON tier2_call_sites (run_key);
+"""
+TIER2V2_SCHEMA += "".join(
+    f"""
+CREATE TRIGGER IF NOT EXISTS {t}_no_update BEFORE UPDATE ON {t}
+BEGIN SELECT RAISE(ABORT, '{t} là append-only'); END;
+CREATE TRIGGER IF NOT EXISTS {t}_no_delete BEFORE DELETE ON {t}
+BEGIN SELECT RAISE(ABORT, '{t} là append-only'); END;
+""" for t in ("tier2_runs", "tier2_evidence", "tier2_call_sites"))
+
+
 def _migrate_human_decisions_check(conn: sqlite3.Connection) -> None:
     """File DB cũ có CHECK(reason_code IN ...) thiếu reason_code mới -> dựng lại bảng, chép
     nguyên dữ liệu (không mất, không sửa quyết định nào), dựng lại trigger append-only.
@@ -440,6 +511,7 @@ def ensure_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(ORCHESTRATION_SCHEMA)
     conn.executescript(CONTINUITY_SCHEMA)
     conn.executescript(OPERATIONS_SCHEMA)
+    conn.executescript(TIER2V2_SCHEMA)
 
 
 def open_db(db_path: str | Path) -> sqlite3.Connection:

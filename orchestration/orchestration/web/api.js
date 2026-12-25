@@ -68,4 +68,7 @@ export const api = {
   jobControl: (id, op, body) => request("POST", `/jobs/${encodeURIComponent(id)}/${op}`, body),
   snapshots: () => request("GET", "/snapshots"),
   uploadSnapshot: (body) => request("POST", "/snapshots", body),
+  tier2Runs: (p) => request("GET", `/tier2/runs${q(p)}`),
+  tier2Run: (key) => request("GET", `/tier2/run${q({ run_key: key })}`),
+  tier2Edge: (p) => request("GET", `/tier2/edge${q(p)}`),
 };

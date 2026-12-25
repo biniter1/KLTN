@@ -328,18 +328,135 @@ views.config = async (p) => {
       `<label class="field"><span>Trạng thái phễu</span><select data-param="funnel">${funnelOpts.map((f) => `<option value="${esc(f)}"${f === (p.funnel || "") ? " selected" : ""}>${f || "Tất cả"}</option>`).join("")}</select></label>`)}`;
 };
 
-// ---------------------------------------------------------------- Tầng 2
+// ---------------------------------------------------------------- Tầng 2 (v2: quét mã + tác nhân + bộ kiểm)
+const GROUP = { R: ["Đề xuất cho phép", "c-strong"], Q: ["Cần người xem", "c-weak"], X: ["Đề xuất loại", "c-none"] };
+const CONFIG = { B0: "C0 · chỉ Tầng 1", B1: "C1 · máy quét, không LLM", B2: "C2 · LLM một lần gọi", B3: "C3 · tác nhân, tắt E3", B4: "C4 · tác nhân, đủ E1–E4" };
+const ORIGIN = { static: "máy quét", agent: "tác nhân", traffic: "lưu lượng", config: "config" };
+const SITE = { RESOLVED: ["Máy quét tự phân giải", "c-strong"], UNRESOLVED: ["Thành câu hỏi", "c-weak"], OPAQUE: ["Không phân tích được", "c-none"] };
+const grp = (g) => `<span class="sq ${GROUP[g]?.[1] || "c-idle"}"><span><b>${esc(g)}</b> ${esc(GROUP[g]?.[0] || "")}</span></span>`;
+const checkMark = (v) => {
+  const s = v?.status;
+  const [ch, cls] = s === "PASS" ? ["✓", "c-strong"] : s === "FAIL" ? ["✕", "c-none"] : ["?", "c-weak"];
+  return `<span class="${cls}" title="${esc(v?.detail || s || "")}">${ch}</span>`;
+};
+function bestVerification(e) {
+  const vs = e.verifications || [];
+  return vs.find((v) => ["E1", "E2", "E3", "E4"].every((k) => v[k]?.status === "PASS")) || vs[0] || null;
+}
+const checks = (v) => (v ? ["E1", "E2", "E3", "E4"].map((k) => `<span class="small dim">${k}</span>${checkMark(v[k])}`).join(" ") : `<span class="dim">–</span>`);
+let tier2Cache = null;
+async function tier2RunData(key) {
+  if (!tier2Cache || tier2Cache.run_key !== key) tier2Cache = await api.tier2Run(key);
+  return tier2Cache;
+}
+function siteLink(file, line) { return `<span class="id">${esc(file)}:${esc(line)}</span>`; }
+function chainHtml(ev) {
+  const step = (x) => x.config
+    ? `<li><span class="small dim">giá trị cấu hình</span> <span class="id">${esc(x.config)}</span> = <span class="id">${esc(x.value_host || "")}</span></li>`
+    : `<li>${siteLink(x.file, x.line)}${x.symbol ? ` <span class="small dim">${esc(x.symbol)}</span>` : ""}<div class="quote">${esc(x.quote || "")}</div></li>`;
+  return `<div class="small dim" style="margin-top:12px">Chuỗi gọi, từ điểm vào tới lời gọi mạng</div><ol class="small">${(ev.chain || []).map(step).join("")}</ol>
+    <div class="small dim">Đường đi của địa chỉ</div><ol class="small">${(ev.address_trace || []).map(step).join("")}</ol>`;
+}
+function traceHtml(trace) {
+  if (!trace?.length) return "";
+  return `<details><summary>${trace.length} lời gọi công cụ của tác nhân</summary><ol class="small">${trace.map((t) =>
+    `<li><b>${esc(t.name)}</b> <span class="id dim">${esc(JSON.stringify(t.input))}</span>${t.blocked ? ` <span class="c-none">bị chặn</span>` : ""}${t.error ? ` <span class="c-none">lỗi</span>` : ""}<pre class="block">${esc(t.output)}</pre></li>`).join("")}</ol></details>`;
+}
 views.tier2 = async (p, arg) => {
   if (arg) return sessionView(arg);
+  const runs = await api.tier2Runs({});
+  if (!runs.length) {
+    return head("Tầng 2") + `<div class="note"><b>Chưa nạp lần chạy Tầng 2 nào.</b> Chạy <code>python -m orchestration.cli_tier2_import</code> với thư mục kết quả của <code>tier2_agent.v2.run</code>.</div>
+      <p class="small"><a href="#/tier2old">Phiên của Tầng 2 bản cũ</a></p>`;
+  }
+  const scopes = [...new Map(runs.map((r) => [`${r.dataset}|${r.trial_id || ""}`, r])).values()];
+  const scope = p.scope && scopes.some((r) => `${r.dataset}|${r.trial_id || ""}` === p.scope) ? p.scope
+    : `${(scopes.find((r) => r.dataset === "D2") || scopes[0]).dataset}|${(scopes.find((r) => r.dataset === "D2") || scopes[0]).trial_id || ""}`;
+  const inScope = runs.filter((r) => `${r.dataset}|${r.trial_id || ""}` === scope);
+  const cfgs = [...new Set(inScope.map((r) => r.config))].sort();
+  const cfg = cfgs.includes(p.cfg) ? p.cfg : (cfgs.includes("B4") ? "B4" : cfgs[cfgs.length - 1]);
+  const reps = inScope.filter((r) => r.config === cfg).map((r) => r.rep);
+  const rep = reps.includes(Number(p.rep)) ? Number(p.rep) : reps[0];
+  const key = inScope.find((r) => r.config === cfg && r.rep === rep).run_key;
+  const run = await tier2RunData(key);
+  const sel = (name, value, opts) => `<label class="field"><span>${name}</span><select data-param="${name === "Dữ liệu" ? "scope" : name === "Cấu hình" ? "cfg" : name === "Lần chạy" ? "rep" : "grp"}">${opts.map(([v, l]) =>
+    `<option value="${esc(v)}"${String(v) === String(value) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  const tools = sel("Dữ liệu", scope, scopes.map((r) => [`${r.dataset}|${r.trial_id || ""}`, `${r.dataset}${r.trial_id ? " · " + r.trial_id : " · bộ mã khó"}`])) +
+    sel("Cấu hình", cfg, cfgs.map((c) => [c, CONFIG[c] || c])) + sel("Lần chạy", rep, reps.map((r) => [r, `lần ${r}`])) +
+    sel("Nhóm", p.grp || "", [["", "Mọi nhóm"], ["R", "R"], ["Q", "Q"], ["X", "X"]]) + refreshBtn;
+  const ev = run.evidence.filter((e) => !p.grp || e.grp === p.grp);
+  const siteCount = {}; for (const c of run.call_sites) siteCount[c.status] = (siteCount[c.status] || 0) + 1;
+  const blind = run.coverage.filter((c) => c.blind);
+  const cost = run.input_tokens ? (run.input_tokens * 2 + run.output_tokens * 8) / 1e6 : 0;
+  const summary = `<div class="strip3">
+    ${sect("Kết luận", `<dl class="facts">${["R", "Q", "X"].map((g) => `<dt>${grp(g)}</dt><dd><a href="#" data-grp="${g}">${run.group_counts[g] || 0}</a></dd>`).join("")}</dl>`)}
+    ${sect("Điểm gọi mạng trong mã", `<dl class="facts">${Object.keys(SITE).map((k) => `<dt><span class="sq ${SITE[k][1]}"><span>${SITE[k][0]}</span></span></dt><dd>${siteCount[k] || 0}</dd>`).join("")}
+      <dt>Câu hỏi còn bỏ ngỏ</dt><dd>${run.open_questions.length}</dd></dl>`)}
+    ${sect("Lần chạy", `<dl class="facts small"><dt>Cấu hình</dt><dd>${esc(CONFIG[run.config] || run.config)}</dd>
+      <dt>Mô hình</dt><dd>${esc(run.model || "không dùng LLM")}</dd>
+      <dt>Token vào, ra</dt><dd>${run.input_tokens ? `${num(run.input_tokens)}, ${num(run.output_tokens)} <span class="dim">(~${cost.toFixed(2)} USD)</span>` : "0"}</dd>
+      <dt>Service mù</dt><dd>${blind.length} / ${run.coverage.length}</dd></dl>`)}
+  </div>`;
+  const rows = ev.map((e) => {
+    const v = bestVerification(e);
+    return `<tr class="go-row" data-t2edge="${e.id}"><td>${edgeLabel(e.source, e.destination, { proto: e.protocol, port: e.port })}</td>
+      <td>${grp(e.grp)}</td><td>${(e.origins || []).map((o) => `<span class="tag">${esc(ORIGIN[o] || o)}</span>`).join(" ")}</td>
+      <td class="small">${checks(v)}</td><td>${tags(e.flags)}${e.never_observed ? `<span class="tag">never_observed</span>` : ""}</td></tr>`;
+  }).join("");
+  const sites = run.call_sites.filter((c) => c.status !== "RESOLVED").map((c) => `<tr class="go-row" data-t2site="${c.id}">
+    <td>${siteLink(c.service + "/" + c.file, c.line)}</td><td><span class="sq ${SITE[c.status][1]}"><span>${SITE[c.status][0]}</span></span></td>
+    <td class="small">${esc(c.hint || "")}</td><td class="small">${esc(c.stop_reason || "–")}</td><td class="num">${c.tool_calls ?? "–"}</td>
+    <td class="num">${c.evidences.length}</td></tr>`).join("");
+  return head("Tầng 2", "Khám phá phụ thuộc từ mã nguồn: máy quét tìm lời gọi mạng, tác nhân AI trả lời phần máy quét không tự phân giải được, bộ kiểm E1–E4 và bảng luật quyết định nhóm.", tools) +
+    summary +
+    sect("Ứng viên", `<div class="tbl"><table><thead><tr><th>Cạnh</th><th>Nhóm</th><th>Tìm thấy bởi</th><th>Bộ kiểm</th><th>Cờ</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5">${empty("Không có ứng viên nào khớp bộ lọc.")}</td></tr>`}</tbody></table></div>`, `<span class="small dim">${ev.length} trên ${run.evidence.length}</span>`) +
+    sect("Điểm gọi máy quét chưa tự phân giải", sites ? `<div class="tbl"><table><thead><tr><th>Vị trí</th><th>Trạng thái</th><th>Máy quét dừng ở</th><th>Tác nhân dừng vì</th><th class="num">Công cụ</th><th class="num">Phát hiện</th></tr></thead><tbody>${sites}</tbody></table></div>`
+      : `<p class="dim">Máy quét tự phân giải được mọi điểm gọi; tác nhân không nhận câu hỏi nào.</p>`) +
+    (blind.length ? sect("Service mù", `<div class="tbl"><table><thead><tr><th>Service</th><th>Lý do</th><th>Khuyến nghị</th></tr></thead><tbody>${blind.map((c) =>
+      `<tr><td class="id">${esc(c.service)}</td><td class="small">${tags(c.reasons)}<div class="dim">${esc((c.details || []).join("; "))}</div></td><td class="small">${esc(c.recommendation)}</td></tr>`).join("")}</tbody></table></div>`) : "") +
+    `<p class="small dim" style="margin-top:12px">Nạp từ ${Object.keys(run.source_files).map(esc).join(", ")}. <a href="#/tier2old">Phiên của Tầng 2 bản cũ</a></p>`;
+};
+views.tier2old = async () => {
   const sessions = await api.sessions({});
-  return head("Tầng 2", "", refreshBtn) + `<div class="tbl"><table>
+  return head("Tầng 2 bản cũ", "Phiên của tác nhân ReAct trước khi thiết kế lại, giữ để tra cứu.", refreshBtn) + `<div class="tbl"><table>
     <thead><tr><th>Cạnh</th><th>Phiên</th><th>Kết quả</th><th class="num">Vòng</th><th class="num">Tool</th><th>Dừng vì</th><th>Bắt đầu</th></tr></thead><tbody>
     ${sessions.map((s) => `<tr class="go-row" data-href="#/tier2/${encodeURIComponent(s.run_id)}"><td>${fromIdentity(s.edge_identity_key)}</td><td class="id small">${esc(s.run_id)}</td>
       <td>${s.phase === "RUNNING" ? sq("RUNNING") : sq(s.tier2_status || s.phase)}${s.manual_abort_flag ? `<div class="small c-weak">đã yêu cầu dừng</div>` : ""}</td>
       <td class="num">${s.rounds}</td><td class="num">${s.tool_calls}${s.tool_errors ? ` <span class="c-none">(${s.tool_errors} lỗi)</span>` : ""}${s.injection_flags ? ` <span class="c-none">${s.injection_flags} cờ injection</span>` : ""}</td>
       <td class="small">${esc(s.stop_reason || s.stopped_by || "–")}</td><td class="small">${esc(when(s.session_started_at))}</td></tr>`).join("")
-      || `<tr><td colspan="7">${empty("Chưa có phiên Tầng 2 nào.", "<p>Các lần chạy hiện có đều bỏ qua Tầng 2, hoặc không có cạnh nào được chuyển lên.</p>")}</td></tr>`}</tbody></table></div>`;
+      || `<tr><td colspan="7">${empty("Chưa có phiên Tầng 2 bản cũ nào.")}</td></tr>`}</tbody></table></div>`;
 };
+function openTier2Edge(id) {
+  const e = tier2Cache?.evidence.find((x) => String(x.id) === String(id));
+  if (!e) return;
+  const sites = tier2Cache.call_sites;
+  const blocks = (e.verifications || []).map((v) => {
+    const site = v.question_id ? sites.find((c) => c.question_id === v.question_id) : null;
+    const found = site?.evidences.find((x) => x.destination && x.destination.service === e.destination) || null;
+    return `<section><h3>Chứng cứ từ ${esc(ORIGIN[v.source] || v.source)}${v.site_ids?.length ? `: ${v.site_ids.map((s) => `<span class="id">${esc(s)}</span>`).join(", ")}` : ""}</h3>
+      <dl class="facts small">${["E1", "E2", "E3", "E4"].map((k) => `<dt>${k} ${checkMark(v[k])}</dt><dd>${esc(v[k]?.detail || v[k]?.status || "")}</dd>`).join("")}
+      ${v.static_dead ? `<dt>Đồ thị tĩnh</dt><dd class="c-none">khẳng định là code chết</dd>` : ""}</dl>
+      ${found ? chainHtml(found) : ""}${site ? traceHtml(site.tool_trace) : ""}</section>`;
+  }).join("");
+  openDrawer(`<div class="drawer-head"><div><h2 style="font-size:22px;margin-bottom:6px">${edgeLabel(e.source, e.destination, { proto: e.protocol, port: e.port })}</h2>
+      <div class="tools">${grp(e.grp)}${e.tier1_status ? st(e.tier1_status) : ""}<span class="small dim">${esc(CONFIG[tier2Cache.config] || "")}, lần ${tier2Cache.rep}</span></div></div>${closeBtn}</div>
+    <section><h3>Vì sao xếp nhóm ${esc(e.grp)}</h3><ul class="small">${(e.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      <dl class="facts small"><dt>Tìm thấy bởi</dt><dd>${(e.origins || []).map((o) => esc(ORIGIN[o] || o)).join(", ")}</dd>
+      <dt>Lưu lượng</dt><dd>${e.traffic_seen === null ? "không có dữ liệu" : e.traffic_seen ? "có" : "chưa từng thấy"}</dd>${tags(e.flags) ? `<dt>Cờ</dt><dd>${tags(e.flags)}</dd>` : ""}</dl></section>
+    ${blocks}`);
+}
+function openTier2Site(id) {
+  const c = tier2Cache?.call_sites.find((x) => String(x.id) === String(id));
+  if (!c) return;
+  openDrawer(`<div class="drawer-head"><div><h2 style="font-size:20px;margin-bottom:6px">${siteLink(c.service + "/" + c.file, c.line)}</h2>
+      <div class="tools"><span class="sq ${SITE[c.status][1]}"><span>${SITE[c.status][0]}</span></span></div></div>${closeBtn}</div>
+    <section><dl class="facts small"><dt>Máy quét dừng ở</dt><dd>${esc(c.hint || "–")}</dd><dt>Tác nhân dừng vì</dt><dd>${esc(c.stop_reason || "chưa chạy tác nhân")}</dd>
+      <dt>Token vào, ra</dt><dd>${c.input_tokens ? `${num(c.input_tokens)}, ${num(c.output_tokens)}` : "–"}</dd></dl></section>
+    ${c.evidences.map((x) => `<section><h3>Phát hiện: ${esc(x.verdict)}${x.destination ? ` tới <span class="id">${esc(x.destination.service)}:${esc(x.destination.port)}</span>` : ""}</h3>${x.verdict === "CALLS" ? chainHtml(x) : `<p class="small">${esc(x.note || "")}</p>`}</section>`).join("")
+      || `<section><p class="dim">Không có phát hiện nào.</p></section>`}
+    <section>${traceHtml(c.tool_trace) || `<p class="dim">Không có lời gọi công cụ.</p>`}</section>`);
+}
 async function sessionView(id) {
   const s = await api.session(id);
   const byIter = {};
@@ -637,6 +754,7 @@ async function openEdge(id) {
   openDrawer(`<p class="dim">Đang tải…</p>`);
   try {
     const [d, trace] = await Promise.all([api.dependency(id), api.configTrace(id)]);
+    const t2 = await api.tier2Edge({ trial_id: d.run_id, source: d.source_canonical_service, destination: d.destination_canonical_service }).catch(() => []);
     const ser = d.attempt_id ? await api.trafficSeries({ attempt_id: d.attempt_id, identity_key: d.identity_key }) : { series: [] };
     const win = windowDays([d]);
     const sum = {};
@@ -661,6 +779,9 @@ async function openEdge(id) {
       <section><h3>Lưu lượng theo ngày</h3>${ser.series.length ? dailyBars(win || Object.keys(sum).sort(), sum) + `<div class="tbl"><table><thead><tr><th>Path</th><th class="num">Request</th><th class="num">Lỗi</th></tr></thead><tbody>
         ${ser.series.map((s) => `<tr><td class="id">${esc(s.path || "(không có path)")}</td><td class="num">${num(s.count)}</td><td class="num">${num(s.error_count)}</td></tr>`).join("")}</tbody></table></div>`
         : `<p class="dim">Không có series nào được lưu cho cạnh này.</p>`}</section>
+      ${t2.length ? `<section><h3>Tầng 2: đọc mã nguồn</h3><p>${grp(t2[0].grp)} <span class="small dim">${esc(CONFIG[t2[0].config] || t2[0].config)}</span></p>
+        <ul class="small">${(t2[0].reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+        <p class="small"><a href="#/tier2?scope=${encodeURIComponent(`${t2[0].dataset}|${d.run_id}`)}&cfg=${encodeURIComponent(t2[0].config)}">Xem trên trang Tầng 2</a></p></section>` : ""}
       ${d.tier2_session ? `<section><h3>Tầng 2</h3><p>${sq(d.tier2_status)} sau ${d.tier2_session.rounds.length} vòng. <a href="#/tier2/${encodeURIComponent(d.tier2_session_id)}">Xem phiên</a></p></section>` : ""}
       <section><h3>Quyết định</h3>${decisions ? `<ul class="small">${decisions}</ul>` : `<p class="dim">Chưa có quyết định nào cho cạnh này.</p>`}</section>`);
   } catch (e) { openDrawer(errorBox(e) + closeBtn); }
@@ -738,8 +859,11 @@ async function refreshCounts() {
 
 // ---------------------------------------------------------------- sự kiện
 document.addEventListener("click", async (ev) => {
-  const t = ev.target.closest("[data-act], [data-edge], [data-exc], tr[data-href]");
+  const t = ev.target.closest("[data-act], [data-edge], [data-exc], [data-t2edge], [data-t2site], [data-grp], tr[data-href]");
   if (!t) return;
+  if (t.dataset.t2edge) { openTier2Edge(t.dataset.t2edge); return; }
+  if (t.dataset.t2site) { openTier2Site(t.dataset.t2site); return; }
+  if (t.dataset.grp) { ev.preventDefault(); setParam("grp", t.dataset.grp); return; }
   if (t.matches("tr[data-href]") && !ev.target.closest("a, button, input, label")) { location.hash = t.dataset.href; return; }
   if (t.dataset.edge && !ev.target.closest("a")) { openEdge(t.dataset.edge); return; }
   if (t.dataset.exc && !ev.target.closest("a, button")) { openException(t.dataset.exc); return; }

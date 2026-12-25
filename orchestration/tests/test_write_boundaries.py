@@ -21,6 +21,7 @@ BATCH_OWNED = {"dependency_evidence", "pipeline_run_log", "collection_quality_lo
 API_OWNED = {"human_decisions", "agent_tool_call_log", "emergency_exceptions"}
 OPS_OWNED = {"orchestration_settings", "run_jobs", "run_control", "data_snapshots"}
 CONTINUITY_OWNED = {"config_change_log", "blocked_connection_log"}
+TIER2_OWNED = {"tier2_runs", "tier2_evidence", "tier2_call_sites"}
 
 
 def _source(path: Path) -> str:
@@ -116,3 +117,15 @@ def test_web_ui_has_no_direct_db_access():
     """Giao diện chỉ gọi API — không có file nào trong web/ nhắc tới SQL ghi."""
     for path in [p for ext in ("*.js", "*.html", "*.css") for p in (ORCH / "web").glob(ext)]:
         assert not _WRITE_RE.search(path.read_text(encoding="utf-8")), path.name
+
+
+def test_only_tier2_store_writes_tier2_v2_tables():
+    for table in TIER2_OWNED:
+        writers = {p.relative_to(ORCH).as_posix() for p in _py_files(ROOT / "orchestration", ROOT / "tier2_agent" / "tier2_agent")
+                   if "tests" not in p.parts and table in _written_tables(p)}
+        assert writers == {"tier2_store.py"}, table
+
+
+@pytest.mark.parametrize("path", _py_files(API), ids=lambda p: p.name)
+def test_api_server_never_writes_tier2_v2_tables(path):
+    assert not (_written_tables(path) & TIER2_OWNED)

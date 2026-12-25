@@ -647,3 +647,51 @@ def list_snapshots(conn) -> list[dict]:
 def get_snapshot(conn, snapshot_id: str) -> Optional[dict]:
     row = conn.execute("SELECT * FROM data_snapshots WHERE snapshot_id = ?", (snapshot_id,)).fetchone()
     return _row(row) if row else None
+
+
+# ---------------------------------------------------------------- Tầng 2 v2 (bảng tier2_*)
+_T2_JSON = ("group_counts", "coverage", "open_questions", "source_files", "origins", "reasons", "flags",
+            "verifications", "evidences", "tool_trace")
+
+
+def _t2(row) -> dict:
+    d = dict(row)
+    for k in _T2_JSON:
+        if k in d and isinstance(d[k], str):
+            d[k] = json.loads(d[k])
+    return d
+
+
+def list_tier2_runs(conn, dataset: Optional[str] = None, trial_id: Optional[str] = None) -> list[dict]:
+    sql, args = "SELECT run_key, dataset, trial_id, config, rep, model, group_counts, input_tokens, output_tokens, imported_at FROM tier2_runs", []
+    cond = []
+    if dataset:
+        cond.append("dataset = ?"); args.append(dataset)
+    if trial_id:
+        cond.append("trial_id = ?"); args.append(trial_id)
+    if cond:
+        sql += " WHERE " + " AND ".join(cond)
+    sql += " ORDER BY dataset, trial_id, config, rep"
+    return [_t2(r) for r in conn.execute(sql, args)]
+
+
+def get_tier2_run(conn, run_key: str) -> Optional[dict]:
+    row = conn.execute("SELECT * FROM tier2_runs WHERE run_key = ?", (run_key,)).fetchone()
+    if row is None:
+        return None
+    run = _t2(row)
+    run["evidence"] = [_t2(r) for r in conn.execute(
+        "SELECT * FROM tier2_evidence WHERE run_key = ? ORDER BY CASE grp WHEN 'R' THEN 0 WHEN 'Q' THEN 1 ELSE 2 END, source, destination",
+        (run_key,))]
+    run["call_sites"] = [_t2(r) for r in conn.execute(
+        "SELECT * FROM tier2_call_sites WHERE run_key = ? ORDER BY status DESC, service, file, line", (run_key,))]
+    return run
+
+
+def tier2_for_edge(conn, trial_id: str, source: str, destination: str) -> list[dict]:
+    """Kết luận Tầng 2 cho một cạnh của Tầng 1 (khớp theo cặp nguồn, đích như pair_key)."""
+    rows = conn.execute(
+        "SELECT e.*, r.config, r.rep, r.dataset FROM tier2_evidence e JOIN tier2_runs r USING (run_key) "
+        "WHERE r.trial_id = ? AND e.source = ? AND e.destination = ? ORDER BY r.config DESC, r.rep DESC",
+        (trial_id, source, destination))
+    return [_t2(r) for r in rows]

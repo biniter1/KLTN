@@ -333,6 +333,25 @@ def create_app(settings: ApiSettings) -> FastAPI:
         with ro() as conn:
             return readers.list_agent_sessions(conn, run_id=run_id)
 
+    # Tầng 2 v2 (26/12): kết quả nạp bằng cli_tier2_import — chỉ đọc
+    @app.get("/tier2/runs")
+    def tier2_runs(dataset: Optional[str] = None, trial_id: Optional[str] = None):
+        with ro() as conn:
+            return readers.list_tier2_runs(conn, dataset=dataset, trial_id=trial_id)
+
+    @app.get("/tier2/run")
+    def tier2_run(run_key: str):
+        with ro() as conn:
+            run = readers.get_tier2_run(conn, run_key)
+        if run is None:
+            raise HTTPException(404, "không có lần chạy Tầng 2 này")
+        return run
+
+    @app.get("/tier2/edge")
+    def tier2_edge(trial_id: str, source: str, destination: str):
+        with ro() as conn:
+            return readers.tier2_for_edge(conn, trial_id, source, destination)
+
     @app.get("/config-trace/{evidence_id}")
     def config_trace(evidence_id: int):
         with ro() as conn:

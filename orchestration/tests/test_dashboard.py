@@ -120,6 +120,11 @@ def test_ui_screens_render_without_js_errors(tmp_path):
 
     db = tmp_path / "ui.sqlite3"
     replay_trial_file(db, REAL_TRIAL)
+    d2 = REPO / "results" / "tier2_v2" / "d2_confirm" / "all"
+    if d2.exists():
+        from orchestration.db import open_db
+        from orchestration.tier2_store import import_run_dir
+        import_run_dir(open_db(db), d2, dataset="D2", model="gpt-4.1-2025-04-14")
     port = _free_port()
     server = uvicorn.Server(uvicorn.Config(create_app(ApiSettings(db_path=db, pr_source=FakePRSource(), enable_jobs=False)),
                                            host="127.0.0.1", port=port, log_level="error"))
@@ -139,7 +144,7 @@ def test_ui_screens_render_without_js_errors(tmp_path):
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.route("**/fonts.googleapis.com/**", lambda r: r.abort())
-            for route in ("overview", "tier1?run=trial-01", "traffic?run=trial-01", "config?run=trial-01", "tier2",
+            for route in ("overview", "tier1?run=trial-01", "traffic?run=trial-01", "config?run=trial-01", "tier2", "tier2old",
                           "review", "alerts", "exceptions", "exceptions/new", "changes", "blocked", "gatekeeper",
                           "run", "jobs", "snapshots", "settings"):
                 page.goto(f"http://127.0.0.1:{port}/ui/#/{route}")
@@ -148,6 +153,13 @@ def test_ui_screens_render_without_js_errors(tmp_path):
             page.goto(f"http://127.0.0.1:{port}/ui/#/tier1?run=trial-01")
             page.click("tr[data-edge]")
             page.wait_for_selector(".drawer h3", timeout=5000)
+            if d2.exists():                                                # Tầng 2 v2: bảng + 2 ngăn kéo
+                page.goto(f"http://127.0.0.1:{port}/ui/#/tier2")
+                page.click("tr[data-t2edge]")
+                page.wait_for_selector(".drawer h3", timeout=5000)
+                page.goto(f"http://127.0.0.1:{port}/ui/#/tier2?grp=Q")
+                page.click("tr[data-t2site]")
+                page.wait_for_selector(".drawer h2", timeout=5000)
             page.goto(f"http://127.0.0.1:{port}/ui/#/overview?run=trial-01")
             page.wait_for_selector(".map g.e", timeout=5000)
             assert page.locator(".map g.e").count() > 5                     # bản đồ vẽ đủ cạnh
